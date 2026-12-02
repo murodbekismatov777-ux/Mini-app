@@ -1,622 +1,132 @@
 <!DOCTYPE html>
-<html lang="uz">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Shaxmat Liga — 8 O'yinchi</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <style>
-    :root {
-      --bg: #0b0f17;
-      --card: #131a26;
-      --card-2: #192232;
-      --text: #f3f6fb;
-      --muted: #8b9bb4;
-      --accent: #3b82f6;
-      --accent-2: #10b981;
-      --gold: #f59e0b;
-      --danger: #ef4444;
-      --border: rgba(255,255,255,0.08);
-      --radius: 16px;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-
-    body {
-      background: radial-gradient(circle at top right, rgba(59,130,246,0.14), transparent 45%),
-                  radial-gradient(circle at bottom left, rgba(16,185,129,0.10), transparent 45%),
-                  var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      padding: 16px 14px 40px;
-    }
-
-    .container { max-width: 780px; margin: 0 auto; }
-
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 18px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      padding: 14px 16px;
-      border-radius: var(--radius);
-    }
-
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .brand-icon {
-      width: 42px; height: 42px; border-radius: 12px;
-      background: linear-gradient(135deg, var(--accent), #6366f1);
-      display: grid; place-items: center; font-size: 22px;
-    }
-    .brand h1 { font-size: 17px; font-weight: 700; }
-    .brand p { font-size: 12px; color: var(--muted); margin-top: 2px; }
-
-    .badge-admin {
-      background: rgba(16,185,129,0.15);
-      color: #34d399;
-      border: 1px solid rgba(16,185,129,0.35);
-      font-size: 11px;
-      padding: 4px 8px;
-      border-radius: 999px;
-      font-weight: 600;
-      display: none;
-    }
-
-    .btn {
-      border: none;
-      border-radius: 12px;
-      padding: 10px 14px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.18s ease;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .btn:active { transform: scale(0.98); }
-    .btn-primary { background: var(--accent); color: #fff; }
-    .btn-success { background: var(--accent-2); color: #062117; }
-    .btn-gold { background: var(--gold); color: #1f1400; }
-    .btn-danger { background: rgba(239,68,68,0.16); color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
-    .btn-ghost { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
-
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-    .tab-btn {
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 11px;
-      border-radius: 12px;
-      font-weight: 600;
-      font-size: 13px;
-      cursor: pointer;
-    }
-    .tab-btn.active {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-    }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      margin-bottom: 14px;
-    }
-    .card-title {
-      font-size: 15px;
-      font-weight: 700;
-      margin-bottom: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    /* Days bar */
-    .days-bar {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      margin-bottom: 14px;
-    }
-    .day-chip {
-      padding: 8px 12px;
-      border-radius: 10px;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .day-chip.active {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-    }
-
-    .match-item {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 10px;
-    }
-    .match-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 700;
-      font-size: 14px;
-      margin-bottom: 8px;
-    }
-    .match-sub {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
-      color: var(--muted);
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .score-pill {
-      background: rgba(59,130,246,0.16);
-      color: #93c5fd;
-      padding: 4px 10px;
-      border-radius: 8px;
-      font-weight: 700;
-      font-size: 12px;
-    }
-    .score-pill.done {
-      background: rgba(16,185,129,0.18);
-      color: #6ee7b7;
-    }
-
-    /* Table / Rating */
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; }
-    tr:last-child td { border-bottom: none; }
-    .rank-num { font-weight: 700; color: var(--accent); }
-    .crowns { color: var(--gold); font-weight: 700; }
-
-    /* Admin section */
-    .admin-only { display: none; }
-    body.is-admin .admin-only { display: block; }
-    body.is-admin .badge-admin { display: inline-block; }
-
-    .row-form { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-    input, select {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 9px 11px;
-      border-radius: 10px;
-      font-size: 13px;
-      outline: none;
-    }
-    input:focus, select:focus { border-color: var(--accent); }
-    input[type="text"] { flex: 1; min-width: 160px; }
-
-    .player-chip-list { display: flex; flex-wrap: wrap; gap: 8px; }
-    .player-chip {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      padding: 6px 10px;
-      border-radius: 10px;
-      font-size: 12px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .footer-bar {
-      margin-top: 24px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    /* Modal */
-    .modal-backdrop {
-      position: fixed; inset: 0;
-      background: rgba(0,0,0,0.68);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      width: 100%;
-      max-width: 430px;
-    }
-    .modal h3 { font-size: 16px; margin-bottom: 10px; }
-    .game-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-      font-size: 13px;
-    }
-    .empty { color: var(--muted); font-size: 13px; padding: 14px 0; text-align: center; }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <header>
-      <div class="brand">
-        <div class="brand-icon">♟️</div>
-        <div>
-          <div style="display:flex;align-items:center;gap:8px;">
-            <h1>Shaxmat Liga (8)</h1>
-            <span class="badge-admin">ADMIN</span>
-          </div>
-          <p id="weekStatus">Haftalik jadval • Har juftlik 3 o'yin</p>
-        </div>
-      </div>
-      <div class="admin-only">
-        <button class="btn btn-success" onclick="generateWeeklySchedule()">🎲 Random Jadval</button>
-      </div>
-    </header>
-
-    <div class="tabs">
-      <button class="tab-btn active" data-tab="schedule" onclick="switchTab('schedule')">📅 Hafta Jadvali</button>
-      <button class="tab-btn" data-tab="rating" onclick="switchTab('rating')">🏆 Reyting & Toj</button>
-      <button class="tab-btn admin-only" id="adminTabBtn" data-tab="admin" onclick="switchTab('admin')">⚙️ Boshqaruv</button>
-    </div>
-
-    <!-- SCHEDULE TAB -->
-    <section id="tab-schedule">
-      <div class="days-bar" id="daysBar"></div>
-      <div class="card">
-        <div class="card-title">
-          <span id="selectedDayTitle">Dushanba o'yinlari</span>
-          <span style="font-size:12px;color:var(--muted);" id="dayMatchCount"></span>
-        </div>
-        <div id="dayMatchesList"></div>
-      </div>
-    </section>
-
-    <!-- RATING TAB -->
-    <section id="tab-rating" style="display:none;">
-      <div class="card">
-        <div class="card-title">
-          <span>Umumiy Reyting & Tojlar</span>
-          <div class="admin-only">
-            <button class="btn btn-gold" onclick="awardWeeklyCrown()">👑 Hafta Tojini Ber</button>
-          </div>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>O'yinchi</th>
-                <th>Ochko</th>
-                <th>O'yin</th>
-                <th>👑 Toj</th>
-              </tr>
-            </thead>
-            <tbody id="ratingBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- ADMIN TAB -->
-    <section id="tab-admin" class="admin-only" style="display:none;">
-      <div class="card">
-        <div class="card-title">
-          <span>O'yinchilar ro'yxati (8 kishi)</span>
-          <span style="font-size:12px;color:var(--muted);" id="playerCountLabel">0 / 8</span>
-        </div>
-        <div class="row-form">
-          <input type="text" id="newPlayerName" placeholder="Yangi o'yinchi ismi..." maxlength="24" />
-          <button class="btn btn-primary" onclick="addPlayer()">+ Qo'shish</button>
-        </div>
-        <div class="player-chip-list" id="playersChipList"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-title">Hafta sozlamalari</div>
-        <p style="font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.5;">
-          • 1-o'rin = 1 ochko, Durang = 0.5 ochko, Mag'lubiyat = 0 ochko.<br/>
-          • Har juftlik 3 o'yin o'ynaydi; natijalarni kechqurun o'yin ustiga bosib kiritasiz.<br/>
-          • Yangi hafta boshlaganda ochkolarni nolga tushirib, yangi random jadval tuzishingiz mumkin (tojlar saqlanadi).
-        </p>
-        <div class="row-form">
-          <button class="btn btn-ghost" onclick="resetWeekPoints()">🔄 Hafta ochkosini nollash</button>
-          <button class="btn btn-danger" onclick="resetAllData()">🗑 Barchasini tozalash</button>
-        </div>
-      </div>
-    </section>
-
-    <div class="footer-bar">
-      <span style="font-size:11px;color:var(--muted);">G'alaba: 1 • Durang: 0.5 • Yutqazish: 0</span>
-      <button class="btn btn-ghost" id="adminToggleBtn" onclick="toggleAdminMode()">🔐 Admin</button>
-    </div>
-  </div>
-
-  <!-- SCORE MODAL (3 GAMES PER PAIR) -->
-  <div class="modal-backdrop" id="scoreModal">
-    <div class="modal">
-      <h3 id="modalTitle">3 o'yin natijasi</h3>
-      <p style="font-size:12px;color:var(--muted);margin-bottom:14px;" id="modalSubtitle"></p>
-      <div id="modalGamesContainer"></div>
-      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
-        <button class="btn btn-ghost" onclick="closeModal()">Bekor</button>
-        <button class="btn btn-success" onclick="saveMatchScores()">Saqlash</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const STORAGE_KEY = 'chess_8_league_v1';
-    const ADMIN_PIN = '7777'; // Admin parolini shu yerdan o'zgartiring
-    const DAYS = ['Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba', 'Yakshanba'];
-
-    if (window.Telegram && window.Telegram.WebApp) {
-      window.Telegram.WebApp.ready();
-      window.Telegram.WebApp.expand();
-    }
-
-    const defaultPlayers = [
-      { id: 'p1', name: 'Oyinchi 1', crowns: 0 },
-      { id: 'p2', name: 'Oyinchi 2', crowns: 0 },
-      { id: 'p3', name: 'Oyinchi 3', crowns: 0 },
-      { id: 'p4', name: 'Oyinchi 4', crowns: 0 },
-      { id: 'p5', name: 'Oyinchi 5', crowns: 0 },
-      { id: 'p6', name: 'Oyinchi 6', crowns: 0 },
-      { id: 'p7', name: 'Oyinchi 7', crowns: 0 },
-      { id: 'p8', name: 'Oyinchi 8', crowns: 0 },
-    ];
-
-    let state = loadState();
-    let isAdmin = false;
-    let activeTab = 'schedule';
-    let selectedDay = DAYS[0];
-    let editingMatchId = null;
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.players)) return parsed;
-        }
-      } catch (e) {}
-      const initial = { players: defaultPlayers, matches: [] };
-      initial.matches = buildBalancedWeeklyMatches(initial.players);
-      saveState(initial);
-      return initial;
-    }
-
-    function saveState(next = state) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-    }
-
-    // Har bir juftlik 1 marta 3-o'yinlik seriya o'ynaydi (jami 8*7/2 = 28 seriya, hafta kunlariga taqsimlanadi)
-    function buildBalancedWeeklyMatches(players) {
-      if (players.length < 2) return [];
-      const pairs = [];
-      for (let i = 0; i < players.length; i++) {
-        for (let j = i + 1; j < players.length; j++) {
-          pairs.push([players[i].id, players[j].id]);
-        }
-      }
-      // Shuffle pairs
-      for (let i = pairs.length - 1; i > 0; i--) {
-        const k = Math.floor(Math.random() * (i + 1));
-        [pairs[i], pairs[k]] = [pairs[k], pairs[i]];
-      }
-
-      const matches = [];
-      pairs.forEach((pair, idx) => {
-        const day = DAYS[idx % DAYS.length];
-        matches.push({
-          id: 'm_' + Date.now() + '_' + idx,
-          day,
-          p1: pair[0],
-          p2: pair[1],
-          // 3 games: null = kiritilmagan, 'p1' = p1 yutdi (1), 'p2' = p2 yutdi (1), 'draw' = durang (0.5/0.5)
-          games: [null, null, null]
-        });
-      });
-      return matches;
-    }
-
-    function generateWeeklySchedule() {
-      if (!isAdmin) return;
-      if (state.players.length < 2) {
-        alert("Kamida 2 ta o'yinchi bo'lishi kerak.");
-        return;
-      }
-      if (!confirm("Yangi random haftalik jadval tuzilsinmi? Eski hafta o'yinlari yangilanadi.")) return;
-      state.matches = buildBalancedWeeklyMatches(state.players);
-      saveState();
-      renderAll();
-    }
-
-    function addPlayer() {
-      if (!isAdmin) return;
-      if (state.players.length >= 8) {
-        alert("Maksimum 8 ta o'yinchi bo'lishi mumkin. Avval birortasini chiqaring.");
-        return;
-      }
-      const input = document.getElementById('newPlayerName');
-      const name = input.value.trim();
-      if (!name) return;
-      state.players.push({
-        id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        name,
-        crowns: 0
-      });
-      input.value = '';
-      saveState();
-      renderAll();
-    }
-
-    function removePlayer(id) {
-      if (!isAdmin) return;
-      if (!confirm("Bu o'yinchini ro'yxatdan chiqarasizmi?")) return;
-      state.players = state.players.filter(p => p.id !== id);
-      state.matches = state.matches.filter(m => m.p1 !== id && m.p2 !== id);
-      saveState();
-      renderAll();
-    }
-
-    function resetWeekPoints() {
-      if (!isAdmin) return;
-      if (!confirm("Hafta natijalari tozalanib, jadval qaytadan tuzilsinmi? (Tojlar saqlanadi)")) return;
-      state.matches = buildBalancedWeeklyMatches(state.players);
-      saveState();
-      renderAll();
-    }
-
-    function resetAllData() {
-      if (!isAdmin) return;
-      if (!confirm("Barcha o'yinchilar, natijalar va tojlar o'chirilsinmi?")) return;
-      state = { players: [], matches: [] };
-      saveState();
-      renderAll();
-    }
-
-    function getPlayerName(id) {
-      const p = state.players.find(x => x.id === id);
-      return p ? p.name : "Chiqarilgan";
-    }
-
-    function computeSeriesPoints(match) {
-      let pts1 = 0, pts2 = 0, played = 0;
-      for (const g of match.games) {
-        if (g === 'p1') { pts1 += 1; played++; }
-        else if (g === 'p2') { pts2 += 1; played++; }
-        else if (g === 'draw') { pts1 += 0.5; pts2 += 0.5; played++; }
-      }
-      return { pts1, pts2, played };
-    }
-
-    function computeStandings() {
-      const map = new Map();
-      for (const p of state.players) {
-        map.set(p.id, { ...p, points: 0, gamesPlayed: 0 });
-      }
-      for (const m of state.matches) {
-        const { pts1, pts2, played } = computeSeriesPoints(m);
-        if (map.has(m.p1)) {
-          const item = map.get(m.p1);
-          item.points += pts1;
-          item.gamesPlayed += played;
-        }
-        if (map.has(m.p2)) {
-          const item = map.get(m.p2);
-          item.points += pts2;
-          item.gamesPlayed += played;
-        }
-      }
-      return Array.from(map.values()).sort((a, b) => {
-        if (b.points !== a.points) return b.points - a.points;
-        if (b.crowns !== a.crowns) return b.crowns - a.crowns;
-        return a.name.localeCompare(b.name);
-      });
-    }
-
-    function awardWeeklyCrown() {
-      if (!isAdmin) return;
-      const standings = computeStandings();
-      if (!standings.length) return;
-      const top = standings[0];
-      if (!confirm(`${top.name} ga 👑 toj berilsinmi? (Joriy ochko: ${top.points})`)) return;
-      const target = state.players.find(p => p.id === top.id);
-      if (target) {
-        target.crowns = (target.crowns || 0) + 1;
-        saveState();
-        renderAll();
-      }
-    }
-
-    function openScoreModal(matchId) {
-      if (!isAdmin) return;
-      const match = state.matches.find(m => m.id === matchId);
-      if (!match) return;
-      editingMatchId = matchId;
-      const n1 = getPlayerName(match.p1);
-      const n2 = getPlayerName(match.p2);
-      document.getElementById('modalTitle').textContent = `${n1} vs ${n2}`;
-      document.getElementById('modalSubtitle').textContent = `${match.day} • 3 ta o'yin natijasini kiriting`;
-
-      const container = document.getElementById('modalGamesContainer');
-      container.innerHTML = '';
-      for (let i = 0; i < 3; i++) {
-        const val = match.games[i] || '';
-        const row = document.createElement('div');
-        row.className = 'game-row';
-        row.innerHTML = `
-          <span style="font-weight:600;">${i + 1}-o'yin:</span>
-          <select id="gameSelect_${i}" style="flex:1;">
-            <option value="" ${val === '' ? 'selected' : ''}>Kiritilmagan</option>
-            <option value="p1" ${val === 'p1' ? 'selected' : ''}>${n1} yutdi (+1)</option>
-            <option value="p2" ${val === 'p2' ? 'selected' : ''}>${n2} yutdi (+1)</option>
-            <option value="draw" ${val === 'draw' ? 'selected' : ''}>Durang (0.5 / 0.5)</option>
-          </select>
-        `;
-        container.appendChild(row);
-      }
-
-      document.getElementById('scoreModal').classList.add('open');
-    }
-
-    function closeModal() {
-      editingMatchId = null;
-      document.getElementById('scoreModal').classList.remove('open');
-    }
-
-    function saveMatchScores() {
-      if (!isAdmin || !editingMatchId) return;
-      const match = state.matches.find(m => m.id === editingMatchId);
-      if (!match) return;
-      for (let i = 0; i < 3; i++) {
-        const v = document.getElementById(`gameSelect_${i}`).value;
-        match.games[i] = v === '' ? null : v;
-      }
-      saveState();
-      closeModal();
-      renderAll();
-    }
-
-    function toggleAdminMode() {
-      if (isAdmin) {
-        isAdmin = false;
-        document.body.classList.remove('is-admin');
-        document.getElementById('adminToggleBtn').textContent = '🔐 Admin';
-        if (activeTab === 'admin') switchTab('schedule');
-        renderAll();
-        return;
-      }
-      const pin = prompt("Admin parolini kiriting:");
-      if (pin === null) return;
-      if (pin === ADMIN_PIN) {
-        isAdmin = true;
- 
+<html lang="uz"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shaxmat Liga</title>
+<style>
+:root{--bg:#f4f1ea;--card:#fff;--tx:#1d1b16;--mu:#7a756a;--ac:#b8862b;--ac2:#e9c46a;--ok:#2f9e63;--bad:#d1495b;--ln:#e7e1d3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14130f;--card:#201e18;--tx:#f3efe4;--mu:#9b9584;--ac:#e9c46a;--ac2:#b8862b;--ln:#322f26;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14130f;--card:#201e18;--tx:#f3efe4;--mu:#9b9584;--ac:#e9c46a;--ac2:#b8862b;--ln:#322f26;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.w{max-width:560px;margin:0 auto;padding:16px 14px 90px}
+h1{font-size:22px;margin:4px 0 2px}.sub{color:var(--mu);font-size:13px;margin-bottom:14px}
+.hero{background:linear-gradient(135deg,#2a2418,#5b4416);color:#fff;border-radius:20px;padding:18px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+.hero b{font-size:20px}.hero small{opacity:.75;display:block}.hero .k{font-size:38px}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--ln);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+.tabs button{flex:1;background:none;border:0;color:var(--mu);font:inherit;font-size:12px;padding:6px 2px;border-radius:12px}
+.tabs button span{display:block;font-size:20px}.tabs button.on{color:var(--ac);background:color-mix(in srgb,var(--ac) 12%,transparent)}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:14px;margin-bottom:12px}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--ln)}.row:last-child{border:0}
+.pos{width:28px;height:28px;border-radius:50%;background:var(--ln);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.p1{background:linear-gradient(135deg,var(--ac2),var(--ac));color:#fff}
+.nm{flex:1;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pt{font-weight:700;min-width:44px;text-align:right}.cr{min-width:46px;text-align:right}
+.th{display:flex;gap:10px;color:var(--mu);font-size:11px;text-transform:uppercase;letter-spacing:.5px;padding-bottom:6px}
+.m{padding:12px 0;border-bottom:1px solid var(--ln)}.m:last-child{border:0}
+.vs{display:flex;justify-content:space-between;align-items:center;font-weight:700;margin-bottom:8px}
+.vs i{font-style:normal;color:var(--mu);font-weight:500;font-size:12px}
+.g{display:flex;align-items:center;gap:6px;margin-top:6px}.g em{font-style:normal;color:var(--mu);font-size:12px;width:52px}
+.g button{flex:1;padding:8px 2px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);font:inherit;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.g button.on{background:var(--ac);color:#fff;border-color:var(--ac)}.g button.d.on{background:var(--mu)}
+.sc{font-size:13px;color:var(--mu);margin-top:6px}
+.btn{width:100%;padding:13px;border:0;border-radius:14px;background:linear-gradient(135deg,var(--ac2),var(--ac));color:#fff;font:inherit;font-weight:700;margin-top:8px}
+.btn.s{background:var(--ln);color:var(--tx)}.btn.r{background:var(--bad);color:#fff}
+input{width:100%;padding:12px;border-radius:12px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);font:inherit}
+.add{display:flex;gap:8px}.add .btn{width:auto;margin:0;padding:0 18px}
+.x{background:none;border:0;color:var(--bad);font-size:18px;padding:4px 8px}
+.em{text-align:center;color:var(--mu);padding:22px 8px}
+.tag{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--ln);color:var(--mu)}
+.tag.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.st{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}.st div{background:var(--bg);border-radius:12px;padding:10px 4px;text-align:center;font-size:11px;color:var(--mu)}.st b{display:block;font-size:20px;color:var(--tx)}
+.ru{color:var(--mu);font-size:13px;margin:6px 0 0;padding-left:18px}.ru li{margin-bottom:4px}
+</style></head><body>
+<div class="w" id="app"></div>
+<div class="tabs" id="tabs"></div>
+<script>
+var S={players:[],weeks:[],crowns:{}},tab='week',admin=false,viewWeek=null,ref=null,ready=false;
+var $=function(s){return document.querySelector(s)};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function nm(id){var p=S.players.find(function(p){return p.id===id});return p?p.name:'?'}
+function pts(g,side){var t=0;(g||[]).forEach(function(r){if(r==='d')t+=.5;else if(r===side)t+=1});return t}
+function fmt(n){return n%1?n.toFixed(1):String(n)}
+function weekScores(w){var s={};w.pairs.forEach(function(p){s[p.a]=(s[p.a]||0)+pts(p.g,'a');if(p.b)s[p.b]=(s[p.b]||0)+pts(p.g,'b')});return s}
+function done(w){return w.pairs.every(function(p){return !p.b||p.g.every(Boolean)})}
+function total(){var t={},c={};S.players.forEach(function(p){t[p.id]=0;c[p.id]=0});
+ S.weeks.forEach(function(w){var s=weekScores(w);for(var k in s)if(k in t)t[k]+=s[k];if(w.closed){var mx=Math.max.apply(null,Object.values(s).concat([0]));if(mx>0)for(var k2 in s)if(s[k2]===mx&&k2 in c)c[k2]++}});return{t:t,c:c}}
+function save(){render();try{if(ref)ref.set(JSON.parse(JSON.stringify(S))).catch(function(){});else localStorage.setItem('chess',JSON.stringify(S))}catch(e){}}
+function uid(){return Math.random().toString(36).slice(2,9)}
+function pair(){var ids=S.players.map(function(p){return p.id}),prev={};
+ S.weeks.slice(-1).forEach(function(w){w.pairs.forEach(function(p){prev[p.a+'|'+p.b]=prev[p.b+'|'+p.a]=1})});
+ var best=null;for(var t=0;t<300;t++){var a=ids.slice().sort(function(){return Math.random()-.5}),ps=[],rep=0;
+  for(var i=0;i<a.length;i+=2){var x=a[i],y=a[i+1]||null;if(y&&prev[x+'|'+y])rep++;ps.push({a:x,b:y,g:[null,null,null]})}
+  if(!best||rep<best.r)best={r:rep,p:ps};if(rep===0)break}
+ return best.p}
+function newWeek(){if(S.players.length<2){alert('Kamida 2 ta o’yinchi kerak');return}
+ var last=S.weeks[S.weeks.length-1];if(last&&!last.closed&&!confirm('Oldingi hafta yopilmagan. Baribir yangi hafta boshlansinmi?'))return;
+ S.weeks.push({n:S.weeks.length+1,pairs:pair(),closed:false});viewWeek=S.weeks.length-1;save()}
+function setG(wi,pi,gi,v){var g=S.weeks[wi].pairs[pi].g;g[gi]=g[gi]===v?null:v;save()}
+function closeWeek(wi){var w=S.weeks[wi];if(!done(w)&&!confirm('Hamma o’yinlar kiritilmagan. Hafta yopilsinmi?'))return;w.closed=true;save()}
+function addP(){var i=$('#pn');var v=i.value.trim();if(!v)return;if(S.players.length>=8){alert('Maksimum 8 ta o’yinchi');return}S.players.push({id:uid(),name:v});save()}
+function delP(id){if(confirm(nm(id)+' chiqarilsinmi?')){S.players=S.players.filter(function(p){return p.id!==id});save()}}
+function setTab(t){tab=t;selP=null;render()}
+function rating(){var T=total(),L=S.players.slice().sort(function(a,b){return T.c[b.id]-T.c[a.id]||T.t[b.id]-T.t[a.id]||a.name.localeCompare(b.name)});
+ if(!L.length)return '<div class="em">O’yinchilar hali qo’shilmagan</div>';
+ var h='<div class="card"><div class="th"><span style="width:38px"></span><span style="flex:1">O’yinchi</span><span style="min-width:46px;text-align:right">Toj</span><span style="min-width:44px;text-align:right">Ochko</span></div>';
+ L.forEach(function(p,i){h+='<div class="row"><div class="pos '+(i===0?'p1':'')+'">'+(i+1)+'</div><div class="nm" style="cursor:pointer" onclick="selP=\''+p.id+'\';render()">'+esc(p.name)+' <span style="color:var(--mu);font-weight:400">›</span></div><div class="cr">'+(T.c[p.id]?'👑 '+T.c[p.id]:'–')+'</div><div class="pt">'+fmt(T.t[p.id])+'</div></div>'});
+ return h+'</div>'}
+function weekView(){
+ if(!S.weeks.length)return '<div class="em">Hali hafta boshlanmagan.</div>'+(admin?'<button class="btn" onclick="newWeek()">🎲 Birinchi haftani boshlash</button>':'');
+ if(viewWeek===null||viewWeek>=S.weeks.length)viewWeek=S.weeks.length-1;var wi=viewWeek,w=S.weeks[wi],sc=weekScores(w);
+ var h='<div class="card" style="display:flex;justify-content:space-between;align-items:center"><button class="x" style="color:var(--tx)" onclick="viewWeek=Math.max(0,viewWeek-1);render()">‹</button><b>'+w.n+'-hafta</b> <span class="tag '+(w.closed?'ok':'')+'">'+(w.closed?'yopilgan':'davom etmoqda')+'</span><button class="x" style="color:var(--tx)" onclick="viewWeek=Math.min(S.weeks.length-1,viewWeek+1);render()">›</button></div>';
+ h+='<div class="card">';
+ w.pairs.forEach(function(p,pi){
+  h+='<div class="m"><div class="vs"><span>'+esc(nm(p.a))+'</span><i>'+(p.b?fmt(pts(p.g,'a'))+' : '+fmt(pts(p.g,'b')):'')+'</i><span>'+(p.b?esc(nm(p.b)):'dam oladi 😴')+'</span></div>';
+  if(p.b)for(var gi=0;gi<3;gi++){var v=p.g[gi];
+   if(admin&&!w.closed)h+='<div class="g"><em>'+(gi+1)+'-o’yin</em><button class="'+(v==='a'?'on':'')+'" onclick="setG('+wi+','+pi+','+gi+',\'a\')">'+esc(nm(p.a))+'</button><button class="d '+(v==='d'?'on':'')+'" onclick="setG('+wi+','+pi+','+gi+',\'d\')">½</button><button class="'+(v==='b'?'on':'')+'" onclick="setG('+wi+','+pi+','+gi+',\'b\')">'+esc(nm(p.b))+'</button></div>';
+   else h+='<div class="sc">'+(gi+1)+'-o’yin: '+(v==='a'?esc(nm(p.a))+' yutdi':v==='b'?esc(nm(p.b))+' yutdi':v==='d'?'durang':'kutilmoqda')+'</div>'}
+  h+='</div>'});
+ h+='</div>';
+ var ids=Object.keys(sc).sort(function(a,b){return sc[b]-sc[a]});
+ h+='<div class="card"><b>Haftalik jadval</b>';ids.forEach(function(id,i){h+='<div class="row"><div class="pos '+(i===0&&sc[id]>0?'p1':'')+'">'+(i+1)+'</div><div class="nm">'+esc(nm(id))+'</div><div class="pt">'+fmt(sc[id])+'</div></div>'});h+='</div>';
+ if(admin&&!w.closed)h+='<button class="btn" onclick="closeWeek('+wi+')">✅ Haftani yopish (toj berish)</button>';
+ if(admin&&w.closed)h+='<button class="btn s" onclick="S.weeks['+wi+'].closed=false;save()">✏️ Natijalarni tahrirlash (qayta ochish)</button>';
+ if(admin&&w.closed&&wi===S.weeks.length-1)h+='<button class="btn" onclick="newWeek()">🎲 Yangi hafta (random juftliklar)</button>';
+ return h}
+function players(){var h='<div class="card">';
+ if(admin)h+='<div class="add"><input id="pn" maxlength="24" placeholder="Yangi o’yinchi ismi"><button class="btn" onclick="addP()">＋</button></div><div class="sc">'+S.players.length+' / 8</div>';
+ S.players.forEach(function(p){h+='<div class="row"><div class="nm" style="cursor:pointer" onclick="selP=\''+p.id+'\';render()">'+esc(p.name)+' <span style="color:var(--mu);font-weight:400">›</span></div>'+(admin?'<button class="x" onclick="delP(\''+p.id+'\')">✕</button>':'')+'</div>'});
+ if(!S.players.length)h+='<div class="em">Ro’yxat bo’sh</div>';
+ h+='</div><div class="card"><b>📋 Qoidalar</b><ul class="ru"><li>Har hafta o’yinchilar random juftlanadi.</li><li>Har juftlik haftada aynan 3 ta o’yin o’ynaydi.</li><li>G’alaba — 1, durang — 0,5, mag’lubiyat — 0 ochko.</li><li>Hafta yopilganda haftalik jadvalda eng ko’p ochko olgan 👑 toj oladi.</li><li>Reyting: avval tojlar soni, keyin umumiy ochko.</li></ul></div>';
+ return h}
+var selP=null;
+function rec(id,o){var r={w:0,d:0,l:0,n:0};S.weeks.forEach(function(w){w.pairs.forEach(function(p){if(!p.b||(p.a!==id&&p.b!==id))return;if(o&&p.a!==o&&p.b!==o)return;var s=p.a===id?'a':'b';p.g.forEach(function(v){if(!v)return;r.n++;if(v==='d')r.d++;else if(v===s)r.w++;else r.l++})})});return r}
+function renP(id){var p=S.players.find(function(p){return p.id===id});var v=p&&prompt('Yangi ism',p.name);if(v&&v.trim()){p.name=v.trim().slice(0,24);save()}}
+function detail(id){var p=S.players.find(function(p){return p.id===id});if(!p){selP=null;return rating()}
+ var T=total(),s=rec(id),pc=s.n?Math.round(s.w/s.n*100):0;
+ var h='<button class="btn s" style="margin:0 0 12px" onclick="selP=null;render()">‹ Orqaga</button><div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:20px">'+esc(p.name)+'</b>'+(admin?'<button class="x" style="color:var(--tx)" onclick="renP(\''+id+'\')">✎</button>':'')+'</div><div class="sub" style="margin:2px 0 0">👑 '+T.c[id]+' toj · '+fmt(T.t[id])+' ochko</div><div class="st"><div><b>'+s.w+'</b>G’alaba</div><div><b>'+s.d+'</b>Durang</div><div><b>'+s.l+'</b>Mag’lubiyat</div><div><b>'+pc+'%</b>G’alaba foizi</div></div></div><div class="card"><b>Bir-biriga qarshi</b>';
+ var any=false;S.players.forEach(function(q){if(q.id===id)return;var r=rec(id,q.id);if(!r.n)return;any=true;h+='<div class="row"><div class="nm">'+esc(q.name)+'</div><div class="pt" style="min-width:90px"><span style="color:var(--ok)">'+r.w+'</span> – '+r.d+' – <span style="color:var(--bad)">'+r.l+'</span></div></div>'});
+ if(!any)h+='<div class="em">Hali o’yin kiritilmagan</div>';
+ return h+'<div class="sc">G – durang – M (siz nuqtai nazaringizdan)</div></div>'}
+function history(){var cl=S.weeks.filter(function(w){return w.closed}).reverse();if(!cl.length)return '<div class="em">Yopilgan haftalar hali yo’q</div>';
+ return cl.map(function(w){var s=weekScores(w),mx=Math.max.apply(null,Object.values(s).concat([0])),win=Object.keys(s).filter(function(k){return mx>0&&s[k]===mx}).map(nm);
+ var h='<div class="card"><div style="display:flex;justify-content:space-between"><b>'+w.n+'-hafta</b><span>'+(win.length?'👑 '+esc(win.join(', ')):'—')+'</span></div>';
+ w.pairs.forEach(function(p){h+='<div class="row"><div class="nm">'+esc(nm(p.a))+'</div><div class="pt" style="min-width:70px;text-align:center">'+(p.b?fmt(pts(p.g,'a'))+' : '+fmt(pts(p.g,'b')):'')+'</div><div class="nm" style="text-align:right">'+(p.b?esc(nm(p.b)):'dam')+'</div></div>'});
+ return h+'</div>'}).join('')}
+function render(){
+ var T=total(),top=S.players.slice().sort(function(a,b){return T.c[b.id]-T.c[a.id]||T.t[b.id]-T.t[a.id]})[0];
+ var tt={week:'Hafta',rating:'Reyting',players:'Ishtirokchilar'};
+ var body=!ready?'<div class="em">Yuklanmoqda…</div>':selP?detail(selP):tab==='week'?weekView():tab==='rating'?rating():tab==='hist'?history():players();
+ $('#app').innerHTML='<h1>♟ Shaxmat Liga</h1><div class="sub">'+(admin?'Admin rejimi':'Ko’rish rejimi')+'</div>'+
+  (top&&T.c[top.id]>0?'<div class="hero"><div><small>Hozirgi lider</small><b>'+esc(top.name)+'</b><small>'+T.c[top.id]+' ta toj · '+fmt(T.t[top.id])+' ochko</small></div><div class="k">👑</div></div>':'')+body;
+ $('#tabs').innerHTML=[['week','🗓','Hafta'],['rating','🏆','Reyting'],['hist','📜','Tarix'],['players','👥','O’yinchilar']].map(function(t){return '<button class="'+(tab===t[0]?'on':'')+'" onclick="setTab(\''+t[0]+'\')"><span>'+t[1]+'</span>'+t[2]+'</button>'}).join('')}
+function load(o){if(o&&o.players){S={players:o.players||[],weeks:o.weeks||[],crowns:{}}}ready=true;render()}
+render();
+try{var t=setTimeout(function(){if(!ready){load(JSON.parse(localStorage.getItem('chess')||'null'))}},10000);
+ claude.use('db').then(function(db){
+  if(!db){clearTimeout(t);admin=true;load(JSON.parse(localStorage.getItem('chess')||'null'));return}
+  ref=db.doc('app/state');
+  ref.onSnapshot(function(s){clearTimeout(t);if(s.exists)load(s.data());else load(null)},function(){clearTimeout(t);load(null)})});
+ claude.use('user').then(function(u){if(u)u.isOwner().then(function(v){admin=v;render()})})
+}catch(e){admin=true;ready=true;render()}
+</script></body></html>
