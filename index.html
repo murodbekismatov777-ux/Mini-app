@@ -1,132 +1,273 @@
 <!DOCTYPE html>
-<html lang="uz"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Shaxmat Liga</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
-:root{--bg:#f4f1ea;--card:#fff;--tx:#1d1b16;--mu:#7a756a;--ac:#b8862b;--ac2:#e9c46a;--ok:#2f9e63;--bad:#d1495b;--ln:#e7e1d3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14130f;--card:#201e18;--tx:#f3efe4;--mu:#9b9584;--ac:#e9c46a;--ac2:#b8862b;--ln:#322f26;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#14130f;--card:#201e18;--tx:#f3efe4;--mu:#9b9584;--ac:#e9c46a;--ac2:#b8862b;--ln:#322f26;color-scheme:dark}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.w{max-width:560px;margin:0 auto;padding:16px 14px 90px}
-h1{font-size:22px;margin:4px 0 2px}.sub{color:var(--mu);font-size:13px;margin-bottom:14px}
-.hero{background:linear-gradient(135deg,#2a2418,#5b4416);color:#fff;border-radius:20px;padding:18px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
-.hero b{font-size:20px}.hero small{opacity:.75;display:block}.hero .k{font-size:38px}
-.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--ln);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
-.tabs button{flex:1;background:none;border:0;color:var(--mu);font:inherit;font-size:12px;padding:6px 2px;border-radius:12px}
-.tabs button span{display:block;font-size:20px}.tabs button.on{color:var(--ac);background:color-mix(in srgb,var(--ac) 12%,transparent)}
-.card{background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:14px;margin-bottom:12px}
-.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--ln)}.row:last-child{border:0}
-.pos{width:28px;height:28px;border-radius:50%;background:var(--ln);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
-.p1{background:linear-gradient(135deg,var(--ac2),var(--ac));color:#fff}
-.nm{flex:1;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pt{font-weight:700;min-width:44px;text-align:right}.cr{min-width:46px;text-align:right}
-.th{display:flex;gap:10px;color:var(--mu);font-size:11px;text-transform:uppercase;letter-spacing:.5px;padding-bottom:6px}
-.m{padding:12px 0;border-bottom:1px solid var(--ln)}.m:last-child{border:0}
-.vs{display:flex;justify-content:space-between;align-items:center;font-weight:700;margin-bottom:8px}
-.vs i{font-style:normal;color:var(--mu);font-weight:500;font-size:12px}
-.g{display:flex;align-items:center;gap:6px;margin-top:6px}.g em{font-style:normal;color:var(--mu);font-size:12px;width:52px}
-.g button{flex:1;padding:8px 2px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);font:inherit;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.g button.on{background:var(--ac);color:#fff;border-color:var(--ac)}.g button.d.on{background:var(--mu)}
-.sc{font-size:13px;color:var(--mu);margin-top:6px}
-.btn{width:100%;padding:13px;border:0;border-radius:14px;background:linear-gradient(135deg,var(--ac2),var(--ac));color:#fff;font:inherit;font-weight:700;margin-top:8px}
-.btn.s{background:var(--ln);color:var(--tx)}.btn.r{background:var(--bad);color:#fff}
-input{width:100%;padding:12px;border-radius:12px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);font:inherit}
-.add{display:flex;gap:8px}.add .btn{width:auto;margin:0;padding:0 18px}
-.x{background:none;border:0;color:var(--bad);font-size:18px;padding:4px 8px}
-.em{text-align:center;color:var(--mu);padding:22px 8px}
-.tag{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--ln);color:var(--mu)}
-.tag.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
-.st{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}.st div{background:var(--bg);border-radius:12px;padding:10px 4px;text-align:center;font-size:11px;color:var(--mu)}.st b{display:block;font-size:20px;color:var(--tx)}
-.ru{color:var(--mu);font-size:13px;margin:6px 0 0;padding-left:18px}.ru li{margin-bottom:4px}
-</style></head><body>
-<div class="w" id="app"></div>
-<div class="tabs" id="tabs"></div>
+:root{--bg:#0e2626;--bg2:#153636;--card:#1a4141;--ink:#f1e8d3;--mute:#9fb5ad;--gold:#f0bd4a;--win:#7fd18b;--lose:#e57f6e;--line:#2a5555}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--ink);font-family:'Bricolage Grotesque',system-ui,sans-serif;padding-bottom:84px;min-height:100vh}
+header{padding:22px 18px 16px;background:
+ repeating-conic-gradient(#ffffff08 0 25%,transparent 0 50%) 0 0/36px 36px,var(--bg2);border-bottom:1px solid var(--line)}
+h1{font-size:26px;font-weight:800;letter-spacing:-.5px}
+.sub{color:var(--mute);font-size:14px;margin-top:4px}
+main{padding:16px;max-width:560px;margin:auto}
+h2{font-size:18px;margin:18px 0 10px;font-weight:600}
+.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:10px;border:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:10px}
+.sp{flex:1}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{color:var(--mute);font-weight:400;text-align:center;padding:6px 3px;font-size:12px}
+td{padding:10px 3px;text-align:center;border-top:1px solid var(--line)}
+td.n,th.n{text-align:left}
+tr.me td{background:#f0bd4a18}
+.pts{font-weight:800;color:var(--gold);font-size:16px}
+.pos{width:22px;color:var(--mute)}
+.crown{filter:drop-shadow(0 0 6px #f0bd4a66)}
+.day{color:var(--gold);font-weight:600;margin:18px 0 8px;font-size:15px}
+.match{display:flex;align-items:center;gap:8px;font-size:15px}
+.match .p{flex:1;font-weight:600}
+.match .p.r{text-align:right}
+.vs{color:var(--mute);font-size:12px;min-width:44px;text-align:center}
+.tag{font-size:11px;padding:2px 8px;border-radius:20px;background:#ffffff14;color:var(--mute)}
+.tag.f{background:#f0bd4a22;color:var(--gold)}
+.res{font-weight:800}
+.w{color:var(--win)}.l{color:var(--lose)}
+.bt{background:var(--gold);color:#2a1d00;border:0;border-radius:10px;padding:10px 14px;font:600 14px inherit;font-family:inherit;cursor:pointer}
+.bt.g{background:#ffffff14;color:var(--ink)}
+.bt.s{padding:7px 10px;font-size:12px}
+.bt.r{background:#e57f6e33;color:var(--lose)}
+.bt:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold)}
+input,select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;margin:6px 0}
+.btns{display:flex;gap:6px;margin-top:10px}
+.btns .bt{flex:1}
+.btns .on{outline:2px solid var(--gold)}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--line);display:flex;padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;background:0;border:0;color:var(--mute);font:600 11px inherit;font-family:inherit;padding:6px 0;cursor:pointer}
+nav button b{display:block;font-size:20px;margin-bottom:2px;font-weight:400}
+nav button.on{color:var(--gold)}
+.big{font-size:40px;font-weight:800;color:var(--gold)}
+.mute{color:var(--mute);font-size:13px}
+.empty{text-align:center;color:var(--mute);padding:30px 10px}
+.hero{text-align:center;padding:20px}
+.hero .crown{font-size:44px}
+</style>
+</head>
+<body>
+<header><h1>♟ Shaxmat Liga</h1><div class="sub" id="sub"></div></header>
+<main id="app"></main>
+<nav id="nav"></nav>
+
 <script>
-var S={players:[],weeks:[],crowns:{}},tab='week',admin=false,viewWeek=null,ref=null,ready=false;
-var $=function(s){return document.querySelector(s)};
-function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function nm(id){var p=S.players.find(function(p){return p.id===id});return p?p.name:'?'}
-function pts(g,side){var t=0;(g||[]).forEach(function(r){if(r==='d')t+=.5;else if(r===side)t+=1});return t}
-function fmt(n){return n%1?n.toFixed(1):String(n)}
-function weekScores(w){var s={};w.pairs.forEach(function(p){s[p.a]=(s[p.a]||0)+pts(p.g,'a');if(p.b)s[p.b]=(s[p.b]||0)+pts(p.g,'b')});return s}
-function done(w){return w.pairs.every(function(p){return !p.b||p.g.every(Boolean)})}
-function total(){var t={},c={};S.players.forEach(function(p){t[p.id]=0;c[p.id]=0});
- S.weeks.forEach(function(w){var s=weekScores(w);for(var k in s)if(k in t)t[k]+=s[k];if(w.closed){var mx=Math.max.apply(null,Object.values(s).concat([0]));if(mx>0)for(var k2 in s)if(s[k2]===mx&&k2 in c)c[k2]++}});return{t:t,c:c}}
-function save(){render();try{if(ref)ref.set(JSON.parse(JSON.stringify(S))).catch(function(){});else localStorage.setItem('chess',JSON.stringify(S))}catch(e){}}
-function uid(){return Math.random().toString(36).slice(2,9)}
-function pair(){var ids=S.players.map(function(p){return p.id}),prev={};
- S.weeks.slice(-1).forEach(function(w){w.pairs.forEach(function(p){prev[p.a+'|'+p.b]=prev[p.b+'|'+p.a]=1})});
- var best=null;for(var t=0;t<300;t++){var a=ids.slice().sort(function(){return Math.random()-.5}),ps=[],rep=0;
-  for(var i=0;i<a.length;i+=2){var x=a[i],y=a[i+1]||null;if(y&&prev[x+'|'+y])rep++;ps.push({a:x,b:y,g:[null,null,null]})}
-  if(!best||rep<best.r)best={r:rep,p:ps};if(rep===0)break}
- return best.p}
-function newWeek(){if(S.players.length<2){alert('Kamida 2 ta o’yinchi kerak');return}
- var last=S.weeks[S.weeks.length-1];if(last&&!last.closed&&!confirm('Oldingi hafta yopilmagan. Baribir yangi hafta boshlansinmi?'))return;
- S.weeks.push({n:S.weeks.length+1,pairs:pair(),closed:false});viewWeek=S.weeks.length-1;save()}
-function setG(wi,pi,gi,v){var g=S.weeks[wi].pairs[pi].g;g[gi]=g[gi]===v?null:v;save()}
-function closeWeek(wi){var w=S.weeks[wi];if(!done(w)&&!confirm('Hamma o’yinlar kiritilmagan. Hafta yopilsinmi?'))return;w.closed=true;save()}
-function addP(){var i=$('#pn');var v=i.value.trim();if(!v)return;if(S.players.length>=8){alert('Maksimum 8 ta o’yinchi');return}S.players.push({id:uid(),name:v});save()}
-function delP(id){if(confirm(nm(id)+' chiqarilsinmi?')){S.players=S.players.filter(function(p){return p.id!==id});save()}}
-function setTab(t){tab=t;selP=null;render()}
-function rating(){var T=total(),L=S.players.slice().sort(function(a,b){return T.c[b.id]-T.c[a.id]||T.t[b.id]-T.t[a.id]||a.name.localeCompare(b.name)});
- if(!L.length)return '<div class="em">O’yinchilar hali qo’shilmagan</div>';
- var h='<div class="card"><div class="th"><span style="width:38px"></span><span style="flex:1">O’yinchi</span><span style="min-width:46px;text-align:right">Toj</span><span style="min-width:44px;text-align:right">Ochko</span></div>';
- L.forEach(function(p,i){h+='<div class="row"><div class="pos '+(i===0?'p1':'')+'">'+(i+1)+'</div><div class="nm" style="cursor:pointer" onclick="selP=\''+p.id+'\';render()">'+esc(p.name)+' <span style="color:var(--mu);font-weight:400">›</span></div><div class="cr">'+(T.c[p.id]?'👑 '+T.c[p.id]:'–')+'</div><div class="pt">'+fmt(T.t[p.id])+'</div></div>'});
- return h+'</div>'}
-function weekView(){
- if(!S.weeks.length)return '<div class="em">Hali hafta boshlanmagan.</div>'+(admin?'<button class="btn" onclick="newWeek()">🎲 Birinchi haftani boshlash</button>':'');
- if(viewWeek===null||viewWeek>=S.weeks.length)viewWeek=S.weeks.length-1;var wi=viewWeek,w=S.weeks[wi],sc=weekScores(w);
- var h='<div class="card" style="display:flex;justify-content:space-between;align-items:center"><button class="x" style="color:var(--tx)" onclick="viewWeek=Math.max(0,viewWeek-1);render()">‹</button><b>'+w.n+'-hafta</b> <span class="tag '+(w.closed?'ok':'')+'">'+(w.closed?'yopilgan':'davom etmoqda')+'</span><button class="x" style="color:var(--tx)" onclick="viewWeek=Math.min(S.weeks.length-1,viewWeek+1);render()">›</button></div>';
- h+='<div class="card">';
- w.pairs.forEach(function(p,pi){
-  h+='<div class="m"><div class="vs"><span>'+esc(nm(p.a))+'</span><i>'+(p.b?fmt(pts(p.g,'a'))+' : '+fmt(pts(p.g,'b')):'')+'</i><span>'+(p.b?esc(nm(p.b)):'dam oladi 😴')+'</span></div>';
-  if(p.b)for(var gi=0;gi<3;gi++){var v=p.g[gi];
-   if(admin&&!w.closed)h+='<div class="g"><em>'+(gi+1)+'-o’yin</em><button class="'+(v==='a'?'on':'')+'" onclick="setG('+wi+','+pi+','+gi+',\'a\')">'+esc(nm(p.a))+'</button><button class="d '+(v==='d'?'on':'')+'" onclick="setG('+wi+','+pi+','+gi+',\'d\')">½</button><button class="'+(v==='b'?'on':'')+'" onclick="setG('+wi+','+pi+','+gi+',\'b\')">'+esc(nm(p.b))+'</button></div>';
-   else h+='<div class="sc">'+(gi+1)+'-o’yin: '+(v==='a'?esc(nm(p.a))+' yutdi':v==='b'?esc(nm(p.b))+' yutdi':v==='d'?'durang':'kutilmoqda')+'</div>'}
-  h+='</div>'});
- h+='</div>';
- var ids=Object.keys(sc).sort(function(a,b){return sc[b]-sc[a]});
- h+='<div class="card"><b>Haftalik jadval</b>';ids.forEach(function(id,i){h+='<div class="row"><div class="pos '+(i===0&&sc[id]>0?'p1':'')+'">'+(i+1)+'</div><div class="nm">'+esc(nm(id))+'</div><div class="pt">'+fmt(sc[id])+'</div></div>'});h+='</div>';
- if(admin&&!w.closed)h+='<button class="btn" onclick="closeWeek('+wi+')">✅ Haftani yopish (toj berish)</button>';
- if(admin&&w.closed)h+='<button class="btn s" onclick="S.weeks['+wi+'].closed=false;save()">✏️ Natijalarni tahrirlash (qayta ochish)</button>';
- if(admin&&w.closed&&wi===S.weeks.length-1)h+='<button class="btn" onclick="newWeek()">🎲 Yangi hafta (random juftliklar)</button>';
- return h}
-function players(){var h='<div class="card">';
- if(admin)h+='<div class="add"><input id="pn" maxlength="24" placeholder="Yangi o’yinchi ismi"><button class="btn" onclick="addP()">＋</button></div><div class="sc">'+S.players.length+' / 8</div>';
- S.players.forEach(function(p){h+='<div class="row"><div class="nm" style="cursor:pointer" onclick="selP=\''+p.id+'\';render()">'+esc(p.name)+' <span style="color:var(--mu);font-weight:400">›</span></div>'+(admin?'<button class="x" onclick="delP(\''+p.id+'\')">✕</button>':'')+'</div>'});
- if(!S.players.length)h+='<div class="em">Ro’yxat bo’sh</div>';
- h+='</div><div class="card"><b>📋 Qoidalar</b><ul class="ru"><li>Har hafta o’yinchilar random juftlanadi.</li><li>Har juftlik haftada aynan 3 ta o’yin o’ynaydi.</li><li>G’alaba — 1, durang — 0,5, mag’lubiyat — 0 ochko.</li><li>Hafta yopilganda haftalik jadvalda eng ko’p ochko olgan 👑 toj oladi.</li><li>Reyting: avval tojlar soni, keyin umumiy ochko.</li></ul></div>';
- return h}
-var selP=null;
-function rec(id,o){var r={w:0,d:0,l:0,n:0};S.weeks.forEach(function(w){w.pairs.forEach(function(p){if(!p.b||(p.a!==id&&p.b!==id))return;if(o&&p.a!==o&&p.b!==o)return;var s=p.a===id?'a':'b';p.g.forEach(function(v){if(!v)return;r.n++;if(v==='d')r.d++;else if(v===s)r.w++;else r.l++})})});return r}
-function renP(id){var p=S.players.find(function(p){return p.id===id});var v=p&&prompt('Yangi ism',p.name);if(v&&v.trim()){p.name=v.trim().slice(0,24);save()}}
-function detail(id){var p=S.players.find(function(p){return p.id===id});if(!p){selP=null;return rating()}
- var T=total(),s=rec(id),pc=s.n?Math.round(s.w/s.n*100):0;
- var h='<button class="btn s" style="margin:0 0 12px" onclick="selP=null;render()">‹ Orqaga</button><div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:20px">'+esc(p.name)+'</b>'+(admin?'<button class="x" style="color:var(--tx)" onclick="renP(\''+id+'\')">✎</button>':'')+'</div><div class="sub" style="margin:2px 0 0">👑 '+T.c[id]+' toj · '+fmt(T.t[id])+' ochko</div><div class="st"><div><b>'+s.w+'</b>G’alaba</div><div><b>'+s.d+'</b>Durang</div><div><b>'+s.l+'</b>Mag’lubiyat</div><div><b>'+pc+'%</b>G’alaba foizi</div></div></div><div class="card"><b>Bir-biriga qarshi</b>';
- var any=false;S.players.forEach(function(q){if(q.id===id)return;var r=rec(id,q.id);if(!r.n)return;any=true;h+='<div class="row"><div class="nm">'+esc(q.name)+'</div><div class="pt" style="min-width:90px"><span style="color:var(--ok)">'+r.w+'</span> – '+r.d+' – <span style="color:var(--bad)">'+r.l+'</span></div></div>'});
- if(!any)h+='<div class="em">Hali o’yin kiritilmagan</div>';
- return h+'<div class="sc">G – durang – M (siz nuqtai nazaringizdan)</div></div>'}
-function history(){var cl=S.weeks.filter(function(w){return w.closed}).reverse();if(!cl.length)return '<div class="em">Yopilgan haftalar hali yo’q</div>';
- return cl.map(function(w){var s=weekScores(w),mx=Math.max.apply(null,Object.values(s).concat([0])),win=Object.keys(s).filter(function(k){return mx>0&&s[k]===mx}).map(nm);
- var h='<div class="card"><div style="display:flex;justify-content:space-between"><b>'+w.n+'-hafta</b><span>'+(win.length?'👑 '+esc(win.join(', ')):'—')+'</span></div>';
- w.pairs.forEach(function(p){h+='<div class="row"><div class="nm">'+esc(nm(p.a))+'</div><div class="pt" style="min-width:70px;text-align:center">'+(p.b?fmt(pts(p.g,'a'))+' : '+fmt(pts(p.g,'b')):'')+'</div><div class="nm" style="text-align:right">'+(p.b?esc(nm(p.b)):'dam')+'</div></div>'});
- return h+'</div>'}).join('')}
-function render(){
- var T=total(),top=S.players.slice().sort(function(a,b){return T.c[b.id]-T.c[a.id]||T.t[b.id]-T.t[a.id]})[0];
- var tt={week:'Hafta',rating:'Reyting',players:'Ishtirokchilar'};
- var body=!ready?'<div class="em">Yuklanmoqda…</div>':selP?detail(selP):tab==='week'?weekView():tab==='rating'?rating():tab==='hist'?history():players();
- $('#app').innerHTML='<h1>♟ Shaxmat Liga</h1><div class="sub">'+(admin?'Admin rejimi':'Ko’rish rejimi')+'</div>'+
-  (top&&T.c[top.id]>0?'<div class="hero"><div><small>Hozirgi lider</small><b>'+esc(top.name)+'</b><small>'+T.c[top.id]+' ta toj · '+fmt(T.t[top.id])+' ochko</small></div><div class="k">👑</div></div>':'')+body;
- $('#tabs').innerHTML=[['week','🗓','Hafta'],['rating','🏆','Reyting'],['hist','📜','Tarix'],['players','👥','O’yinchilar']].map(function(t){return '<button class="'+(tab===t[0]?'on':'')+'" onclick="setTab(\''+t[0]+'\')"><span>'+t[1]+'</span>'+t[2]+'</button>'}).join('')}
-function load(o){if(o&&o.players){S={players:o.players||[],weeks:o.weeks||[],crowns:{}}}ready=true;render()}
+/* ====== SOZLAMALAR (o'zingizniki bilan almashtiring) ====== */
+const FIREBASE_CONFIG = { apiKey:"", authDomain:"", projectId:"", appId:"" };
+const ADMIN_CODE = "muroduchun";
+const ADMIN_TG_ID = "";        // @userinfobot dan olingan Telegram ID (ixtiyoriy, lekin tavsiya etiladi)
+const ADMIN_USERNAME = "";     // Murojaat uchun Telegram username, @ belgisiz
+/* ========================================================== */
+
+const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
+const MY_TG = String(tg?.initDataUnsafe?.user?.id || localStorage.getItem('devTg') || (localStorage.setItem('devTg','dev'+Math.random().toString(36).slice(2,8)), localStorage.getItem('devTg')));
+const DAYS = ["Dushanba","Seshanba","Chorshanba","Payshanba","Juma","Shanba","Yakshanba"];
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+let S = { players:[], week:null, history:[] };
+let tab = 'table', isAdmin = false;
+
+/* ---------- Saqlash ---------- */
+let doc = null;
+if (FIREBASE_CONFIG.projectId) {
+  firebase.initializeApp(FIREBASE_CONFIG);
+  doc = firebase.firestore().collection('chess').doc('state');
+  doc.onSnapshot(d => { if (d.exists) S = Object.assign({players:[],week:null,history:[]}, d.data()); render(); });
+} else {
+  S = JSON.parse(localStorage.getItem('chessState') || JSON.stringify(S)); // demo rejim
+}
+function save() {
+  if (doc) doc.set(JSON.parse(JSON.stringify(S))); else localStorage.setItem('chessState', JSON.stringify(S));
+  render();
+}
+
+/* ---------- Mantiq ---------- */
+const P = id => S.players.find(p => p.id === id);
+const me = () => S.players.find(p => p.tg === MY_TG);
+const crowns = id => S.history.filter(h => h.champion === id).length;
+const nm = id => { const p = P(id); return p ? esc(p.name) : '—'; };
+const shuffle = a => { a = a.slice(); for (let i = a.length-1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; };
+
+function makeWeek(prevN, holder) {
+  let ids = shuffle(S.players.map(p => p.id));
+  if (ids.length % 2) ids.push(null);
+  const n = ids.length, matches = [];
+  for (let r = 0; r < n-1; r++) {
+    for (let i = 0; i < n/2; i++) {
+      let a = ids[i], b = ids[n-1-i];
+      if (a && b) {
+        if (Math.random() < .5) [a,b] = [b,a];
+        matches.push({ id: r+'-'+i, d: r, a, b, r: null, f: a === holder || b === holder });
+      }
+    }
+    ids.splice(1, 0, ids.pop());
+  }
+  return { n: prevN+1, holder, matches, done:false };
+}
+
+function standings() {
+  const w = S.week; if (!w) return [];
+  const rows = {};
+  S.players.forEach(p => { if (p.id !== w.holder) rows[p.id] = { id:p.id, g:0, d:0, m:0, pts:0, o:0 }; });
+  w.matches.forEach(m => {
+    if (m.f || !m.r) return;
+    const A = rows[m.a], B = rows[m.b]; if (!A || !B) return;
+    A.o++; B.o++;
+    if (m.r === 'a') { A.g++; A.pts += 1; B.m++; }
+    else if (m.r === 'b') { B.g++; B.pts += 1; A.m++; }
+    else { A.d++; B.d++; A.pts += .5; B.pts += .5; }
+  });
+  const h2h = (x, y) => { const m = w.matches.find(m => !m.f && m.r && ((m.a===x&&m.b===y)||(m.a===y&&m.b===x)));
+    if (!m || m.r === 'd') return 0; return (m.r === 'a') === (m.a === x) ? 1 : -1; };
+  return Object.values(rows).sort((x, y) => y.pts - x.pts || y.g - x.g || h2h(y.id, x.id) || 0);
+}
+
+const fmt = v => v % 1 ? String(v).replace('.', ',') : String(v);
+const crownBadge = id => '👑'.repeat(Math.min(crowns(id), 3)) + (crowns(id) > 3 ? '×' + crowns(id) : '');
+
+/* ---------- Ko'rinishlar ---------- */
+function vTable() {
+  const w = S.week;
+  if (!w) return '<div class="empty">Hozircha hafta boshlanmagan.<br>Admin yangi haftani boshlaydi.</div>';
+  const rows = standings(), mine = me();
+  let h = '';
+  if (w.holder) h += `<div class="card row"><span class="crown" style="font-size:26px">👑</span><div><div>${nm(w.holder)}</div><div class="mute">Toj egasi. Bu hafta do'stona o'ynaydi, jadvalga kirmaydi</div></div></div>`;
+  h += `<div class="card"><table><tr><th></th><th class="n">O'yinchi</th><th>O</th><th>G</th><th>D</th><th>M</th><th>Ball</th></tr>`;
+  rows.forEach((r, i) => h += `<tr class="${mine && mine.id === r.id ? 'me' : ''}"><td class="pos">${i+1}</td><td class="n">${nm(r.id)} <span class="crown">${crownBadge(r.id)}</span></td><td>${r.o}</td><td>${r.g}</td><td>${r.d}</td><td>${r.m}</td><td class="pts">${fmt(r.pts)}</td></tr>`);
+  h += `</table></div><div class="mute">O: o'yin, G: g'alaba, D: durang, M: mag'lubiyat. Ball teng bo'lsa g'alabalar soni, so'ng o'zaro uchrashuv hal qiladi.</div>`;
+  if (w.done) h += `<div class="card hero"><div class="crown">👑</div><div>${w.n}-hafta chempioni</div><div class="big">${nm(w.champion)}</div></div>`;
+  return h;
+}
+
+function matchHTML(m) {
+  const res = m.r === 'a' ? '1 : 0' : m.r === 'b' ? '0 : 1' : m.r === 'd' ? '½ : ½' : 'vs';
+  let h = `<div class="card"><div class="match"><span class="p ${m.r==='a'?'w':m.r==='b'?'l':''}">⚪ ${nm(m.a)}</span><span class="vs ${m.r?'res':''}">${res}</span><span class="p r ${m.r==='b'?'w':m.r==='a'?'l':''}">${nm(m.b)} ⚫</span></div>`;
+  if (m.f) h += `<div style="margin-top:8px"><span class="tag f">do'stona, jadvalga kirmaydi</span></div>`;
+  if (isAdmin) h += `<div class="btns">${[['a', nm(m.a).slice(0,9)+' yutdi'],['d','Durang'],['b', nm(m.b).slice(0,9)+' yutdi']].map(([k,t]) => `<button class="bt g s ${m.r===k?'on':''}" onclick="setRes('${m.id}','${k}')">${t}</button>`).join('')}</div>`;
+  return h + '</div>';
+}
+
+function vGames(onlyMine) {
+  const w = S.week; if (!w) return vTable();
+  const mine = me(); let h = '';
+  const days = [...new Set(w.matches.map(m => m.d))].sort((a,b)=>a-b);
+  days.forEach(d => {
+    let ms = w.matches.filter(m => m.d === d);
+    if (onlyMine) ms = ms.filter(m => mine && (m.a === mine.id || m.b === mine.id));
+    if (!ms.length) return;
+    h += `<div class="day">${DAYS[d] || (d+1)+'-kun'}</div>` + ms.map(matchHTML).join('');
+    const busy = new Set(w.matches.filter(m => m.d === d).flatMap(m => [m.a, m.b]));
+    const rest = S.players.filter(p => !busy.has(p.id));
+    if (rest.length && !onlyMine) h += `<div class="mute">Dam oladi: ${rest.map(p => esc(p.name)).join(', ')}</div>`;
+  });
+  return h || '<div class="empty">O\'yinlar yo\'q</div>';
+}
+
+function vRating() {
+  const list = S.players.map(p => ({ p, c: crowns(p.id) })).sort((a, b) => b.c - a.c || a.p.name.localeCompare(b.p.name));
+  if (!list.length) return '<div class="empty">O\'yinchilar hali qo\'shilmagan</div>';
+  let h = '<h2>Tojlar reytingi</h2><div class="card">';
+  list.forEach((r, i) => h += `<div class="row" style="padding:9px 0;${i?'border-top:1px solid var(--line)':''}"><span class="pos">${i+1}</span><span class="sp">${esc(r.p.name)}</span><span class="crown">${'👑'.repeat(Math.min(r.c, 5))}</span><b class="pts">${r.c}</b></div>`);
+  h += '</div>';
+  if (S.history.length) {
+    h += '<h2>Haftalar tarixi</h2>' + S.history.slice().reverse().map(x => `<div class="card row"><span class="mute">${x.n}-hafta</span><span class="sp">${nm(x.champion)}</span><span class="crown">👑</span></div>`).join('');
+  }
+  return h;
+}
+
+function vCabinet() {
+  const mine = me();
+  if (!mine) return `<h2>Kabinetga kirish</h2><div class="card"><div class="mute">Admin bergan 4 xonali shaxsiy kodni kiriting. Kod Telegram hisobingizga bir marta ulanadi.</div><input id="pc" inputmode="numeric" maxlength="4" placeholder="Shaxsiy kod"><button class="bt" style="width:100%" onclick="linkCode()">Kirish</button></div>`;
+  const rows = standings(), pos = rows.findIndex(r => r.id === mine.id), r = rows[pos];
+  const w = S.week;
+  let h = `<div class="card hero"><div class="mute">Salom,</div><div style="font-size:24px;font-weight:800">${esc(mine.name)}</div><div class="crown" style="font-size:28px;margin-top:6px">${crownBadge(mine.id) || ''}</div><div class="mute">Jami tojlar: ${crowns(mine.id)}</div></div>`;
+  if (w && w.holder === mine.id) h += `<div class="card"><b>👑 Siz toj egasisiz.</b><div class="mute">Bu hafta do'stona o'ynaysiz, natijalar jadvalga qo'shilmaydi.</div></div>`;
+  else if (r) h += `<div class="card row"><div class="sp"><div class="mute">Bu haftada o'rningiz</div><div class="big">${pos+1}</div></div><div style="text-align:right"><div class="mute">Ball</div><div class="big">${fmt(r.pts)}</div></div></div>`;
+  h += '<h2>Mening o\'yinlarim</h2>' + vGames(true);
+  return h;
+}
+
+function vContact() {
+  return `<h2>Adminga murojaat</h2><div class="card"><div class="mute" style="margin-bottom:12px">Savol, e'tiroz yoki natija xatosi bo'lsa adminga yozing.</div><button class="bt" style="width:100%" onclick="contact()">Telegramda yozish</button></div>`;
+}
+
+function vAdmin() {
+  if (!isAdmin) return `<h2>Admin</h2><div class="card"><input id="ac" type="password" placeholder="Admin kodi"><button class="bt" style="width:100%" onclick="adminLogin()">Kirish</button></div>`;
+  const w = S.week, top = standings()[0];
+  let h = '<h2>Hafta</h2><div class="card">';
+  if (!w) h += `<button class="bt" style="width:100%" onclick="newWeek()">1-haftani boshlash</button>`;
+  else if (!w.done) h += `<div class="mute">${w.n}-hafta davom etmoqda. Natijalarni "O'yinlar" bo'limida kiriting.</div><select id="champ">${standings().map(r => `<option value="${r.id}" ${top && top.id===r.id?'selected':''}>${esc(P(r.id)?.name||'')} (${fmt(r.pts)} ball)</option>`).join('')}</select><button class="bt" style="width:100%" onclick="finishWeek()">Haftani yakunlash va tojni berish</button>`;
+  else h += `<div class="mute">${w.n}-hafta yakunlangan. Chempion: ${nm(w.champion)}</div><button class="bt" style="width:100%;margin-top:8px" onclick="newWeek()">${w.n+1}-haftani boshlash</button>`;
+  h += `</div><h2>O'yinchilar (${S.players.length})</h2>`;
+  S.players.forEach(p => h += `<div class="card row"><div class="sp">${esc(p.name)}<div class="mute">Kod: <b>${p.code}</b> ${p.tg ? '· ulangan' : '· ulanmagan'}</div></div>${p.tg?`<button class="bt g s" onclick="unlink('${p.id}')">Uzish</button>`:''}<button class="bt r s" onclick="delPlayer('${p.id}')">O'chirish</button></div>`);
+  h += `<div class="card"><input id="pn" placeholder="Yangi o'yinchi ismi"><button class="bt" style="width:100%" onclick="addPlayer()">Qo'shish</button></div>`;
+  return h + `<button class="bt g" style="width:100%" onclick="isAdmin=false;render()">Admindan chiqish</button>`;
+}
+
+/* ---------- Amallar ---------- */
+function setRes(id, k) { const m = S.week.matches.find(m => m.id === id); m.r = m.r === k ? null : k; save(); }
+function linkCode() {
+  const c = $('#pc').value.trim(), p = S.players.find(p => p.code === c);
+  if (!p) return alert("Kod noto'g'ri");
+  if (p.tg && p.tg !== MY_TG) return alert("Bu kod boshqa hisobga ulangan. Admin bilan bog'laning.");
+  p.tg = MY_TG; save();
+}
+function adminLogin() {
+  if ($('#ac').value !== ADMIN_CODE) return alert("Kod noto'g'ri");
+  if (ADMIN_TG_ID && MY_TG !== ADMIN_TG_ID) return alert("Bu hisob admin emas");
+  isAdmin = true; render();
+}
+function addPlayer() {
+  const name = $('#pn').value.trim(); if (!name) return;
+  let code; do code = String(Math.floor(1000 + Math.random()*9000)); while (S.players.some(p => p.code === code));
+  S.players.push({ id: 'p' + Date.now().toString(36), name, code, tg: null }); save();
+}
+function delPlayer(id) {
+  if (!confirm("O'yinchi o'chirilsinmi? Uning joriy hafta o'yinlari ham o'chadi.")) return;
+  S.players = S.players.filter(p => p.id !== id);
+  if (S.week) S.week.matches = S.week.matches.filter(m => m.a !== id && m.b !== id);
+  save();
+}
+function unlink(id) { P(id).tg = null; save(); }
+function newWeek() {
+  if (S.players.length < 3) return alert("Kamida 3 ta o'yinchi kerak");
+  const prev = S.week;
+  S.week = makeWeek(prev ? prev.n : 0, prev ? prev.champion : null); save();
+}
+function finishWeek() {
+  const w = S.week, c = $('#champ').value;
+  if (!c) return;
+  if (w.matches.some(m => !m.f && !m.r) && !confirm("Hamma natijalar kiritilmagan. Baribir yakunlansinmi?")) return;
+  w.done = true; w.champion = c;
+  S.history.push({ n: w.n, champion: c }); save();
+}
+function contact() {
+  const url = 'https://t.me/' + ADMIN_USERNAME;
+  if (!ADMIN_USERNAME) return alert("Admin username sozlanmagan");
+  tg?.openTelegramLink ? tg.openTelegramLink(url) : window.open(url, '_blank');
+}
+
+/* ---------- Render ---------- */
+const TABS = [['table','🏆','Jadval'],['games','♟','O\'yinlar'],['rating','👑','Tojlar'],['me','👤','Kabinet'],['contact','💬','Murojaat'],['admin','🔒','Admin']];
+function render() {
+  $('#sub').textContent = S.week ? S.week.n + '-hafta' + (S.week.done ? ' · yakunlangan' : '') : 'Haftalik turnir';
+  $('#nav').innerHTML = TABS.map(([k, i, t]) => `<button class="${tab===k?'on':''}" onclick="tab='${k}';render()"><b>${i}</b>${t}</button>`).join('');
+  $('#app').innerHTML = { table:vTable, games:() => vGames(false), rating:vRating, me:vCabinet, contact:vContact, admin:vAdmin }[tab]();
+}
 render();
-try{var t=setTimeout(function(){if(!ready){load(JSON.parse(localStorage.getItem('chess')||'null'))}},10000);
- claude.use('db').then(function(db){
-  if(!db){clearTimeout(t);admin=true;load(JSON.parse(localStorage.getItem('chess')||'null'));return}
-  ref=db.doc('app/state');
-  ref.onSnapshot(function(s){clearTimeout(t);if(s.exists)load(s.data());else load(null)},function(){clearTimeout(t);load(null)})});
- claude.use('user').then(function(u){if(u)u.isOwner().then(function(v){admin=v;render()})})
-}catch(e){admin=true;ready=true;render()}
-</script></body></html>
+</script>
+</body>
+</html>
