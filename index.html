@@ -64,11 +64,19 @@ nav button.on{color:var(--gold)}
 <nav id="nav"></nav>
 
 <script>
-/* ====== SOZLAMALAR (o'zingizniki bilan almashtiring) ====== */
-const FIREBASE_CONFIG = { apiKey:"", authDomain:"", projectId:"", appId:"" };
+/* ====== FIREBASE SOZLAMALARI ====== */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyB5D3qrEyAUK0SdZJyVonn_v58r08dUdk0",
+  authDomain: "shaxmat-project.firebaseapp.com",
+  projectId: "shaxmat-project",
+  storageBucket: "shaxmat-project.firebasestorage.app",
+  messagingSenderId: "444746009971",
+  appId: "1:444746009971:web:1b9520fb0c7369fdcb4906",
+  measurementId: "G-Q8524PBY4W"
+};
 const ADMIN_CODE = "muroduchun";
-const ADMIN_TG_ID = "7163499875";        // @userinfobot dan olingan Telegram ID (ixtiyoriy, lekin tavsiya etiladi)
-const ADMIN_USERNAME = "@Ismatov_mr";     // Murojaat uchun Telegram username, @ belgisiz
+const ADMIN_TG_ID = "";        
+const ADMIN_USERNAME = "";     
 /* ========================================================== */
 
 const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
@@ -191,12 +199,40 @@ function vRating() {
 function vCabinet() {
   const mine = me();
   if (!mine) return `<h2>Kabinetga kirish</h2><div class="card"><div class="mute">Admin bergan 4 xonali shaxsiy kodni kiriting. Kod Telegram hisobingizga bir marta ulanadi.</div><input id="pc" inputmode="numeric" maxlength="4" placeholder="Shaxsiy kod"><button class="bt" style="width:100%" onclick="linkCode()">Kirish</button></div>`;
+  
   const rows = standings(), pos = rows.findIndex(r => r.id === mine.id), r = rows[pos];
   const w = S.week;
+  
   let h = `<div class="card hero"><div class="mute">Salom,</div><div style="font-size:24px;font-weight:800">${esc(mine.name)}</div><div class="crown" style="font-size:28px;margin-top:6px">${crownBadge(mine.id) || ''}</div><div class="mute">Jami tojlar: ${crowns(mine.id)}</div></div>`;
-  if (w && w.holder === mine.id) h += `<div class="card"><b>👑 Siz toj egasisiz.</b><div class="mute">Bu hafta do'stona o'ynaysiz, natijalar jadvalga qo'shilmaydi.</div></div>`;
-  else if (r) h += `<div class="card row"><div class="sp"><div class="mute">Bu haftada o'rningiz</div><div class="big">${pos+1}</div></div><div style="text-align:right"><div class="mute">Ball</div><div class="big">${fmt(r.pts)}</div></div></div>`;
-  h += '<h2>Mening o\'yinlarim</h2>' + vGames(true);
+  
+  if (w && w.holder === mine.id) {
+    h += `<div class="card"><b>👑 Siz toj egasisiz.</b><div class="mute">Bu hafta do'stona o'ynaysiz, natijalar jadvalga qo'shilmaydi.</div></div>`;
+  } else if (r) {
+    h += `<div class="card row"><div class="sp"><div class="mute">Bu haftada o'rningiz</div><div class="big">${pos+1}</div></div><div style="text-align:right"><div class="mute">Ball</div><div class="big">${fmt(r.pts)}</div></div></div>`;
+  }
+
+  // KEYINGI O'YINNI KO'RSATISH QISMI
+  if (w) {
+    const myMatches = w.matches.filter(m => m.a === mine.id || m.b === mine.id);
+    const nextMatch = myMatches.find(m => !m.r); // Natijasi kiritilmagan birinchi o'yin
+    
+    if (nextMatch) {
+      const oppId = nextMatch.a === mine.id ? nextMatch.b : nextMatch.a;
+      const dayName = DAYS[nextMatch.d] || (nextMatch.d + 1) + '-kun';
+      h += `
+      <div class="card" style="border: 2px solid var(--gold); background: #f0bd4a0a; margin-top: 10px;">
+          <div class="mute" style="text-align:center; font-weight:600;">Keyingi o'yiningiz (${dayName})</div>
+          <div style="font-size: 22px; font-weight: 800; text-align: center; margin: 12px 0; color: var(--gold);">
+              ⚔️ ${nm(oppId)}
+          </div>
+          ${nextMatch.f ? '<div style="text-align:center;"><span class="tag f">Do\'stona o\'yin (Toj egasi)</span></div>' : '<div class="mute" style="text-align:center;">Natijani o\'yin tugagach admin kiritadi.</div>'}
+      </div>`;
+    } else if (myMatches.length > 0) {
+      h += `<div class="card" style="border: 1px solid var(--win); margin-top: 10px;"><div class="mute" style="text-align:center; color:var(--win); font-weight:600; font-size:15px;">Bu hafta uchun barcha o'yinlaringiz yakunlandi! 🎉</div></div>`;
+    }
+  }
+
+  h += '<h2>Mening barcha o\'yinlarim</h2>' + vGames(true);
   return h;
 }
 
