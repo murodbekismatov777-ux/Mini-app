@@ -9,162 +9,53 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
-:root {
-  --bg: #081a1a;
-  --bg2: #0f2e2e;
-  --card: #163b3b;
-  --card-hover: #1c4646;
-  --ink: #f2ead8;
-  --mute: #8aa89f;
-  --gold: #f0bd4a;
-  --gold-glow: rgba(240, 189, 74, 0.3);
-  --win: #6ee7b7;
-  --lose: #f87171;
-  --line: #265252;
-  --shadow: 0 8px 24px rgba(0,0,0,0.3);
-}
+:root{--bg:#0e2626;--bg2:#153636;--card:#1a4141;--ink:#f1e8d3;--mute:#9fb5ad;--gold:#f0bd4a;--win:#7fd18b;--lose:#e57f6e;--line:#2a5555}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
-body{background:var(--bg);color:var(--ink);font-family:'Bricolage Grotesque',system-ui,sans-serif;padding-bottom:84px;min-height:100vh;line-height:1.5}
-
-/* Sarlavha */
-header {
-  padding: 24px 18px 18px;
-  background: linear-gradient(180deg, #143636 0%, var(--bg) 100%);
-  border-bottom: 1px solid var(--line);
-  position: relative;
-}
-header::after {
-  content: '♟';
-  position: absolute;
-  right: 20px;
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: 48px;
-  opacity: 0.05;
-  pointer-events: none;
-}
-h1{font-size:28px;font-weight:800;letter-spacing:-0.5px; color:var(--gold); text-shadow: 0 2px 8px var(--gold-glow);}
-.sub{color:var(--mute);font-size:14px;margin-top:4px; font-weight: 600;}
-
+body{background:var(--bg);color:var(--ink);font-family:'Bricolage Grotesque',system-ui,sans-serif;padding-bottom:84px;min-height:100vh}
+header{padding:22px 18px 16px;background:
+ repeating-conic-gradient(#ffffff08 0 25%,transparent 0 50%) 0 0/36px 36px,var(--bg2);border-bottom:1px solid var(--line)}
+h1{font-size:26px;font-weight:800;letter-spacing:-.5px}
+.sub{color:var(--mute);font-size:14px;margin-top:4px}
 main{padding:16px;max-width:560px;margin:auto}
-h2{font-size:18px;margin:22px 0 12px;font-weight:600; color: var(--gold); display: flex; align-items: center; gap: 8px;}
-
-/* Kartalar */
-.card {
-  background: var(--card);
-  border-radius: 16px;
-  padding: 16px;
-  margin-bottom: 12px;
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow);
-  transition: transform 0.2s, box-shadow 0.2s;
-}
-.card:active { transform: scale(0.98); }
-
+h2{font-size:18px;margin:18px 0 10px;font-weight:600}
+.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:10px;border:1px solid var(--line)}
 .row{display:flex;align-items:center;gap:10px}
 .sp{flex:1}
-
-/* Jadval */
 table{width:100%;border-collapse:collapse;font-size:14px}
-th{color:var(--mute);font-weight:600;text-align:center;padding:8px 4px;font-size:12px; text-transform: uppercase; letter-spacing: 0.5px;}
-td{padding:12px 4px;text-align:center;border-top:1px solid var(--line)}
-td.n,th.n{text-align:left; font-weight: 600;}
-tr.me td{background: rgba(240, 189, 74, 0.08); border-left: 3px solid var(--gold);}
-.pts{font-weight:800;color:var(--gold);font-size:17px; text-shadow: 0 0 10px var(--gold-glow);}
-.pos{width:24px;color:var(--mute); font-weight: 800;}
-.crown{filter:drop-shadow(0 0 8px rgba(240, 189, 74, 0.5))}
-
-/* O'yinlar */
-.day{color:var(--gold);font-weight:700;margin:24px 0 12px;font-size:14px; text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; gap: 8px;}
-.day::after { content: ''; flex: 1; height: 1px; background: var(--line); }
-
-.match{display:flex;align-items:center;gap:10px;font-size:16px}
+th{color:var(--mute);font-weight:400;text-align:center;padding:6px 3px;font-size:12px}
+td{padding:10px 3px;text-align:center;border-top:1px solid var(--line)}
+td.n,th.n{text-align:left}
+tr.me td{background:#f0bd4a18}
+.pts{font-weight:800;color:var(--gold);font-size:16px}
+.pos{width:22px;color:var(--mute)}
+.crown{filter:drop-shadow(0 0 6px #f0bd4a66)}
+.day{color:var(--gold);font-weight:600;margin:18px 0 8px;font-size:15px}
+.match{display:flex;align-items:center;gap:8px;font-size:15px}
 .match .p{flex:1;font-weight:600}
 .match .p.r{text-align:right}
-.vs{color:var(--mute);font-size:13px;min-width:50px;text-align:center; font-weight: 800; background: var(--bg2); padding: 4px 8px; border-radius: 8px;}
-.res{font-weight:800; color: var(--gold); background: transparent;}
-
-/* Teglar */
-.tag{font-size:11px;padding:4px 10px;border-radius:20px;background:rgba(255,255,255,0.08);color:var(--mute); font-weight: 600; display: inline-block;}
-.tag.f{background:rgba(240, 189, 74, 0.15);color:var(--gold); border: 1px solid var(--gold);}
-.tag.dispute{background:rgba(248, 113, 113, 0.15);color:var(--lose);font-weight:700; border: 1px solid var(--lose);}
-.w{color:var(--win); font-weight: 800;}.l{color:var(--lose); font-weight: 800;}
-
-/* Tugmalar */
-.bt {
-  background: var(--gold);
-  color: #2a1d00;
-  border: 0;
-  border-radius: 12px;
-  padding: 12px 18px;
-  font: 700 14px inherit;
-  font-family: inherit;
-  cursor: pointer;
-  transition: all 0.2s;
-  box-shadow: 0 4px 12px rgba(240, 189, 74, 0.2);
-}
-.bt:hover { filter: brightness(1.1); }
-.bt:active { transform: translateY(1px); box-shadow: none; }
-.bt.g{background:rgba(255,255,255,0.1);color:var(--ink); box-shadow: none; border: 1px solid var(--line);}
-.bt.s{padding:8px 12px;font-size:12px; border-radius: 8px;}
-.bt.r{background:rgba(248, 113, 113, 0.2);color:var(--lose); box-shadow: none; border: 1px solid transparent;}
-.bt.r:hover { border-color: var(--lose); }
-
-/* Inputlar */
-input,select {
-  width:100%; padding:14px; border-radius:12px; border:1px solid var(--line);
-  background: var(--bg2); color:var(--ink); font:inherit; margin:8px 0;
-  transition: border-color 0.2s;
-}
-input:focus, select:focus { border-color: var(--gold); outline: none; box-shadow: 0 0 0 3px var(--gold-glow); }
-
-/* Tugmalar guruhi */
-.btns{display:flex;gap:8px;margin-top:12px}
-.btns .bt{flex:1; padding: 10px 8px;}
-.btns .on{background: var(--gold); color: #2a1d00; border-color: var(--gold);}
-
-/* Pastki menyu */
-nav {
-  position:fixed;bottom:0;left:0;right:0;
-  background: var(--bg2);
-  border-top: 1px solid var(--line);
-  display:flex;
-  padding: 8px 6px calc(8px + env(safe-area-inset-bottom,0px));
-  backdrop-filter: blur(10px);
-  box-shadow: 0 -4px 20px rgba(0,0,0,0.2);
-}
-nav button {
-  flex:1; background:0; border:0; color:var(--mute);
-  font: 600 11px inherit; font-family: inherit;
-  padding:8px 0; cursor:pointer; transition: color 0.2s;
-}
-nav button b{display:block;font-size:22px;margin-bottom:4px;font-weight:400; transition: transform 0.2s;}
-nav button.on{color:var(--gold);}
-nav button.on b{transform: scale(1.1);}
-
-/* Maxsus bloklar */
-.big{font-size:42px;font-weight:800;color:var(--gold); text-shadow: 0 4px 16px var(--gold-glow);}
-.mute{color:var(--mute);font-size:13px;}
-.empty{text-align:center;color:var(--mute);padding:40px 20px; font-size: 15px;}
-.hero{text-align:center;padding:24px 16px; border: 2px solid var(--gold); background: linear-gradient(180deg, rgba(240, 189, 74, 0.05) 0%, transparent 100%);}
-.hero .crown{font-size:48px; display: block; margin-bottom: 8px;}
-
-/* Keyingi o'yin kartasi */
-.next-match {
-  border: 2px solid var(--gold);
-  background: linear-gradient(135deg, rgba(240, 189, 74, 0.08) 0%, var(--card) 100%);
-  position: relative;
-  overflow: hidden;
-}
-.next-match::before {
-  content: '⚔️';
-  position: absolute;
-  right: -10px;
-  bottom: -10px;
-  font-size: 80px;
-  opacity: 0.05;
-  transform: rotate(-15deg);
-}
+.vs{color:var(--mute);font-size:12px;min-width:44px;text-align:center}
+.tag{font-size:11px;padding:2px 8px;border-radius:20px;background:#ffffff14;color:var(--mute)}
+.tag.f{background:#f0bd4a22;color:var(--gold)}
+.res{font-weight:800}
+.w{color:var(--win)}.l{color:var(--lose)}
+.bt{background:var(--gold);color:#2a1d00;border:0;border-radius:10px;padding:10px 14px;font:600 14px inherit;font-family:inherit;cursor:pointer}
+.bt.g{background:#ffffff14;color:var(--ink)}
+.bt.s{padding:7px 10px;font-size:12px}
+.bt.r{background:#e57f6e33;color:var(--lose)}
+.bt:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold)}
+input,select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;margin:6px 0}
+.btns{display:flex;gap:6px;margin-top:10px}
+.btns .bt{flex:1}
+.btns .on{outline:2px solid var(--gold)}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--line);display:flex;padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;background:0;border:0;color:var(--mute);font:600 11px inherit;font-family:inherit;padding:6px 0;cursor:pointer}
+nav button b{display:block;font-size:20px;margin-bottom:2px;font-weight:400}
+nav button.on{color:var(--gold)}
+.big{font-size:40px;font-weight:800;color:var(--gold)}
+.mute{color:var(--mute);font-size:13px}
+.empty{text-align:center;color:var(--mute);padding:30px 10px}
+.hero{text-align:center;padding:20px}
+.hero .crown{font-size:44px}
 </style>
 </head>
 <body>
@@ -227,7 +118,7 @@ function makeWeek(prevN, holder) {
       let a = ids[i], b = ids[n-1-i];
       if (a && b) {
         if (Math.random() < .5) [a,b] = [b,a];
-        matches.push({ id: r+'-'+i, d: r, a, b, r: null, f: a === holder || b === holder, a_res: null, b_res: null });
+        matches.push({ id: r+'-'+i, d: r, a, b, r: null, f: a === holder || b === holder });
       }
     }
     ids.splice(1, 0, ids.pop());
@@ -245,7 +136,7 @@ function standings() {
     A.o++; B.o++;
     if (m.r === 'a') { A.g++; A.pts += 1; B.m++; }
     else if (m.r === 'b') { B.g++; B.pts += 1; A.m++; }
-    else if (m.r === 'd') { A.d++; B.d++; A.pts += .5; B.pts += .5; }
+    else { A.d++; B.d++; A.pts += .5; B.pts += .5; }
   });
   const h2h = (x, y) => { const m = w.matches.find(m => !m.f && m.r && ((m.a===x&&m.b===y)||(m.a===y&&m.b===x)));
     if (!m || m.r === 'd') return 0; return (m.r === 'a') === (m.a === x) ? 1 : -1; };
@@ -261,45 +152,19 @@ function vTable() {
   if (!w) return '<div class="empty">Hozircha hafta boshlanmagan.<br>Admin yangi haftani boshlaydi.</div>';
   const rows = standings(), mine = me();
   let h = '';
-  if (w.holder) h += `<div class="card row"><span class="crown" style="font-size:30px">👑</span><div><div style="font-weight:700; color:var(--gold)">${nm(w.holder)}</div><div class="mute">Toj egasi. Bu hafta do'stona o'ynaydi, jadvalga kirmaydi</div></div></div>`;
+  if (w.holder) h += `<div class="card row"><span class="crown" style="font-size:26px">👑</span><div><div>${nm(w.holder)}</div><div class="mute">Toj egasi. Bu hafta do'stona o'ynaydi, jadvalga kirmaydi</div></div></div>`;
   h += `<div class="card"><table><tr><th></th><th class="n">O'yinchi</th><th>O</th><th>G</th><th>D</th><th>M</th><th>Ball</th></tr>`;
   rows.forEach((r, i) => h += `<tr class="${mine && mine.id === r.id ? 'me' : ''}"><td class="pos">${i+1}</td><td class="n">${nm(r.id)} <span class="crown">${crownBadge(r.id)}</span></td><td>${r.o}</td><td>${r.g}</td><td>${r.d}</td><td>${r.m}</td><td class="pts">${fmt(r.pts)}</td></tr>`);
-  h += `</table></div><div class="mute" style="text-align:center; margin-top:8px;">O: o'yin, G: g'alaba, D: durang, M: mag'lubiyat.</div>`;
-  if (w.done) h += `<div class="card hero"><div class="crown">👑</div><div class="mute" style="margin-bottom:4px">${w.n}-hafta chempioni</div><div class="big">${nm(w.champion)}</div></div>`;
+  h += `</table></div><div class="mute">O: o'yin, G: g'alaba, D: durang, M: mag'lubiyat. Ball teng bo'lsa g'alabalar soni, so'ng o'zaro uchrashuv hal qiladi.</div>`;
+  if (w.done) h += `<div class="card hero"><div class="crown">👑</div><div>${w.n}-hafta chempioni</div><div class="big">${nm(w.champion)}</div></div>`;
   return h;
 }
 
 function matchHTML(m) {
-  let res = m.r === 'a' ? '1 : 0' : m.r === 'b' ? '0 : 1' : m.r === 'd' ? '½ : ½' : 'vs';
-  let statusTag = '';
-  
-  if (!m.r && !m.f) {
-    if (m.a_res && m.b_res) {
-      statusTag = `<div style="text-align:center;margin-top:10px"><span class="tag dispute">⚠️ Nizo: Admin hal qiladi</span></div>`;
-    } else if (m.a_res || m.b_res) {
-      statusTag = `<div style="text-align:center;margin-top:10px"><span class="tag">Raqib tasdiqlashi kutilmoqda...</span></div>`;
-    }
-  }
-
+  const res = m.r === 'a' ? '1 : 0' : m.r === 'b' ? '0 : 1' : m.r === 'd' ? '½ : ½' : 'vs';
   let h = `<div class="card"><div class="match"><span class="p ${m.r==='a'?'w':m.r==='b'?'l':''}">⚪ ${nm(m.a)}</span><span class="vs ${m.r?'res':''}">${res}</span><span class="p r ${m.r==='b'?'w':m.r==='a'?'l':''}">${nm(m.b)} ⚫</span></div>`;
-  if (m.f) h += `<div style="margin-top:10px;text-align:center"><span class="tag f">Do'stona o'yin</span></div>`;
-  h += statusTag;
-
-  if (isAdmin) {
-    h += `<div class="btns">${[['a', '1-chi yutdi'],['d','Durang'],['b', '2-chi yutdi']].map(([k,t]) => `<button class="bt g s ${m.r===k?'on':''}" onclick="adminSetRes('${m.id}','${k}')">${t}</button>`).join('')}</div>`;
-  } else {
-    const mine = me();
-    if (mine && (m.a === mine.id || m.b === mine.id) && !m.f && !m.r) {
-      const mySide = m.a === mine.id ? 'a' : 'b';
-      const myRes = m[mySide + '_res'];
-      
-      if (!myRes) {
-        h += `<div class="btns">${[['a', 'Men yutdim'],['d','Durang'],['b', 'Raqib yutdi']].map(([k,t]) => `<button class="bt g s" onclick="playerSetRes('${m.id}', '${mySide}', '${k}')">${t}</button>`).join('')}</div>`;
-      } else {
-        h += `<div class="mute" style="text-align:center;margin-top:10px">Siz natija kiritdingiz. Raqib tasdiqlashini kuting...</div>`;
-      }
-    }
-  }
+  if (m.f) h += `<div style="margin-top:8px"><span class="tag f">do'stona, jadvalga kirmaydi</span></div>`;
+  if (isAdmin) h += `<div class="btns">${[['a', nm(m.a).slice(0,9)+' yutdi'],['d','Durang'],['b', nm(m.b).slice(0,9)+' yutdi']].map(([k,t]) => `<button class="bt g s ${m.r===k?'on':''}" onclick="setRes('${m.id}','${k}')">${t}</button>`).join('')}</div>`;
   return h + '</div>';
 }
 
@@ -314,7 +179,7 @@ function vGames(onlyMine) {
     h += `<div class="day">${DAYS[d] || (d+1)+'-kun'}</div>` + ms.map(matchHTML).join('');
     const busy = new Set(w.matches.filter(m => m.d === d).flatMap(m => [m.a, m.b]));
     const rest = S.players.filter(p => !busy.has(p.id));
-    if (rest.length && !onlyMine) h += `<div class="mute" style="text-align:center; margin-bottom:12px;">Dam oladi: ${rest.map(p => esc(p.name)).join(', ')}</div>`;
+    if (rest.length && !onlyMine) h += `<div class="mute">Dam oladi: ${rest.map(p => esc(p.name)).join(', ')}</div>`;
   });
   return h || '<div class="empty">O\'yinlar yo\'q</div>';
 }
@@ -323,56 +188,47 @@ function vRating() {
   const list = S.players.map(p => ({ p, c: crowns(p.id) })).sort((a, b) => b.c - a.c || a.p.name.localeCompare(b.p.name));
   if (!list.length) return '<div class="empty">O\'yinchilar hali qo\'shilmagan</div>';
   let h = '<h2>Tojlar reytingi</h2><div class="card">';
-  list.forEach((r, i) => h += `<div class="row" style="padding:12px 0;${i?'border-top:1px solid var(--line)':''}"><span class="pos">${i+1}</span><span class="sp" style="font-weight:600">${esc(r.p.name)}</span><span class="crown">${'👑'.repeat(Math.min(r.c, 5))}</span><b class="pts" style="min-width:30px;text-align:right">${r.c}</b></div>`);
+  list.forEach((r, i) => h += `<div class="row" style="padding:9px 0;${i?'border-top:1px solid var(--line)':''}"><span class="pos">${i+1}</span><span class="sp">${esc(r.p.name)}</span><span class="crown">${'👑'.repeat(Math.min(r.c, 5))}</span><b class="pts">${r.c}</b></div>`);
   h += '</div>';
   if (S.history.length) {
-    h += '<h2>Haftalar tarixi</h2>' + S.history.slice().reverse().map(x => `<div class="card row"><span class="mute" style="width:80px">${x.n}-hafta</span><span class="sp" style="font-weight:600">${nm(x.champion)}</span><span class="crown">👑</span></div>`).join('');
+    h += '<h2>Haftalar tarixi</h2>' + S.history.slice().reverse().map(x => `<div class="card row"><span class="mute">${x.n}-hafta</span><span class="sp">${nm(x.champion)}</span><span class="crown">👑</span></div>`).join('');
   }
   return h;
 }
 
 function vCabinet() {
   const mine = me();
-  if (!mine) return `<h2>Kabinetga kirish</h2><div class="card"><div class="mute" style="margin-bottom:12px">Admin bergan 4 xonali shaxsiy kodni kiriting. Kod Telegram hisobingizga bir marta ulanadi.</div><input id="pc" inputmode="numeric" maxlength="4" placeholder="Shaxsiy kod" style="text-align:center;font-size:20px;letter-spacing:4px;"><button class="bt" style="width:100%" onclick="linkCode()">Kirish</button></div>`;
+  if (!mine) return `<h2>Kabinetga kirish</h2><div class="card"><div class="mute">Admin bergan 4 xonali shaxsiy kodni kiriting. Kod Telegram hisobingizga bir marta ulanadi.</div><input id="pc" inputmode="numeric" maxlength="4" placeholder="Shaxsiy kod"><button class="bt" style="width:100%" onclick="linkCode()">Kirish</button></div>`;
   
   const rows = standings(), pos = rows.findIndex(r => r.id === mine.id), r = rows[pos];
   const w = S.week;
   
-  let h = `<div class="card hero"><div class="mute">Salom,</div><div style="font-size:26px;font-weight:800; margin:4px 0; color:var(--gold)">${esc(mine.name)}</div><div class="crown" style="font-size:28px;margin-top:6px">${crownBadge(mine.id) || ''}</div><div class="mute" style="margin-top:4px">Jami tojlar: ${crowns(mine.id)}</div></div>`;
+  let h = `<div class="card hero"><div class="mute">Salom,</div><div style="font-size:24px;font-weight:800">${esc(mine.name)}</div><div class="crown" style="font-size:28px;margin-top:6px">${crownBadge(mine.id) || ''}</div><div class="mute">Jami tojlar: ${crowns(mine.id)}</div></div>`;
   
   if (w && w.holder === mine.id) {
-    h += `<div class="card"><b style="color:var(--gold)">👑 Siz toj egasisiz.</b><div class="mute" style="margin-top:4px">Bu hafta do'stona o'ynaysiz, natijalar jadvalga qo'shilmaydi.</div></div>`;
+    h += `<div class="card"><b>👑 Siz toj egasisiz.</b><div class="mute">Bu hafta do'stona o'ynaysiz, natijalar jadvalga qo'shilmaydi.</div></div>`;
   } else if (r) {
-    h += `<div class="card row"><div class="sp"><div class="mute">Bu haftada o'rningiz</div><div class="big" style="font-size:32px">${pos+1}</div></div><div style="text-align:right"><div class="mute">Ball</div><div class="big" style="font-size:32px">${fmt(r.pts)}</div></div></div>`;
+    h += `<div class="card row"><div class="sp"><div class="mute">Bu haftada o'rningiz</div><div class="big">${pos+1}</div></div><div style="text-align:right"><div class="mute">Ball</div><div class="big">${fmt(r.pts)}</div></div></div>`;
   }
 
+  // KEYINGI O'YINNI KO'RSATISH QISMI
   if (w) {
     const myMatches = w.matches.filter(m => m.a === mine.id || m.b === mine.id);
-    const nextMatch = myMatches.find(m => !m.r);
+    const nextMatch = myMatches.find(m => !m.r); // Natijasi kiritilmagan birinchi o'yin
     
     if (nextMatch) {
       const oppId = nextMatch.a === mine.id ? nextMatch.b : nextMatch.a;
       const dayName = DAYS[nextMatch.d] || (nextMatch.d + 1) + '-kun';
-      const mySide = nextMatch.a === mine.id ? 'a' : 'b';
-      const myRes = nextMatch[mySide + '_res'];
-
       h += `
-      <div class="card next-match">
-          <div class="mute" style="text-align:center; font-weight:700; color:var(--gold); letter-spacing:1px;">KEYINGI O'YIN (${dayName})</div>
-          <div style="font-size: 24px; font-weight: 800; text-align: center; margin: 16px 0; color: #fff;">⚔️ ${nm(oppId)}</div>`;
-      
-      if (!nextMatch.f) {
-        if (!myRes) {
-          h += `<div class="btns">${[['a', 'Men yutdim'],['d','Durang'],['b', 'Raqib yutdi']].map(([k,t]) => `<button class="bt s" onclick="playerSetRes('${nextMatch.id}', '${mySide}', '${k}')">${t}</button>`).join('')}</div>`;
-        } else {
-          h += `<div class="mute" style="text-align:center;margin-top:10px">Siz natija kiritdingiz. Raqib tasdiqlashini kuting...</div>`;
-        }
-      } else {
-        h += `<div style="text-align:center;"><span class="tag f">Do'stona o'yin</span></div>`;
-      }
-      h += `</div>`;
+      <div class="card" style="border: 2px solid var(--gold); background: #f0bd4a0a; margin-top: 10px;">
+          <div class="mute" style="text-align:center; font-weight:600;">Keyingi o'yiningiz (${dayName})</div>
+          <div style="font-size: 22px; font-weight: 800; text-align: center; margin: 12px 0; color: var(--gold);">
+              ⚔️ ${nm(oppId)}
+          </div>
+          ${nextMatch.f ? '<div style="text-align:center;"><span class="tag f">Do\'stona o\'yin (Toj egasi)</span></div>' : '<div class="mute" style="text-align:center;">Natijani o\'yin tugagach admin kiritadi.</div>'}
+      </div>`;
     } else if (myMatches.length > 0) {
-      h += `<div class="card" style="border: 1px solid var(--win); background: rgba(110, 231, 183, 0.05); margin-top: 12px;"><div class="mute" style="text-align:center; color:var(--win); font-weight:700; font-size:15px;">Bu hafta uchun barcha o'yinlaringiz yakunlandi! 🎉</div></div>`;
+      h += `<div class="card" style="border: 1px solid var(--win); margin-top: 10px;"><div class="mute" style="text-align:center; color:var(--win); font-weight:600; font-size:15px;">Bu hafta uchun barcha o'yinlaringiz yakunlandi! 🎉</div></div>`;
     }
   }
 
@@ -381,15 +237,73 @@ function vCabinet() {
 }
 
 function vContact() {
-  return `<h2>Adminga murojaat</h2><div class="card"><div class="mute" style="margin-bottom:16px">Savol, e'tiroz yoki natija xatosi bo'lsa adminga yozing.</div><button class="bt" style="width:100%" onclick="contact()">Telegramda yozish</button></div>`;
+  return `<h2>Adminga murojaat</h2><div class="card"><div class="mute" style="margin-bottom:12px">Savol, e'tiroz yoki natija xatosi bo'lsa adminga yozing.</div><button class="bt" style="width:100%" onclick="contact()">Telegramda yozish</button></div>`;
 }
 
 function vAdmin() {
-  if (!isAdmin) return `<h2>Admin</h2><div class="card"><input id="ac" type="password" placeholder="Admin kodi" style="text-align:center; letter-spacing:2px;"><button class="bt" style="width:100%" onclick="adminLogin()">Kirish</button></div>`;
+  if (!isAdmin) return `<h2>Admin</h2><div class="card"><input id="ac" type="password" placeholder="Admin kodi"><button class="bt" style="width:100%" onclick="adminLogin()">Kirish</button></div>`;
   const w = S.week, top = standings()[0];
-  let h = '<h2>Hafta boshqaruvi</h2><div class="card">';
+  let h = '<h2>Hafta</h2><div class="card">';
   if (!w) h += `<button class="bt" style="width:100%" onclick="newWeek()">1-haftani boshlash</button>`;
-  else if (!w.done) h += `<div class="mute" style="margin-bottom:12px">${w.n}-hafta davom etmoqda. Nizolarni "O'yinlar" bo'limida hal qiling.</div><select id="champ">${standings().map(r => `<option value="${r.id}" ${top && top.id===r.id?'selected':''}>${esc(P(r.id)?.name||'')} (${fmt(r.pts)} ball)</option>`).join('')}</select><button class="bt" style="width:100%; margin-top:8px" onclick="finishWeek()">Haftani yakunlash va tojni berish</button>`;
-  else h += `<div class="mute" style="margin-bottom:12px">${w.n}-hafta yakunlangan. Chempion: <b style="color:var(--gold)">${nm(w.champion)}</b></div><button class="bt" style="width:100%" onclick="newWeek()">${w.n+1}-haftani boshlash</button>`;
+  else if (!w.done) h += `<div class="mute">${w.n}-hafta davom etmoqda. Natijalarni "O'yinlar" bo'limida kiriting.</div><select id="champ">${standings().map(r => `<option value="${r.id}" ${top && top.id===r.id?'selected':''}>${esc(P(r.id)?.name||'')} (${fmt(r.pts)} ball)</option>`).join('')}</select><button class="bt" style="width:100%" onclick="finishWeek()">Haftani yakunlash va tojni berish</button>`;
+  else h += `<div class="mute">${w.n}-hafta yakunlangan. Chempion: ${nm(w.champion)}</div><button class="bt" style="width:100%;margin-top:8px" onclick="newWeek()">${w.n+1}-haftani boshlash</button>`;
   h += `</div><h2>O'yinchilar (${S.players.length})</h2>`;
-  S.players.forEach(p => h += `<div class="card row"><div class="sp"><div style="font-weight:600">${esc(p.name)}</div><div class="mute">Kod: <b style="color:var(--gold)">${p.
+  S.players.forEach(p => h += `<div class="card row"><div class="sp">${esc(p.name)}<div class="mute">Kod: <b>${p.code}</b> ${p.tg ? '· ulangan' : '· ulanmagan'}</div></div>${p.tg?`<button class="bt g s" onclick="unlink('${p.id}')">Uzish</button>`:''}<button class="bt r s" onclick="delPlayer('${p.id}')">O'chirish</button></div>`);
+  h += `<div class="card"><input id="pn" placeholder="Yangi o'yinchi ismi"><button class="bt" style="width:100%" onclick="addPlayer()">Qo'shish</button></div>`;
+  return h + `<button class="bt g" style="width:100%" onclick="isAdmin=false;render()">Admindan chiqish</button>`;
+}
+
+/* ---------- Amallar ---------- */
+function setRes(id, k) { const m = S.week.matches.find(m => m.id === id); m.r = m.r === k ? null : k; save(); }
+function linkCode() {
+  const c = $('#pc').value.trim(), p = S.players.find(p => p.code === c);
+  if (!p) return alert("Kod noto'g'ri");
+  if (p.tg && p.tg !== MY_TG) return alert("Bu kod boshqa hisobga ulangan. Admin bilan bog'laning.");
+  p.tg = MY_TG; save();
+}
+function adminLogin() {
+  if ($('#ac').value !== ADMIN_CODE) return alert("Kod noto'g'ri");
+  if (ADMIN_TG_ID && MY_TG !== ADMIN_TG_ID) return alert("Bu hisob admin emas");
+  isAdmin = true; render();
+}
+function addPlayer() {
+  const name = $('#pn').value.trim(); if (!name) return;
+  let code; do code = String(Math.floor(1000 + Math.random()*9000)); while (S.players.some(p => p.code === code));
+  S.players.push({ id: 'p' + Date.now().toString(36), name, code, tg: null }); save();
+}
+function delPlayer(id) {
+  if (!confirm("O'yinchi o'chirilsinmi? Uning joriy hafta o'yinlari ham o'chadi.")) return;
+  S.players = S.players.filter(p => p.id !== id);
+  if (S.week) S.week.matches = S.week.matches.filter(m => m.a !== id && m.b !== id);
+  save();
+}
+function unlink(id) { P(id).tg = null; save(); }
+function newWeek() {
+  if (S.players.length < 3) return alert("Kamida 3 ta o'yinchi kerak");
+  const prev = S.week;
+  S.week = makeWeek(prev ? prev.n : 0, prev ? prev.champion : null); save();
+}
+function finishWeek() {
+  const w = S.week, c = $('#champ').value;
+  if (!c) return;
+  if (w.matches.some(m => !m.f && !m.r) && !confirm("Hamma natijalar kiritilmagan. Baribir yakunlansinmi?")) return;
+  w.done = true; w.champion = c;
+  S.history.push({ n: w.n, champion: c }); save();
+}
+function contact() {
+  const url = 'https://t.me/' + ADMIN_USERNAME;
+  if (!ADMIN_USERNAME) return alert("Admin username sozlanmagan");
+  tg?.openTelegramLink ? tg.openTelegramLink(url) : window.open(url, '_blank');
+}
+
+/* ---------- Render ---------- */
+const TABS = [['table','🏆','Jadval'],['games','♟','O\'yinlar'],['rating','👑','Tojlar'],['me','👤','Kabinet'],['contact','💬','Murojaat'],['admin','🔒','Admin']];
+function render() {
+  $('#sub').textContent = S.week ? S.week.n + '-hafta' + (S.week.done ? ' · yakunlangan' : '') : 'Haftalik turnir';
+  $('#nav').innerHTML = TABS.map(([k, i, t]) => `<button class="${tab===k?'on':''}" onclick="tab='${k}';render()"><b>${i}</b>${t}</button>`).join('');
+  $('#app').innerHTML = { table:vTable, games:() => vGames(false), rating:vRating, me:vCabinet, contact:vContact, admin:vAdmin }[tab]();
+}
+render();
+</script>
+</body>
+</html>
