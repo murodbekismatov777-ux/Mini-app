@@ -75,17 +75,21 @@ nav button.on{color:var(--gold)}
 .chart{display:flex;align-items:flex-end;gap:4px;height:120px;padding:10px 0;border-bottom:1px solid var(--line)}
 .chart .bar{flex:1;background:linear-gradient(to top,var(--gold),#f0bd4a66);border-radius:4px 4px 0 0;min-height:4px;position:relative}
 .chart .bar span{position:absolute;top:-18px;left:0;right:0;text-align:center;font-size:10px;color:var(--gold)}
-/* Yangi: Hafta tarixi ochilishi uchun */
 details summary{cursor:pointer; list-style:none; padding:10px; background:var(--bg2); border-radius:10px; display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-weight:600; color:var(--gold);}
 details summary::-webkit-details-marker{display:none;}
 details[open] summary{border-bottom-left-radius:0; border-bottom-right-radius:0;}
-/* Yangi: Katta Toj Banneri */
 .toj-banner{background:linear-gradient(135deg, #f0bd4a, #d4a017); color:#2a1d00; text-align:center; padding:20px; border-radius:14px; margin-bottom:15px; box-shadow:0 8px 20px rgba(240, 189, 74, 0.4); border: 2px solid #fff3;}
 .toj-banner h3{font-size:20px; margin-bottom:5px; font-weight:800; letter-spacing:-.5px;}
 .toj-banner p{font-size:14px; opacity:0.8; font-weight:600;}
 </style>
 </head>
 <body>
+
+<!-- ✅ Internet uzilganda chiqadigan qizil ogohlantirish -->
+<div id="offline-banner" style="display:none; position:fixed; top:0; left:0; right:0; background:#e57f6e; color:#fff; text-align:center; padding:10px; font-weight:bold; z-index:999999; font-size:14px; box-shadow:0 2px 10px rgba(0,0,0,0.3);">
+  ⚠️ Internet aloqasi yo'q! Iltimos, internetni yoqing.
+</div>
+
 <header><h1>♟ Shaxmat Liga</h1><div class="sub" id="sub"></div></header>
 <main id="app"></main>
 <nav id="nav"></nav>
@@ -115,6 +119,17 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 let S = { players:[], week:null, history:[], predictions:{}, bonus:{} };
 let tab = 'table', isAdmin = false, showLogin = true;
 
+/* ✅ Internet aloqasini tekshirish funksiyasi */
+function updateOnlineStatus() {
+  const banner = document.getElementById('offline-banner');
+  if (banner) {
+    banner.style.display = navigator.onLine ? 'none' : 'block';
+  }
+}
+window.addEventListener('online', updateOnlineStatus);
+window.addEventListener('offline', updateOnlineStatus);
+setTimeout(updateOnlineStatus, 100); // Sahifa yuklanganda tekshirish
+
 /* ---------- Saqlash ---------- */
 let doc = null;
 if (FIREBASE_CONFIG.projectId) {
@@ -125,11 +140,20 @@ if (FIREBASE_CONFIG.projectId) {
   S = JSON.parse(localStorage.getItem('chessState') || JSON.stringify(S));
 }
 function save() {
-  if (doc) doc.set(JSON.parse(JSON.stringify(S))); 
-  else localStorage.setItem('chessState', JSON.stringify(S));
+  if (!navigator.onLine) {
+    alert("⚠️ Internet aloqasi yo'q. Iltimos, internetni yoqing va qaytadan urinib ko'ring.");
+    return;
+  }
+  if (doc) {
+    doc.set(JSON.parse(JSON.stringify(S))).catch(err => {
+      console.error("Saqlashda xatolik:", err);
+      alert("⚠️ Serverga ulanib bo'lmadi. Iltimos, internetni tekshirib qaytadan urinib ko'ring.");
+    });
+  } else {
+    localStorage.setItem('chessState', JSON.stringify(S));
+  }
   render();
   
-  // ✅ "Saqlandi" animatsiyasi
   const toast = document.createElement('div');
   toast.textContent = '✅ Saqlandi';
   toast.style.cssText = 'position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#7fd18b;color:#0e2626;padding:10px 20px;border-radius:30px;font-weight:800;z-index:99999;box-shadow:0 4px 15px rgba(0,0,0,0.3);transition:all 0.3s;font-size:14px;';
@@ -449,14 +473,12 @@ function vTable() {
   
   let h = `<div class="card"><table><tr><th></th><th class="n">O'yinchi</th><th>O</th><th>G</th><th>D</th><th>M</th><th>Ball</th></tr>`;
   
-  // 1. Oddiy jadval
   rows.forEach((r, i) => {
     const st = playerStats(r.id);
     const streakBadge = st.streak >= 2 ? ` <span class="streak">🔥${st.streak}</span>` : '';
     h += `<tr class="${mine && mine.id === r.id ? 'me' : ''}"><td class="pos">${i+1}</td><td class="n">${nm(r.id)} ${streakBadge} <span class="crown">${crownBadge(r.id)}</span></td><td>${r.o}</td><td>${r.g}</td><td>${r.d}</td><td>${r.m}</td><td class="pts">${fmt(r.pts)}</td></tr>`;
   });
 
-  // 2. Toj egasini eng pastga qo'shish
   if (w.holder) {
     h += `<tr style="border-top: 2px dashed var(--line); background: #00000018;">
       <td class="pos">👑</td>
@@ -472,7 +494,6 @@ function vTable() {
 
   h += `</table></div><div class="mute">O: o'yin, G: g'alaba, D: durang, M: mag'lubiyat. Toj egasi oddiy jadvalda o'ynamaydi.</div>`;
 
-  // ✅ AVTOMATIK FINAL MANTIQI
   const topPlayer = rows[0];
   const allRegularDone = w.matches.filter(m => !m.f).every(m => m.r);
 
@@ -570,13 +591,11 @@ function vRating() {
   });
   h += '</div>';
   
-  // ✅ YANGI (E): O'tgan haftalar tarixini ochish
   h += `<h2>Haftalar tarixi</h2>`;
   if (S.history.length) {
     S.history.slice().reverse().forEach(x => {
       h += `<details><summary><span>👑 ${x.n}-hafta — ${nm(x.champion)}</span><span style="font-size:12px; opacity:0.7;">Batafsil ▼</span></summary><div style="padding:10px; background:var(--card); border:1px solid var(--line); border-top:none; border-bottom-left-radius:10px; border-bottom-right-radius:10px;">`;
       
-      // Oddiy o'yinlar
       if (x.matches) {
         const days = [...new Set(x.matches.map(m=>m.d))].sort((a,b)=>a-b);
         days.forEach(d => {
@@ -589,7 +608,6 @@ function vRating() {
           });
         });
       }
-      // Final o'yini
       if (x.final) {
         h += `<div class="day" style="margin-top:10px; font-size:13px; color:var(--gold)">🏆 Final</div>`;
         const m = x.final;
@@ -618,7 +636,6 @@ function vCabinet() {
   
   let h = `<div class="card hero"><div class="mute">Salom,</div><div style="font-size:24px;font-weight:800">${esc(mine.name)}</div><div class="crown" style="font-size:28px;margin-top:6px">${crownBadge(mine.id) || ''}</div><div class="mute">Jami tojlar: ${crowns(mine.id)}</div></div>`;
   
-  // ✅ YANGI (F): Toj egasi uchun maxsus katta banner
   if (w && w.holder === mine.id) {
     h += `<div class="toj-banner">
       <h3>👑 Siz Amaldagi Toj Egasisiz!</h3>
@@ -722,7 +739,6 @@ function vAdmin() {
     h += `<h2>Haftalik xulosa</h2><div class="card"><div class="mute" style="margin-bottom:10px">Guruhga tashlash uchun tayyor matn</div><button class="bt" style="width:100%" onclick="shareSummary()">📤 Ulashish</button></div>`;
   }
 
-  // ✅ Xavfli hudud (Noldan boshlash)
   h += `<h2>Xavfli hudud</h2><div class="card" style="border-color:var(--lose);">
     <div class="mute" style="margin-bottom:10px; color:var(--lose)">Diqqat! Bu tugma barcha o'yinchilar, o'tgan haftalar va natijalarni butunlay o'chiradi. Buni faqat testdan keyin noldan boshlash uchun ishlating.</div>
     <button class="bt r" style="width:100%" onclick="resetAll()">🗑 Hammasini o'chirish (Noldan boshlash)</button>
@@ -782,7 +798,6 @@ function contact() {
   tg?.openTelegramLink ? tg.openTelegramLink(url) : window.open(url, '_blank');
 }
 
-/* ✅ Noldan boshlash */
 function resetAll() {
   if (!confirm("DIQQAT! Haqiqatan ham hamma narsani o'chirib, noldan boshlamoqchimisiz? Bu amalni ortga qaytarib bo'lmaydi!")) return;
   if (!confirm("Oxirgi marta so'rayman. Barcha o'yinchilar va tarix o'chib ketadi. Rozimisiz?")) return;
