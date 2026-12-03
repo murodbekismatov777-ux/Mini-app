@@ -41,7 +41,8 @@ tr.me td{background:#f0bd4a18}
 .tag.holder{background:#f0bd4a33;color:var(--gold);font-weight:700;border:1px solid var(--gold)}
 .res{font-weight:800}
 .w{color:var(--win)}.l{color:var(--lose)}
-.bt{background:var(--gold);color:#2a1d00;border:0;border-radius:10px;padding:10px 14px;font:600 14px inherit;font-family:inherit;cursor:pointer}
+.bt{background:var(--gold);color:#2a1d00;border:0;border-radius:10px;padding:10px 14px;font:600 14px inherit;font-family:inherit;cursor:pointer;transition:0.2s;}
+.bt:active{transform:scale(0.95);}
 .bt.g{background:#ffffff14;color:var(--ink)}
 .bt.s{padding:7px 10px;font-size:12px}
 .bt.r{background:#e57f6e33;color:var(--lose)}
@@ -74,6 +75,14 @@ nav button.on{color:var(--gold)}
 .chart{display:flex;align-items:flex-end;gap:4px;height:120px;padding:10px 0;border-bottom:1px solid var(--line)}
 .chart .bar{flex:1;background:linear-gradient(to top,var(--gold),#f0bd4a66);border-radius:4px 4px 0 0;min-height:4px;position:relative}
 .chart .bar span{position:absolute;top:-18px;left:0;right:0;text-align:center;font-size:10px;color:var(--gold)}
+/* Yangi: Hafta tarixi ochilishi uchun */
+details summary{cursor:pointer; list-style:none; padding:10px; background:var(--bg2); border-radius:10px; display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-weight:600; color:var(--gold);}
+details summary::-webkit-details-marker{display:none;}
+details[open] summary{border-bottom-left-radius:0; border-bottom-right-radius:0;}
+/* Yangi: Katta Toj Banneri */
+.toj-banner{background:linear-gradient(135deg, #f0bd4a, #d4a017); color:#2a1d00; text-align:center; padding:20px; border-radius:14px; margin-bottom:15px; box-shadow:0 8px 20px rgba(240, 189, 74, 0.4); border: 2px solid #fff3;}
+.toj-banner h3{font-size:20px; margin-bottom:5px; font-weight:800; letter-spacing:-.5px;}
+.toj-banner p{font-size:14px; opacity:0.8; font-weight:600;}
 </style>
 </head>
 <body>
@@ -116,8 +125,20 @@ if (FIREBASE_CONFIG.projectId) {
   S = JSON.parse(localStorage.getItem('chessState') || JSON.stringify(S));
 }
 function save() {
-  if (doc) doc.set(JSON.parse(JSON.stringify(S))); else localStorage.setItem('chessState', JSON.stringify(S));
+  if (doc) doc.set(JSON.parse(JSON.stringify(S))); 
+  else localStorage.setItem('chessState', JSON.stringify(S));
   render();
+  
+  // ✅ "Saqlandi" animatsiyasi
+  const toast = document.createElement('div');
+  toast.textContent = '✅ Saqlandi';
+  toast.style.cssText = 'position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#7fd18b;color:#0e2626;padding:10px 20px;border-radius:30px;font-weight:800;z-index:99999;box-shadow:0 4px 15px rgba(0,0,0,0.3);transition:all 0.3s;font-size:14px;';
+  document.body.appendChild(toast);
+  setTimeout(() => {
+    toast.style.opacity = '0';
+    toast.style.bottom = '70px';
+    setTimeout(() => toast.remove(), 300);
+  }, 1500);
 }
 
 /* ---------- Mantiq ---------- */
@@ -449,22 +470,21 @@ function vTable() {
     </tr>`;
   }
 
-  h += `</table></div><div class="mute">O: o'yin, G: g'alaba, D: durang, M: mag'lubiyat. Toj egasi oddiy jadvalda o'ynamaydi, hafta oxirida finalda o'ynaydi.</div>`;
+  h += `</table></div><div class="mute">O: o'yin, G: g'alaba, D: durang, M: mag'lubiyat. Toj egasi oddiy jadvalda o'ynamaydi.</div>`;
 
+  // ✅ AVTOMATIK FINAL MANTIQI
   const topPlayer = rows[0];
+  const allRegularDone = w.matches.filter(m => !m.f).every(m => m.r);
+
   if (w.holder && topPlayer) {
+    if (!w.final && allRegularDone) {
+      startFinal(topPlayer.id);
+    }
+    
     if (!w.final) {
-      if (isAdmin) {
-        h += `<div class="card" style="border:2px dashed var(--gold); margin-top:16px; text-align:center;">
-          <div style="font-size:20px; margin-bottom:8px;">🏆 Toj uchun Final</div>
-          <div class="mute" style="margin-bottom:10px;">Jadval bo'yicha 1-o'rin: <b>${nm(topPlayer.id)}</b> (${fmt(topPlayer.pts)} ball)</div>
-          <button class="bt" onclick="startFinal('${topPlayer.id}')">Final o'yinini yaratish</button>
-        </div>`;
-      } else {
-        h += `<div class="card" style="border:2px dashed var(--mute); margin-top:16px; text-align:center;">
-          <div class="mute">🏆 Hafta oxirida toj egasi (${nm(w.holder)}) va eng yaxshi o'yinchi (${nm(topPlayer.id)}) o'rtasida final bo'ladi.</div>
-        </div>`;
-      }
+      h += `<div class="card" style="border:2px dashed var(--mute); margin-top:16px; text-align:center;">
+        <div class="mute">🏆 Barcha o'yinlar tugagach, toj egasi va eng yaxshi o'yinchi o'rtasida final avtomatik boshlanadi.</div>
+      </div>`;
     } else {
       h += `<h2>🏆 Toj uchun Final</h2>` + matchHTML(w.final, true);
     }
@@ -499,9 +519,9 @@ function matchHTML(m, isFinal = false) {
     } else {
       const myVote = myVoteOnMatch(m, mine.id);
       h += `<div class="btns">
-        <button class="bt g s ${myVote==='win'?'on':''}" onclick="${isFinal ? `voteFinal('win')` : `vote('${m.id}','win')`}">Men yutdim</button>
-        <button class="bt g s ${myVote==='draw'?'on':''}" onclick="${isFinal ? `voteFinal('draw')` : `vote('${m.id}','draw')`}">Durang</button>
-        <button class="bt g s ${myVote==='loss'?'on':''}" onclick="${isFinal ? `voteFinal('loss')` : `vote('${m.id}','loss')`}">Men yutqazdim</button>
+        <button class="bt g s ${myVote==='win'?'on':''}" onclick="${isFinal ? `voteFinal('win')` : `vote('${m.id}','win')`}">${myVote==='win'?'✓ ':''}Men yutdim</button>
+        <button class="bt g s ${myVote==='draw'?'on':''}" onclick="${isFinal ? `voteFinal('draw')` : `vote('${m.id}','draw')`}">${myVote==='draw'?'✓ ':''}Durang</button>
+        <button class="bt g s ${myVote==='loss'?'on':''}" onclick="${isFinal ? `voteFinal('loss')` : `vote('${m.id}','loss')`}">${myVote==='loss'?'✓ ':''}Men yutqazdim</button>
       </div>`;
       if (myVote) h += `<div class="mute" style="margin-top:6px;font-size:11px">Javobingizni raqib javob bermaguncha o'zgartirishingiz mumkin</div>`;
     }
@@ -549,13 +569,42 @@ function vRating() {
     h += `<div class="row" style="padding:9px 0;${i?'border-top:1px solid var(--line)':''}"><span class="pos">${i+1}</span><span class="sp">${esc(r.p.name)} ${isLegend?'<span class="badge">🏆 Afsona</span>':''}</span><span class="crown">${'👑'.repeat(Math.min(r.c, 5))}</span><b class="pts">${r.c}</b></div>`;
   });
   h += '</div>';
-  h += `<h2>Zal shon-shuhrati</h2><div class="card">`;
+  
+  // ✅ YANGI (E): O'tgan haftalar tarixini ochish
+  h += `<h2>Haftalar tarixi</h2>`;
   if (S.history.length) {
-    S.history.slice().reverse().forEach(x => h += `<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><span class="mute">${x.n}-hafta</span><span class="sp">${nm(x.champion)}</span><span class="crown">👑</span></div>`);
+    S.history.slice().reverse().forEach(x => {
+      h += `<details><summary><span>👑 ${x.n}-hafta — ${nm(x.champion)}</span><span style="font-size:12px; opacity:0.7;">Batafsil ▼</span></summary><div style="padding:10px; background:var(--card); border:1px solid var(--line); border-top:none; border-bottom-left-radius:10px; border-bottom-right-radius:10px;">`;
+      
+      // Oddiy o'yinlar
+      if (x.matches) {
+        const days = [...new Set(x.matches.map(m=>m.d))].sort((a,b)=>a-b);
+        days.forEach(d => {
+          h += `<div class="day" style="margin-top:10px; font-size:13px">${DAYS[d] || (d+1)+'-kun'}</div>`;
+          x.matches.filter(m=>m.d===d).forEach(m => {
+            const res = m.r === 'a' ? '1:0' : m.r === 'b' ? '0:1' : m.r === 'd' ? '½:½' : '?';
+            h += `<div style="font-size:12px; padding:4px 0; border-bottom:1px solid #ffffff05; display:flex; justify-content:space-between;">
+              <span>${nm(m.a)}</span><span style="color:var(--gold); font-weight:bold;">${res}</span><span>${nm(m.b)}</span>
+            </div>`;
+          });
+        });
+      }
+      // Final o'yini
+      if (x.final) {
+        h += `<div class="day" style="margin-top:10px; font-size:13px; color:var(--gold)">🏆 Final</div>`;
+        const m = x.final;
+        const res = m.r === 'a' ? '1:0' : m.r === 'b' ? '0:1' : m.r === 'd' ? '½:½' : '?';
+        h += `<div style="font-size:12px; padding:4px 0; display:flex; justify-content:space-between; color:var(--gold); font-weight:bold;">
+          <span>👑 ${nm(m.a)}</span><span>${res}</span><span>${nm(m.b)}</span>
+        </div>`;
+      }
+      
+      h += `</div></details>`;
+    });
   } else {
-    h += `<div class="mute">Hali chempionlar yo'q</div>`;
+    h += `<div class="card"><div class="mute">Hali chempionlar yo'q</div></div>`;
   }
-  h += `</div>`;
+  
   return h;
 }
 
@@ -568,6 +617,14 @@ function vCabinet() {
   const stats = playerStats(mine.id);
   
   let h = `<div class="card hero"><div class="mute">Salom,</div><div style="font-size:24px;font-weight:800">${esc(mine.name)}</div><div class="crown" style="font-size:28px;margin-top:6px">${crownBadge(mine.id) || ''}</div><div class="mute">Jami tojlar: ${crowns(mine.id)}</div></div>`;
+  
+  // ✅ YANGI (F): Toj egasi uchun maxsus katta banner
+  if (w && w.holder === mine.id) {
+    h += `<div class="toj-banner">
+      <h3>👑 Siz Amaldagi Toj Egasisiz!</h3>
+      <p>Bu hafta oddiy jadvalda o'ynamaysiz. Hafta oxirida jadval 1-o'rni bilan finalda tojingizni himoya qilasiz. Omad!</p>
+    </div>`;
+  }
   
   if (stats.badges.length) {
     h += `<div class="card"><div class="mute" style="margin-bottom:6px">Nishonlar</div>${stats.badges.map(b => `<span class="badge">${b.i} ${b.t}</span>`).join('')}</div>`;
@@ -584,9 +641,7 @@ function vCabinet() {
     h += `</div>`;
   }
   
-  if (w && w.holder === mine.id) {
-    h += `<div class="card"><b>👑 Siz toj egasisiz.</b><div class="mute">Bu hafta oddiy jadvalda o'ynamaysiz. Hafta oxirida jadval 1-o'rini bilan final o'ynaysiz.</div></div>`;
-  } else if (r) {
+  if (w && w.holder !== mine.id && r) {
     h += `<div class="card row"><div class="sp"><div class="mute">Bu haftada o'rningiz</div><div class="big">${pos+1}</div></div><div style="text-align:right"><div class="mute">Ball</div><div class="big">${fmt(r.pts)}</div></div></div>`;
   }
 
@@ -667,7 +722,7 @@ function vAdmin() {
     h += `<h2>Haftalik xulosa</h2><div class="card"><div class="mute" style="margin-bottom:10px">Guruhga tashlash uchun tayyor matn</div><button class="bt" style="width:100%" onclick="shareSummary()">📤 Ulashish</button></div>`;
   }
 
-  // ✅ YANGI QO'SHILGAN QISM: Barcha ma'lumotlarni tozalash
+  // ✅ Xavfli hudud (Noldan boshlash)
   h += `<h2>Xavfli hudud</h2><div class="card" style="border-color:var(--lose);">
     <div class="mute" style="margin-bottom:10px; color:var(--lose)">Diqqat! Bu tugma barcha o'yinchilar, o'tgan haftalar va natijalarni butunlay o'chiradi. Buni faqat testdan keyin noldan boshlash uchun ishlating.</div>
     <button class="bt r" style="width:100%" onclick="resetAll()">🗑 Hammasini o'chirish (Noldan boshlash)</button>
@@ -727,11 +782,10 @@ function contact() {
   tg?.openTelegramLink ? tg.openTelegramLink(url) : window.open(url, '_blank');
 }
 
-/* ✅ YANGI: Noldan boshlash */
+/* ✅ Noldan boshlash */
 function resetAll() {
   if (!confirm("DIQQAT! Haqiqatan ham hamma narsani o'chirib, noldan boshlamoqchimisiz? Bu amalni ortga qaytarib bo'lmaydi!")) return;
   if (!confirm("Oxirgi marta so'rayman. Barcha o'yinchilar va tarix o'chib ketadi. Rozimisiz?")) return;
-  
   S = { players: [], week: null, history: [], predictions: {}, bonus: {} };
   save();
   alert("Baza tozalandi. Endi 1-haftadan boshlashingiz mumkin!");
