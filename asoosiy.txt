@@ -81,6 +81,11 @@ details[open] summary{border-bottom-left-radius:0; border-bottom-right-radius:0;
 .toj-banner{background:linear-gradient(135deg, #f0bd4a, #d4a017); color:#2a1d00; text-align:center; padding:20px; border-radius:14px; margin-bottom:15px; box-shadow:0 8px 20px rgba(240, 189, 74, 0.4); border: 2px solid #fff3;}
 .toj-banner h3{font-size:20px; margin-bottom:5px; font-weight:800; letter-spacing:-.5px;}
 .toj-banner p{font-size:14px; opacity:0.8; font-weight:600;}
+.avatar{font-size:24px; margin-right:5px; vertical-align:middle; text-shadow:0 2px 4px rgba(0,0,0,0.3);}
+.predict-box{background:linear-gradient(135deg, #6a11cb, #2575fc); color:#fff; padding:15px; border-radius:14px; margin-bottom:10px; border:1px solid #ffffff22; text-align:center;}
+.predict-box h3{font-size:16px; margin-bottom:8px;}
+.predict-box select{padding:8px; border-radius:8px; background:rgba(0,0,0,0.3); border:1px solid #fff5; color:#fff; margin-bottom:8px; width:100%; text-align:center; font-weight:600;}
+.predict-box select option{background:#1a4141; color:#fff;}
 </style>
 </head>
 <body>
@@ -128,7 +133,7 @@ function updateOnlineStatus() {
 }
 window.addEventListener('online', updateOnlineStatus);
 window.addEventListener('offline', updateOnlineStatus);
-setTimeout(updateOnlineStatus, 100); // Sahifa yuklanganda tekshirish
+setTimeout(updateOnlineStatus, 100);
 
 /* ---------- Saqlash ---------- */
 let doc = null;
@@ -169,7 +174,7 @@ function save() {
 const P = id => S.players.find(p => p.id === id);
 const me = () => S.players.find(p => p.tg === MY_TG);
 const crowns = id => S.history.filter(h => h.champion === id).length;
-const nm = id => { const p = P(id); return p ? esc(p.name) : '—'; };
+const nm = id => { const p = P(id); return p ? `${p.avatar || ''} ${esc(p.name)}` : '—'; };
 const shuffle = a => { a = a.slice(); for (let i = a.length-1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; };
 const isRealAdmin = () => MY_TG === ADMIN_TG_ID;
 
@@ -288,6 +293,21 @@ function setFinalRes(res) {
   w.final.r = res;
   save();
 }
+function saveAvatar() {
+  const av = $('#av').value;
+  const mine = me(); if (!mine) return;
+  mine.avatar = av;
+  save();
+}
+function submitPrediction() {
+  const val = $('#pred').value;
+  const mine = me(); if (!mine) return;
+  const w = S.week; if (!w || w.done) return alert("Bashorat faqat hafta davomida");
+  S.predictions = S.predictions || {};
+  S.predictions[w.n] = S.predictions[w.n] || {};
+  S.predictions[w.n][mine.id] = val;
+  save();
+}
 
 function playerStats(playerId) {
   let wins = 0, draws = 0, losses = 0, streak = 0, maxStreak = 0;
@@ -345,6 +365,15 @@ function playerStats(playerId) {
   if (draws >= 3) badges.push({ t:'Durangchi', i:'🤝' });
   if (crowns(playerId) >= 1) badges.push({ t:'Toj egasi', i:'👑' });
   if (crowns(playerId) >= 3) badges.push({ t:'Afsona', i:'🏆' });
+  
+  // ✅ 4: Bashoratchi nishoni
+  let correctPredictions = 0;
+  (S.history || []).forEach(h => {
+    const preds = S.predictions && S.predictions[h.n];
+    if (preds && preds[playerId] === h.champion) correctPredictions++;
+  });
+  if (correctPredictions >= 1) badges.push({ t:'Bashoratchi', i:'🔮' });
+
   return { wins, draws, losses, streak, maxStreak, badges, worstOpp, bestOpp, opponents };
 }
 
@@ -357,15 +386,6 @@ function weekAwards() {
   const worst = rows.slice().sort((a,b) => b.m - a.m)[0];
   const comeback = rows.slice().sort((a,b) => (b.g + b.m) - (a.g + a.m))[0];
   return { top, worst, comeback };
-}
-
-function votePrediction(championId) {
-  const mine = me(); if (!mine) return;
-  const w = S.week; if (!w || w.done) return alert("Bashorat faqat hafta davomida");
-  S.predictions = S.predictions || {};
-  S.predictions[w.n] = S.predictions[w.n] || {};
-  S.predictions[w.n][mine.id] = championId;
-  save();
 }
 
 function confetti() {
@@ -394,6 +414,10 @@ function weekSummaryText() {
   if (top) text += `📊 Eng ko'p ball: ${P(top.id)?.name} (${fmt(top.pts)})\n`;
   if (awards?.worst) text += `😢 Eng omadsiz: ${P(awards.worst.id)?.name}\n`;
   if (awards?.comeback) text += `🚀 Eng katta qaytish: ${P(awards.comeback.id)?.name}\n`;
+  
+  const correct = Object.entries(S.predictions?.[w.n] || {}).filter(([id, champ]) => champ === w.champion).map(([id]) => P(id)?.name);
+  if (correct.length) text += `🔮 To'g'ri bashorat qilganlar: ${correct.join(', ')}\n`;
+  
   text += `\n♟ Shaxmat Liga`;
   return text;
 }
@@ -587,7 +611,7 @@ function vRating() {
   let h = '<h2>Tojlar reytingi</h2><div class="card">';
   list.forEach((r, i) => {
     const isLegend = r.c >= 3;
-    h += `<div class="row" style="padding:9px 0;${i?'border-top:1px solid var(--line)':''}"><span class="pos">${i+1}</span><span class="sp">${esc(r.p.name)} ${isLegend?'<span class="badge">🏆 Afsona</span>':''}</span><span class="crown">${'👑'.repeat(Math.min(r.c, 5))}</span><b class="pts">${r.c}</b></div>`;
+    h += `<div class="row" style="padding:9px 0;${i?'border-top:1px solid var(--line)':''}"><span class="pos">${i+1}</span><span class="sp">${nm(r.p.id)} ${isLegend?'<span class="badge">🏆 Afsona</span>':''}</span><span class="crown">${'👑'.repeat(Math.min(r.c, 5))}</span><b class="pts">${r.c}</b></div>`;
   });
   h += '</div>';
   
@@ -634,8 +658,91 @@ function vCabinet() {
   const w = S.week;
   const stats = playerStats(mine.id);
   
-  let h = `<div class="card hero"><div class="mute">Salom,</div><div style="font-size:24px;font-weight:800">${esc(mine.name)}</div><div class="crown" style="font-size:28px;margin-top:6px">${crownBadge(mine.id) || ''}</div><div class="mute">Jami tojlar: ${crowns(mine.id)}</div></div>`;
+  let h = `<div class="card hero"><div class="mute">Salom,</div><div style="font-size:24px;font-weight:800">${nm(mine.id)}</div><div class="crown" style="font-size:28px;margin-top:6px">${crownBadge(mine.id) || ''}</div><div class="mute">Jami tojlar: ${crowns(mine.id)}</div></div>`;
   
+  // ✅ YANGI: UMUMIY STATISTIKA (Butun tarix uchun)
+  let totalWins = 0, totalDraws = 0, totalLosses = 0;
+  let totalOpponents = {}; 
+  let totalMatchesCount = 0;
+
+  (S.history || []).forEach(hist => {
+    if (hist.matches) hist.matches.forEach(m => {
+      if (m.f || !m.r) return;
+      if (m.a !== mine.id && m.b !== mine.id) return;
+      totalMatchesCount++;
+      const isA = m.a === mine.id;
+      const oppId = isA ? m.b : m.a;
+      const res = (m.r === 'd') ? 'd' : ((m.r === 'a') === isA ? 'w' : 'l');
+      if (res === 'w') totalWins++;
+      else if (res === 'l') totalLosses++;
+      else totalDraws++;
+      totalOpponents[oppId] = (totalOpponents[oppId] || 0) + 1;
+    });
+    if (hist.final && hist.final.r && (hist.final.a === mine.id || hist.final.b === mine.id)) {
+      totalMatchesCount++;
+      const isA = hist.final.a === mine.id;
+      const oppId = isA ? hist.final.b : hist.final.a;
+      const res = (hist.final.r === 'd') ? 'd' : ((hist.final.r === 'a') === isA ? 'w' : 'l');
+      if (res === 'w') totalWins++;
+      else if (res === 'l') totalLosses++;
+      else totalDraws++;
+      totalOpponents[oppId] = (totalOpponents[oppId] || 0) + 1;
+    }
+  });
+
+  if (w) {
+    w.matches.forEach(m => {
+      if (m.f || !m.r) return;
+      if (m.a !== mine.id && m.b !== mine.id) return;
+      totalMatchesCount++;
+      const isA = m.a === mine.id;
+      const oppId = isA ? m.b : m.a;
+      const res = (m.r === 'd') ? 'd' : ((m.r === 'a') === isA ? 'w' : 'l');
+      if (res === 'w') totalWins++;
+      else if (res === 'l') totalLosses++;
+      else totalDraws++;
+      totalOpponents[oppId] = (totalOpponents[oppId] || 0) + 1;
+    });
+    if (w.final && w.final.r && (w.final.a === mine.id || w.final.b === mine.id)) {
+      totalMatchesCount++;
+      const isA = w.final.a === mine.id;
+      const oppId = isA ? w.final.b : w.final.a;
+      const res = (w.final.r === 'd') ? 'd' : ((w.final.r === 'a') === isA ? 'w' : 'l');
+      if (res === 'w') totalWins++;
+      else if (res === 'l') totalLosses++;
+      else totalDraws++;
+      totalOpponents[oppId] = (totalOpponents[oppId] || 0) + 1;
+    }
+  }
+
+  const mostFrequentOpp = Object.entries(totalOpponents).sort((a,b)=>b[1]-a[1])[0];
+
+  h += `<div class="card">
+    <div class="mute" style="margin-bottom:10px; font-weight:600; color:var(--gold);">📊 Butun Tarixdagi Statistikam</div>
+    <div class="row" style="justify-content:space-between; text-align:center; margin-bottom:12px;">
+      <div><div style="font-size:20px; font-weight:800;">${totalMatchesCount}</div><div class="mute" style="font-size:11px;">Jami o'yin</div></div>
+      <div><div style="font-size:20px; font-weight:800; color:var(--win);">${totalWins}</div><div class="mute" style="font-size:11px;">G'alaba</div></div>
+      <div><div style="font-size:20px; font-weight:800; color:var(--gold);">${totalDraws}</div><div class="mute" style="font-size:11px;">Durang</div></div>
+      <div><div style="font-size:20px; font-weight:800; color:var(--lose);">${totalLosses}</div><div class="mute" style="font-size:11px;">Mag'lubiyat</div></div>
+    </div>
+    <div class="row" style="border-top:1px solid var(--line); padding-top:10px;">
+      <span class="sp mute">G'alaba foizi (Win rate):</span>
+      <b>${totalMatchesCount > 0 ? Math.round((totalWins / totalMatchesCount) * 100) : 0}%</b>
+    </div>
+    ${mostFrequentOpp ? `<div class="row" style="margin-top:6px;"><span class="sp mute">Eng ko'p o'ynagan raqibingiz:</span><b>${nm(mostFrequentOpp[0])} (${mostFrequentOpp[1]} marta)</b></div>` : ''}
+  </div>`;
+  
+  // Avatar tanlash
+  h += `<div class="card">
+    <div class="mute" style="margin-bottom:6px">O'z emoji avataringizni tanlang</div>
+    <div class="row">
+      <select id="av" style="margin:0">
+        ${['🦁','🐯','🦊','🐻','🐼','🐨','🦅','🐺','🦈','🐉','👑','⚔️','🥷','🦸‍♂️','🧙‍♂️','🤖'].map(e => `<option value="${e}" ${mine.avatar===e?'selected':''}>${e}</option>`).join('')}
+      </select>
+      <button class="bt" onclick="saveAvatar()" style="white-space:nowrap; padding:11px 15px;">Saqlash</button>
+    </div>
+  </div>`;
+
   if (w && w.holder === mine.id) {
     h += `<div class="toj-banner">
       <h3>👑 Siz Amaldagi Toj Egasisiz!</h3>
@@ -651,15 +758,22 @@ function vCabinet() {
     h += `<div class="card row"><span style="font-size:24px">🔥</span><div class="sp"><b>Seriya: ${stats.streak} ta ketma-ket</b><div class="mute">Davom eting!</div></div></div>`;
   }
   
-  if (stats.worstOpp || stats.bestOpp) {
-    h += `<div class="card">`;
-    if (stats.bestOpp) h += `<div class="row" style="padding:6px 0"><span>🎯</span><span class="sp">Eng ko'p yutgan raqibing</span><b>${nm(stats.bestOpp)}</b></div>`;
-    if (stats.worstOpp) h += `<div class="row" style="padding:6px 0"><span>😰</span><span class="sp">Eng og'ir raqibing</span><b>${nm(stats.worstOpp)}</b></div>`;
-    h += `</div>`;
-  }
-  
   if (w && w.holder !== mine.id && r) {
     h += `<div class="card row"><div class="sp"><div class="mute">Bu haftada o'rningiz</div><div class="big">${pos+1}</div></div><div style="text-align:right"><div class="mute">Ball</div><div class="big">${fmt(r.pts)}</div></div></div>`;
+  }
+
+  // Bashorat o'yini
+  if (w && !w.done && w.holder !== mine.id) {
+    const existingPred = S.predictions?.[w.n]?.[mine.id];
+    h += `<div class="predict-box">
+      <h3>🔮 Hafta chempioni kim bo'ladi?</h3>
+      <div class="mute" style="color:#fff; margin-bottom:8px; font-size:11px;">To'g'ri topsangiz "Bashoratchi" nishoni olasiz!</div>
+      <select id="pred">
+        <option value="">Tanlang...</option>
+        ${standings().map(r => `<option value="${r.id}" ${existingPred === r.id ? 'selected' : ''}>${nm(r.id)}</option>`).join('')}
+      </select>
+      <button class="bt" style="width:100%; background:#fff; color:#2575fc;" onclick="submitPrediction()">Bashorat qilish</button>
+    </div>`;
   }
 
   if (w) {
@@ -687,7 +801,7 @@ function vCabinet() {
     }
   }
 
-  h += '<h2>Mening barcha o\'yinlarim</h2>' + vGames(true);
+  h += '<h2>Mening barcha o'yinlarim</h2>' + vGames(true);
   
   h += `<h2>Ball grafigi</h2><div class="card">${pointsChart(mine.id)}</div>`;
   
@@ -732,7 +846,7 @@ function vAdmin() {
   }
 
   h += `<h2>O'yinchilar (${S.players.length})</h2>`;
-  S.players.forEach(p => h += `<div class="card row"><div class="sp">${esc(p.name)}<div class="mute">Kod: <b>${p.code}</b> ${p.tg ? '· ulangan' : '· ulanmagan'}</div></div>${p.tg?`<button class="bt g s" onclick="unlink('${p.id}')">Uzish</button>`:''}<button class="bt r s" onclick="delPlayer('${p.id}')">O'chirish</button></div>`);
+  S.players.forEach(p => h += `<div class="card row"><div class="sp">${nm(p.id)}<div class="mute">Kod: <b>${p.code}</b> ${p.tg ? '· ulangan' : '· ulanmagan'}</div></div>${p.tg?`<button class="bt g s" onclick="unlink('${p.id}')">Uzish</button>`:''}<button class="bt r s" onclick="delPlayer('${p.id}')">O'chirish</button></div>`);
   h += `<div class="card"><input id="pn" placeholder="Yangi o'yinchi ismi"><button class="bt" style="width:100%" onclick="addPlayer()">Qo'shish</button></div>`;
   
   if (w && w.done) {
@@ -762,7 +876,7 @@ function adminLogin() {
 function addPlayer() {
   const name = $('#pn').value.trim(); if (!name) return;
   let code; do code = String(Math.floor(1000 + Math.random()*9000)); while (S.players.some(p => p.code === code));
-  S.players.push({ id: 'p' + Date.now().toString(36), name, code, tg: null }); save();
+  S.players.push({ id: 'p' + Date.now().toString(36), name, code, tg: null, avatar: '👤' }); save();
 }
 function delPlayer(id) {
   if (!confirm("O'yinchi o'chirilsinmi? Uning joriy hafta o'yinlari ham o'chadi.")) return;
