@@ -141,7 +141,7 @@ function makeWeek(prevN, holder) {
     }
     ids.splice(1, 0, ids.pop());
   }
-  return { n: prevN+1, holder, matches, done:false };
+  return { n: prevN+1, holder, matches, done:false, final: null };
 }
 
 function standings() {
@@ -182,12 +182,23 @@ function matchState(m) {
   if (results[0] === results[1]) return 'auto';
   return 'dispute';
 }
+
+// ✅ KUN NAZORATI
+function isMatchToday(m) {
+  if (isAdmin) return true; 
+  const today = new Date().getDay(); // 0=Yak, 1=Dush... 6=Shanba
+  const matchDay = m.d === 6 ? 0 : m.d + 1; 
+  return today >= matchDay; 
+}
+
 function vote(matchId, vote) {
   const m = S.week.matches.find(x => x.id === matchId);
   const mine = me(); if (!m || !mine) return;
   if (m.a !== mine.id && m.b !== mine.id) return;
   if (m.f) return alert("Do'stona o'yin, jadvalga kirmaydi");
   if (m.r && !isAdmin) return alert("Natija allaqachon tasdiqlangan");
+  if (!isMatchToday(m)) return alert("Bu o'yin uchun hali vaqt kelmagan!"); 
+  
   m.votes = m.votes || {};
   m.votes[mine.id] = (m.votes[mine.id] === vote) ? null : vote;
   if (!m.votes[mine.id]) delete m.votes[mine.id];
@@ -212,6 +223,26 @@ function setRes(id, k) {
   if (m.r) m.disputeResolved = true;
   save();
 }
+function voteFinal(vote) {
+  const w = S.week; if (!w || !w.final) return;
+  const mine = me(); if (!mine) return;
+  if (w.final.a !== mine.id && w.final.b !== mine.id) return;
+  if (w.final.r) return alert("Final allaqachon yakunlangan");
+  const m = w.final;
+  m.votes = m.votes || {};
+  m.votes[mine.id] = (m.votes[mine.id] === vote) ? null : vote;
+  if (!m.votes[mine.id]) delete m.votes[mine.id];
+  if (matchState(m) === 'auto') {
+    const ids = Object.keys(m.votes);
+    m.r = voteToResult(m, m.votes[ids[0]], ids[0]);
+  }
+  save();
+}
+function setFinalRes(res) {
+  const w = S.week; if (!w || !w.final) return;
+  w.final.r = res;
+  save();
+}
 
 function playerStats(playerId) {
   let wins = 0, draws = 0, losses = 0, streak = 0, maxStreak = 0;
@@ -222,12 +253,17 @@ function playerStats(playerId) {
     if (m.a !== playerId && m.b !== playerId) return;
     allMatches.push({ m, week: S.week.n });
   });
+  if (S.week && S.week.final && S.week.final.r) {
+    const m = S.week.final;
+    if (m.a === playerId || m.b === playerId) allMatches.push({ m, week: S.week.n });
+  }
   (S.history || []).forEach(h => {
     if (h.matches) h.matches.forEach(m => {
       if (m.f || !m.r) return;
       if (m.a !== playerId && m.b !== playerId) return;
       allMatches.push({ m, week: h.n });
     });
+    if (h.final && h.final.r && (h.final.a === playerId || h.final.b === playerId)) allMatches.push({ m: h.final, week: h.n });
   });
   allMatches.forEach(({m}) => {
     const isA = m.a === playerId;
@@ -344,6 +380,11 @@ function pointsChart(playerId) {
         if (m.r === 'd') pts += .5;
         else if ((m.r === 'a') === isA) pts += 1;
       });
+      if (h.final && h.final.r && (h.final.a === playerId || h.final.b === playerId)) {
+        const isA = h.final.a === playerId;
+        if (h.final.r === 'd') pts += .5;
+        else if ((h.final.r === 'a') === isA) pts += 1;
+      }
       points.push({ n: h.n, pts });
     }
   });
@@ -356,6 +397,11 @@ function pointsChart(playerId) {
       if (m.r === 'd') pts += .5;
       else if ((m.r === 'a') === isA) pts += 1;
     });
+    if (S.week.final && S.week.final.r && (S.week.final.a === playerId || S.week.final.b === playerId)) {
+      const isA = S.week.final.a === playerId;
+      if (S.week.final.r === 'd') pts += .5;
+      else if ((S.week.final.r === 'a') === isA) pts += 1;
+    }
     points.push({ n: S.week.n, pts });
   }
   if (points.length < 2) return '<div class="mute">Grafik uchun kamida 2 hafta kerak</div>';
@@ -380,31 +426,43 @@ function vTable() {
   if (!w) return '<div class="empty">Hozircha hafta boshlanmagan.<br>Admin yangi haftani boshlaydi.</div>';
   const rows = standings(), mine = me();
   let h = '';
-  if (w.holder) h += `<div class="card row"><span class="crown" style="font-size:26px">👑</span><div><div>${nm(w.holder)}</div><div class="mute">Toj egasi. Bu hafta do'stona o'ynaydi, jadvalga kirmaydi</div></div></div>`;
+  if (w.holder) h += `<div class="card row"><span class="crown" style="font-size:26px">👑</span><div><div>${nm(w.holder)}</div><div class="mute">Toj egasi. Bu hafta oddiy jadvalda o'ynamaydi, lekin hafta oxirida eng yaxshi o'yinchi bilan finalda o'ynaydi</div></div></div>`;
+  
   h += `<div class="card"><table><tr><th></th><th class="n">O'yinchi</th><th>O</th><th>G</th><th>D</th><th>M</th><th>Ball</th></tr>`;
   rows.forEach((r, i) => {
     const st = playerStats(r.id);
     const streakBadge = st.streak >= 2 ? ` <span class="streak">🔥${st.streak}</span>` : '';
     h += `<tr class="${mine && mine.id === r.id ? 'me' : ''}"><td class="pos">${i+1}</td><td class="n">${nm(r.id)} ${streakBadge} <span class="crown">${crownBadge(r.id)}</span></td><td>${r.o}</td><td>${r.g}</td><td>${r.d}</td><td>${r.m}</td><td class="pts">${fmt(r.pts)}</td></tr>`;
   });
-  h += `</table></div><div class="mute">O: o'yin, G: g'alaba, D: durang, M: mag'lubiyat. Ball teng bo'lsa g'alabalar soni, so'ng o'zaro uchrashuv hal qiladi.</div>`;
-  const awards = weekAwards();
-  if (awards) {
-    h += `<h2>Hafta mukofotlari</h2><div class="card">`;
-    if (awards.top) h += `<div class="row" style="padding:6px 0"><span>🥇</span><span class="sp">Hafta o'yinchisi</span><b>${P(awards.top.id)?.name}</b></div>`;
-    if (awards.worst) h += `<div class="row" style="padding:6px 0"><span>😢</span><span class="sp">Eng omadsiz</span><b>${P(awards.worst.id)?.name}</b></div>`;
-    if (awards.comeback) h += `<div class="row" style="padding:6px 0"><span>🚀</span><span class="sp">Eng katta qaytish</span><b>${P(awards.comeback.id)?.name}</b></div>`;
-    h += `</div>`;
+  h += `</table></div><div class="mute">O: o'yin, G: g'alaba, D: durang, M: mag'lubiyat.</div>`;
+
+  const topPlayer = rows[0];
+  if (w.holder && topPlayer) {
+    if (!w.final) {
+      if (isAdmin) {
+        h += `<div class="card" style="border:2px dashed var(--gold); margin-top:16px; text-align:center;">
+          <div style="font-size:20px; margin-bottom:8px;">🏆 Toj uchun Final</div>
+          <div class="mute" style="margin-bottom:10px;">Jadval bo'yicha 1-o'rin: <b>${nm(topPlayer.id)}</b> (${fmt(topPlayer.pts)} ball)</div>
+          <button class="bt" onclick="startFinal('${topPlayer.id}')">Final o'yinini yaratish</button>
+        </div>`;
+      } else {
+        h += `<div class="card" style="border:2px dashed var(--mute); margin-top:16px; text-align:center;">
+          <div class="mute">🏆 Hafta oxirida toj egasi (${nm(w.holder)}) va eng yaxshi o'yinchi (${nm(topPlayer.id)}) o'rtasida final bo'ladi.</div>
+        </div>`;
+      }
+    } else {
+      h += `<h2>🏆 Toj uchun Final</h2>` + matchHTML(w.final, true);
+    }
   }
+
   if (w.done) h += `<div class="card hero pop"><div class="crown">👑</div><div>${w.n}-hafta chempioni</div><div class="big">${nm(w.champion)}</div></div>`;
   return h;
 }
 
-function matchHTML(m) {
+function matchHTML(m, isFinal = false) {
   const st = matchState(m);
   const res = m.r === 'a' ? '1 : 0' : m.r === 'b' ? '0 : 1' : m.r === 'd' ? '½ : ½' : 'vs';
-  let h = `<div class="card"><div class="match"><span class="p ${m.r==='a'?'w':m.r==='b'?'l':''}">⚪ ${nm(m.a)}</span><span class="vs ${m.r?'res':''}">${res}</span><span class="p r ${m.r==='b'?'w':m.r==='a'?'l':''}">${nm(m.b)} ⚫</span></div>`;
-  if (m.f) h += `<div style="margin-top:8px"><span class="tag f">do'stona, jadvalga kirmaydi</span></div>`;
+  let h = `<div class="card" style="${isFinal ? 'border-color:var(--gold); background:#f0bd4a0a;' : ''}"><div class="match"><span class="p ${m.r==='a'?'w':m.r==='b'?'l':''}">⚪ ${nm(m.a)}</span><span class="vs ${m.r?'res':''}">${res}</span><span class="p r ${m.r==='b'?'w':m.r==='a'?'l':''}">${nm(m.b)} ⚫</span></div>`;
   
   if (st === 'pending') {
     const who = Object.keys(m.votes)[0];
@@ -412,9 +470,6 @@ function matchHTML(m) {
   }
   if (st === 'dispute') {
     h += `<div style="margin-top:8px"><span class="tag lose">⚠ Nizo: javoblar mos kelmadi</span></div>`;
-    if (isAdmin) {
-      h += `<div class="mute" style="margin-top:6px">Admin hal qilishi kerak:</div>`;
-    }
   }
   if (st === 'auto') {
     h += `<div style="margin-top:8px"><span class="tag win">✓ Ikkala javob mos keldi</span></div>`;
@@ -422,20 +477,31 @@ function matchHTML(m) {
 
   const mine = me();
   const iAmPlayer = mine && (m.a === mine.id || m.b === mine.id);
-  if (iAmPlayer && !m.r && !m.f) {
-    const myVote = myVoteOnMatch(m, mine.id);
-    h += `<div class="btns">
-      <button class="bt g s ${myVote==='win'?'on':''}" onclick="vote('${m.id}','win')">Men yutdim</button>
-      <button class="bt g s ${myVote==='draw'?'on':''}" onclick="vote('${m.id}','draw')">Durang</button>
-      <button class="bt g s ${myVote==='loss'?'on':''}" onclick="vote('${m.id}','loss')">Men yutqazdim</button>
-    </div>`;
-    if (myVote) h += `<div class="mute" style="margin-top:6px;font-size:11px">Javobingizni raqib javob bermaguncha o'zgartirishingiz mumkin</div>`;
+  
+  if (iAmPlayer && !m.r) {
+    if (!isFinal && !isMatchToday(m)) {
+       h += `<div class="mute" style="text-align:center; margin-top:10px; color:var(--warn)">🔒 Bu o'yin uchun hali vaqt kelmagan (${DAYS[m.d]})</div>`;
+    } else {
+      const myVote = myVoteOnMatch(m, mine.id);
+      h += `<div class="btns">
+        <button class="bt g s ${myVote==='win'?'on':''}" onclick="${isFinal ? `voteFinal('win')` : `vote('${m.id}','win')`}">Men yutdim</button>
+        <button class="bt g s ${myVote==='draw'?'on':''}" onclick="${isFinal ? `voteFinal('draw')` : `vote('${m.id}','draw')`}">Durang</button>
+        <button class="bt g s ${myVote==='loss'?'on':''}" onclick="${isFinal ? `voteFinal('loss')` : `vote('${m.id}','loss')`}">Men yutqazdim</button>
+      </div>`;
+      if (myVote) h += `<div class="mute" style="margin-top:6px;font-size:11px">Javobingizni raqib javob bermaguncha o'zgartirishingiz mumkin</div>`;
+    }
   }
 
   if (isAdmin && !m.f) {
-    h += `<div class="btns">${[['a', nm(m.a).slice(0,9)+' yutdi'],['d','Durang'],['b', nm(m.b).slice(0,9)+' yutdi']].map(([k,t]) => `<button class="bt g s ${m.r===k?'on':''}" onclick="setRes('${m.id}','${k}')">${t}</button>`).join('')}</div>`;
+    h += `<div class="btns">${[['a', nm(m.a).slice(0,9)+' yutdi'],['d','Durang'],['b', nm(m.b).slice(0,9)+' yutdi']].map(([k,t]) => `<button class="bt g s ${m.r===k?'on':''}" onclick="${isFinal ? `setFinalRes('${k}')` : `setRes('${m.id}','${k}')`}">${t}</button>`).join('')}</div>`;
   }
   return h + '</div>';
+}
+
+function startFinal(oppId) {
+  const w = S.week; if (!w || !w.holder) return;
+  w.final = { id: 'final', d: 99, a: w.holder, b: oppId, r: null, f: false };
+  save();
 }
 
 function vGames(onlyMine) {
@@ -446,11 +512,16 @@ function vGames(onlyMine) {
     let ms = w.matches.filter(m => m.d === d);
     if (onlyMine) ms = ms.filter(m => mine && (m.a === mine.id || m.b === mine.id));
     if (!ms.length) return;
-    h += `<div class="day">${DAYS[d] || (d+1)+'-kun'}</div>` + ms.map(matchHTML).join('');
+    h += `<div class="day">${DAYS[d] || (d+1)+'-kun'}</div>` + ms.map(m => matchHTML(m)).join('');
     const busy = new Set(w.matches.filter(m => m.d === d).flatMap(m => [m.a, m.b]));
     const rest = S.players.filter(p => !busy.has(p.id));
     if (rest.length && !onlyMine) h += `<div class="mute">Dam oladi: ${rest.map(p => esc(p.name)).join(', ')}</div>`;
   });
+
+  if (w.final) {
+    h += `<h2>🏆 Toj uchun Final</h2>` + matchHTML(w.final, true);
+  }
+
   return h || '<div class="empty">O\'yinlar yo\'q</div>';
 }
 
@@ -499,7 +570,7 @@ function vCabinet() {
   }
   
   if (w && w.holder === mine.id) {
-    h += `<div class="card"><b>👑 Siz toj egasisiz.</b><div class="mute">Bu hafta do'stona o'ynaysiz, natijalar jadvalga qo'shilmaydi.</div></div>`;
+    h += `<div class="card"><b>👑 Siz toj egasisiz.</b><div class="mute">Bu hafta oddiy jadvalda o'ynamaysiz. Hafta oxirida jadval 1-o'rini bilan final o'ynaysiz.</div></div>`;
   } else if (r) {
     h += `<div class="card row"><div class="sp"><div class="mute">Bu haftada o'rningiz</div><div class="big">${pos+1}</div></div><div style="text-align:right"><div class="mute">Ball</div><div class="big">${fmt(r.pts)}</div></div></div>`;
   }
@@ -518,11 +589,14 @@ function vCabinet() {
           <div style="font-size: 22px; font-weight: 800; text-align: center; margin: 12px 0; color: var(--gold);">
               ⚔️ ${nm(oppId)}
           </div>
-          ${nextMatch.f ? '<div style="text-align:center;"><span class="tag f">Do\'stona o\'yin (Toj egasi)</span></div>' : '<div class="mute" style="text-align:center;">Natijani o\'yin tugagach kiriting</div>'}
           ${opp && opp.tg && !opp.tg.startsWith('dev') ? `<div class="btns" style="margin-top:10px"><button class="bt g s" onclick="challenge('${oppId}')">📨 Chaqiruv yuborish</button></div>` : ''}
       </div>`;
     } else if (myMatches.length > 0) {
-      h += `<div class="card" style="border: 1px solid var(--win); margin-top: 10px;"><div class="mute" style="text-align:center; color:var(--win); font-weight:600; font-size:15px;">Bu hafta uchun barcha o'yinlaringiz yakunlandi! 🎉</div></div>`;
+      h += `<div class="card" style="border: 1px solid var(--win); margin-top: 10px;"><div class="mute" style="text-align:center; color:var(--win); font-weight:600; font-size:15px;">Bu hafta uchun barcha oddiy o'yinlaringiz yakunlandi!</div></div>`;
+    }
+
+    if (w.final && (w.final.a === mine.id || w.final.b === mine.id)) {
+       h += `<h2>🏆 Toj uchun Final</h2>` + matchHTML(w.final, true);
     }
   }
 
@@ -598,7 +672,7 @@ function newWeek() {
   if (prev && prev.done && prev.matches) {
     S.history = S.history || [];
     const idx = S.history.findIndex(h => h.n === prev.n);
-    if (idx >= 0) S.history[idx] = { n: prev.n, champion: prev.champion, matches: prev.matches };
+    if (idx >= 0) S.history[idx] = { n: prev.n, champion: prev.champion, matches: prev.matches, final: prev.final };
   }
   S.week = makeWeek(prev ? prev.n : 0, prev ? prev.champion : null); 
   save();
@@ -609,7 +683,7 @@ function finishWeek() {
   if (w.matches.some(m => !m.f && !m.r) && !confirm("Hamma natijalar kiritilmagan. Baribir yakunlansinmi?")) return;
   w.done = true; w.champion = c;
   S.history = S.history || [];
-  S.history.push({ n: w.n, champion: c, matches: JSON.parse(JSON.stringify(w.matches)) });
+  S.history.push({ n: w.n, champion: c, matches: JSON.parse(JSON.stringify(w.matches)), final: w.final ? JSON.parse(JSON.stringify(w.final)) : null });
   confetti();
   save();
 }
