@@ -1,121 +1,454 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Texnik ishlar olib borilmoqda</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-
-        body {
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #6a11cb 100%);
-            background-size: 400% 400%;
-            animation: gradientBG 12s ease infinite;
-            padding: 20px;
-        }
-
-        @keyframes gradientBG {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
-        }
-
-        .container {
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(15px);
-            -webkit-backdrop-filter: blur(15px);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            border-radius: 24px;
-            padding: 60px 40px;
-            max-width: 600px;
-            width: 100%;
-            text-align: center;
-            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
-            animation: fadeIn 1s ease-out;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(30px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .icon {
-            font-size: 80px;
-            margin-bottom: 20px;
-            display: inline-block;
-            animation: spin 4s linear infinite;
-        }
-
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-
-        h1 {
-            color: #fff;
-            font-size: 28px;
-            margin-bottom: 20px;
-            line-height: 1.4;
-            letter-spacing: 0.5px;
-        }
-
-        p {
-            color: rgba(255, 255, 255, 0.85);
-            font-size: 18px;
-            line-height: 1.6;
-            margin-bottom: 12px;
-        }
-
-        .highlight {
-            color: #ffd700;
-            font-weight: 600;
-        }
-
-        .loader {
-            margin: 30px auto 0;
-            width: 60px;
-            height: 60px;
-            border: 4px solid rgba(255, 255, 255, 0.2);
-            border-top-color: #ffd700;
-            border-radius: 50%;
-            animation: spinLoader 1s linear infinite;
-        }
-
-        @keyframes spinLoader {
-            to { transform: rotate(360deg); }
-        }
-
-        .footer {
-            margin-top: 30px;
-            color: rgba(255, 255, 255, 0.5);
-            font-size: 13px;
-        }
-
-        @media (max-width: 480px) {
-            .container { padding: 40px 25px; }
-            h1 { font-size: 22px; }
-            p { font-size: 16px; }
-            .icon { font-size: 60px; }
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Shaxmat Liga</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+:root{--bg:#0e2626;--bg2:#153636;--card:#1a4141;--ink:#f1e8d3;--mute:#9fb5ad;--gold:#f0bd4a;--win:#7fd18b;--lose:#e57f6e;--line:#2a5555;--warn:#e5a86e}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--ink);font-family:'Bricolage Grotesque',system-ui,sans-serif;padding-bottom:84px;min-height:100vh}
+header{padding:22px 18px 16px;background:
+ repeating-conic-gradient(#ffffff08 0 25%,transparent 0 50%) 0 0/36px 36px,var(--bg2);border-bottom:1px solid var(--line)}
+h1{font-size:26px;font-weight:800;letter-spacing:-.5px}
+.sub{color:var(--mute);font-size:14px;margin-top:4px}
+main{padding:16px;max-width:560px;margin:auto}
+h2{font-size:18px;margin:18px 0 10px;font-weight:600}
+.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:10px;border:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:10px}
+.sp{flex:1}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{color:var(--mute);font-weight:400;text-align:center;padding:6px 3px;font-size:12px}
+td{padding:10px 3px;text-align:center;border-top:1px solid var(--line)}
+td.n,th.n{text-align:left}
+tr.me td{background:#f0bd4a18}
+.pts{font-weight:800;color:var(--gold);font-size:16px}
+.pos{width:22px;color:var(--mute)}
+.crown{filter:drop-shadow(0 0 6px #f0bd4a66)}
+.day{color:var(--gold);font-weight:600;margin:18px 0 8px;font-size:15px}
+.match{display:flex;align-items:center;gap:8px;font-size:15px}
+.match .p{flex:1;font-weight:600}
+.match .p.r{text-align:right}
+.vs{color:var(--mute);font-size:12px;min-width:44px;text-align:center}
+.tag{font-size:11px;padding:2px 8px;border-radius:20px;background:#ffffff14;color:var(--mute);display:inline-block}
+.tag.f{background:#f0bd4a22;color:var(--gold)}
+.tag.win{background:#7fd18b22;color:var(--win)}
+.tag.warn{background:#e5a86e22;color:var(--warn)}
+.tag.lose{background:#e57f6e22;color:var(--lose)}
+.res{font-weight:800}
+.w{color:var(--win)}.l{color:var(--lose)}
+.bt{background:var(--gold);color:#2a1d00;border:0;border-radius:10px;padding:10px 14px;font:600 14px inherit;font-family:inherit;cursor:pointer}
+.bt.g{background:#ffffff14;color:var(--ink)}
+.bt.s{padding:7px 10px;font-size:12px}
+.bt.r{background:#e57f6e33;color:var(--lose)}
+.bt:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold)}
+input,select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;margin:6px 0}
+.btns{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.btns .bt{flex:1;min-width:80px}
+.btns .on{outline:2px solid var(--gold);background:var(--gold);color:#2a1d00}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--line);display:flex;padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;background:0;border:0;color:var(--mute);font:600 11px inherit;font-family:inherit;padding:6px 0;cursor:pointer}
+nav button b{display:block;font-size:20px;margin-bottom:2px;font-weight:400}
+nav button.on{color:var(--gold)}
+.big{font-size:40px;font-weight:800;color:var(--gold)}
+.mute{color:var(--mute);font-size:13px}
+.empty{text-align:center;color:var(--mute);padding:30px 10px}
+.hero{text-align:center;padding:20px}
+.hero .crown{font-size:44px}
+.badge{display:inline-block;font-size:11px;padding:3px 9px;border-radius:20px;background:#f0bd4a22;color:var(--gold);margin:2px 3px 2px 0;border:1px solid #f0bd4a44}
+.badge.gray{background:#ffffff10;color:var(--mute);border-color:#ffffff22}
+.streak{font-size:12px;color:#ff8a3d;font-weight:700}
+/* Kirish ekrani */
+.login-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60vh;gap:14px;padding:20px}
+.login-screen .logo{font-size:70px;filter:drop-shadow(0 0 20px #f0bd4a66)}
+.login-screen h1{font-size:28px;text-align:center}
+.login-screen .bt{width:100%;max-width:320px;padding:16px;font-size:16px}
+/* Konfetti */
+.confetti{position:fixed;top:0;left:0;right:0;bottom:0;pointer-events:none;z-index:9999;overflow:hidden}
+.confetti i{position:absolute;width:10px;height:10px;top:-10px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(100vh) rotate(720deg);opacity:0}}
+@keyframes pop{0%{transform:scale(0)}60%{transform:scale(1.2)}100%{transform:scale(1)}}
+.pop{animation:pop .5s ease-out}
+/* Grafik */
+.chart{display:flex;align-items:flex-end;gap:4px;height:120px;padding:10px 0;border-bottom:1px solid var(--line)}
+.chart .bar{flex:1;background:linear-gradient(to top,var(--gold),#f0bd4a66);border-radius:4px 4px 0 0;min-height:4px;position:relative}
+.chart .bar span{position:absolute;top:-18px;left:0;right:0;text-align:center;font-size:10px;color:var(--gold)}
+</style>
 </head>
 <body>
-    <div class="container">
-        <div class="icon">🛠</div>
-        <h1>Bot vaqtinchalik ish faoliyatida emas</h1>
-        <p>Texnik ishlar olib borilmoqda.</p>
-        <p class="highlight">Katta yangiliklar yaqin! 🚀</p>
-        <div class="loader"></div>
-        <div class="footer">© 2026 — Tez orada qaytamiz</div>
-    </div>
-</body>
-</html>
+<header><h1>♟ Shaxmat Liga</h1><div class="sub" id="sub"></div></header>
+<main id="app"></main>
+<nav id="nav"></nav>
+
+<script>
+/* ====== FIREBASE SOZLAMALARI ====== */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyB5D3qrEyAUK0SdZJyVonn_v58r08dUdk0",
+  authDomain: "shaxmat-project.firebaseapp.com",
+  projectId: "shaxmat-project",
+  storageBucket: "shaxmat-project.firebasestorage.app",
+  messagingSenderId: "444746009971",
+  appId: "1:444746009971:web:1b9520fb0c7369fdcb4906",
+  measurementId: "G-Q8524PBY4W"
+};
+const ADMIN_CODE = "muroduchun";
+const ADMIN_TG_ID = "7163499875";        // ✅ SIZNING ID
+const ADMIN_USERNAME = "Ismatov_mr";     // ✅ SIZNING USERNAME
+/* ========================================================== */
+
+const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
+const MY_TG = String(tg?.initDataUnsafe?.user?.id || localStorage.getItem('devTg') || (localStorage.setItem('devTg','dev'+Math.random().toString(36).slice(2,8)), localStorage.getItem('devTg')));
+const DAYS = ["Dushanba","Seshanba","Chorshanba","Payshanba","Juma","Shanba","Yakshanba"];
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ✅ S = kengaytirildi: predictions, lastWeek snapshot */
+let S = { players:[], week:null, history:[], predictions:{}, bonus:{} };
+let tab = 'table', isAdmin = false, showLogin = true;
+
+/* ---------- Saqlash ---------- */
+let doc = null;
+if (FIREBASE_CONFIG.projectId) {
+  firebase.initializeApp(FIREBASE_CONFIG);
+  doc = firebase.firestore().collection('chess').doc('state');
+  doc.onSnapshot(d => { if (d.exists) { S = Object.assign({players:[],week:null,history:[],predictions:{},bonus:{}}, d.data()); render(); } });
+} else {
+  S = JSON.parse(localStorage.getItem('chessState') || JSON.stringify(S));
+}
+function save() {
+  if (doc) doc.set(JSON.parse(JSON.stringify(S))); else localStorage.setItem('chessState', JSON.stringify(S));
+  render();
+}
+
+/* ---------- Mantiq ---------- */
+const P = id => S.players.find(p => p.id === id);
+const me = () => S.players.find(p => p.tg === MY_TG);
+const crowns = id => S.history.filter(h => h.champion === id).length;
+const nm = id => { const p = P(id); return p ? esc(p.name) : '—'; };
+const shuffle = a => { a = a.slice(); for (let i = a.length-1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; };
+const isRealAdmin = () => MY_TG === ADMIN_TG_ID;
+
+function makeWeek(prevN, holder) {
+  let ids = shuffle(S.players.map(p => p.id));
+  if (ids.length % 2) ids.push(null);
+  const n = ids.length, matches = [];
+  for (let r = 0; r < n-1; r++) {
+    for (let i = 0; i < n/2; i++) {
+      let a = ids[i], b = ids[n-1-i];
+      if (a && b) {
+        if (Math.random() < .5) [a,b] = [b,a];
+        matches.push({ id: r+'-'+i, d: r, a, b, r: null, f: a === holder || b === holder });
+      }
+    }
+    ids.splice(1, 0, ids.pop());
+  }
+  return { n: prevN+1, holder, matches, done:false };
+}
+
+function standings() {
+  const w = S.week; if (!w) return [];
+  const rows = {};
+  S.players.forEach(p => { if (p.id !== w.holder) rows[p.id] = { id:p.id, g:0, d:0, m:0, pts:0, o:0 }; });
+  w.matches.forEach(m => {
+    if (m.f || !m.r) return;
+    const A = rows[m.a], B = rows[m.b]; if (!A || !B) return;
+    A.o++; B.o++;
+    if (m.r === 'a') { A.g++; A.pts += 1; B.m++; }
+    else if (m.r === 'b') { B.g++; B.pts += 1; A.m++; }
+    else { A.d++; B.d++; A.pts += .5; B.pts += .5; }
+  });
+  const h2h = (x, y) => { const m = w.matches.find(m => !m.f && m.r && ((m.a===x&&m.b===y)||(m.a===y&&m.b===x)));
+    if (!m || m.r === 'd') return 0; return (m.r === 'a') === (m.a === x) ? 1 : -1; };
+  return Object.values(rows).sort((x, y) => y.pts - x.pts || y.g - x.g || h2h(y.id, x.id) || 0);
+}
+
+const fmt = v => v % 1 ? String(v).replace('.', ',') : String(v);
+const crownBadge = id => '👑'.repeat(Math.min(crowns(id), 3)) + (crowns(id) > 3 ? '×' + crowns(id) : '');
+
+/* =========================================================
+   ✅ YANGI: NATIJA KIRITISH (IKKI TOMONLAMA)
+   ========================================================= */
+// O'yinchi o'z nuqtai nazaridan javob beradi: 'win' | 'draw' | 'loss'
+function myVoteOnMatch(m, myId) {
+  if (!m.votes) return null;
+  return m.votes[myId] || null;
+}
+// Ovozni natijaga aylantirish (a/b/d)
+function voteToResult(m, vote, voterId) {
+  const iAmA = m.a === voterId;
+  if (vote === 'draw') return 'd';
+  if (vote === 'win') return iAmA ? 'a' : 'b';
+  if (vote === 'loss') return iAmA ? 'b' : 'a';
+  return null;
+}
+// O'yin holatini aniqlash
+function matchState(m) {
+  if (m.f) return 'friendly';
+  if (m.r) return 'done';
+  if (!m.votes || !Object.keys(m.votes).length) return 'open';
+  const keys = Object.keys(m.votes);
+  const results = keys.map(k => voteToResult(m, m.votes[k], k));
+  if (keys.length === 1) return 'pending'; // bitta javob kutilmoqda
+  // ikkala javob
+  if (results[0] === results[1]) return 'auto'; // mos keldi
+  return 'dispute'; // nizo
+}
+// Ovoz berish
+function vote(matchId, vote) {
+  const m = S.week.matches.find(x => x.id === matchId);
+  const mine = me(); if (!m || !mine) return;
+  if (m.a !== mine.id && m.b !== mine.id) return;
+  if (m.f) return alert("Do'stona o'yin, jadvalga kirmaydi");
+  if (m.r && !isAdmin) return alert("Natija allaqachon tasdiqlangan");
+  m.votes = m.votes || {};
+  // Agar foydalanuvchi allaqachon ovoz bergan bo'lsa va raqib hali bermagan bo'lsa — o'zgartira oladi
+  const otherId = m.a === mine.id ? m.b : m.a;
+  if (m.votes[otherId] && m.votes[otherId] !== vote) {
+    // raqib boshqa javob bergan, o'zgartirsa nizo bo'ladi
+  }
+  m.votes[mine.id] = (m.votes[mine.id] === vote) ? null : vote; // qayta bossa bekor qiladi
+  if (!m.votes[mine.id]) delete m.votes[mine.id];
+  // Ikkala javob mos kelsa — avtomatik tasdiqlash
+  const st = matchState(m);
+  if (st === 'auto') {
+    const ids = Object.keys(m.votes);
+    m.r = voteToResult(m, m.votes[ids[0]], ids[0]);
+    m.autoClosed = true;
+  }
+  save();
+}
+// Admin nizoni hal qiladi
+function resolveDispute(matchId, result) {
+  const m = S.week.matches.find(x => x.id === matchId);
+  if (!m) return;
+  m.r = result;
+  m.disputeResolved = true;
+  save();
+}
+// Admin to'g'ridan-to'g'ri natija kiritadi
+function setRes(id, k) {
+  const m = S.week.matches.find(m => m.id === id);
+  m.r = m.r === k ? null : k;
+  if (m.r) m.disputeResolved = true;
+  save();
+}
+
+/* =========================================================
+   ✅ YANGI: NISHONLAR, SERIYA, DUSHMAN/QURBON
+   ========================================================= */
+function playerStats(playerId) {
+  let wins = 0, draws = 0, losses = 0, streak = 0, maxStreak = 0;
+  let opponents = {}; // { oppId: {w, l, d} }
+  const allMatches = [];
+  // Joriy hafta
+  if (S.week) S.week.matches.forEach(m => {
+    if (m.f || !m.r) return;
+    if (m.a !== playerId && m.b !== playerId) return;
+    allMatches.push({ m, week: S.week.n });
+  });
+  // O'tgan haftalar (agar saqlangan bo'lsa)
+  (S.history || []).forEach(h => {
+    if (h.matches) h.matches.forEach(m => {
+      if (m.f || !m.r) return;
+      if (m.a !== playerId && m.b !== playerId) return;
+      allMatches.push({ m, week: h.n });
+    });
+  });
+  allMatches.forEach(({m}) => {
+    const isA = m.a === playerId;
+    const oppId = isA ? m.b : m.a;
+    const res = (m.r === 'd') ? 'd' : ((m.r === 'a') === isA ? 'w' : 'l');
+    if (res === 'w') { wins++; streak++; if (streak > maxStreak) maxStreak = streak; }
+    else if (res === 'l') { losses++; streak = 0; }
+    else { draws++; streak = 0; }
+    opponents[oppId] = opponents[oppId] || { w:0, l:0, d:0 };
+    opponents[oppId][res]++;
+  });
+  // Toj ovchisi: toj egasini yutgan
+  let crownHunter = false;
+  allMatches.forEach(({m}) => {
+    if (m.r === 'd') return;
+    const isA = m.a === playerId;
+    const oppId = isA ? m.b : m.a;
+    const won = (m.r === 'a') === isA;
+    if (won) {
+      // raqib o'sha hafta toj egasimi?
+      const oppCrowns = crowns(oppId);
+      if (oppCrowns > 0) crownHunter = true;
+    }
+  });
+  // Dushman (eng og'ir) va qurbon (eng ko'p yutgan)
+  let worstOpp = null, worstScore = -1;
+  let bestOpp = null, bestScore = -1;
+  Object.entries(opponents).forEach(([id, o]) => {
+    const score = o.w - o.l; // + bo'lsa yaxshi
+    if (o.l > 0 && (-score) > worstScore) { worstScore = -score; worstOpp = id; }
+    if (o.w > 0 && score > bestScore) { bestScore = score; bestOpp = id; }
+  });
+  // Nishonlar
+  const badges = [];
+  if (wins >= 1) badges.push({ t:'Birinchi g\'alaba', i:'🥇' });
+  if (maxStreak >= 3) badges.push({ t:'3 ta ketma-ket', i:'🔥' });
+  if (crownHunter) badges.push({ t:'Toj ovchisi', i:'👑' });
+  if (draws >= 3) badges.push({ t:'Durangchi', i:'🤝' });
+  if (crowns(playerId) >= 1) badges.push({ t:'Toj egasi', i:'👑' });
+  if (crowns(playerId) >= 3) badges.push({ t:'Afsona', i:'🏆' });
+  return { wins, draws, losses, streak, maxStreak, badges, worstOpp, bestOpp, opponents };
+}
+
+/* Hafta mukofotlari */
+function weekAwards() {
+  const w = S.week; if (!w) return null;
+  const done = w.matches.filter(m => !m.f && m.r);
+  if (!done.length) return null;
+  // Hafta o'yinchisi = eng ko'p ball
+  const rows = standings(); if (!rows.length) return null;
+  const top = rows[0];
+  // Eng omadsiz = eng ko'p mag'lubiyat (jadvaldan)
+  const worst = rows.slice().sort((a,b) => b.m - a.m)[0];
+  // Eng katta qaytish = oxirgi o'yinda yutgan va avval yutqazgan (soddalashtirilgan: eng ko'p g'alaba + mag'lubiyat)
+  const comeback = rows.slice().sort((a,b) => (b.g + b.m) - (a.g + a.m))[0];
+  return { top, worst, comeback };
+}
+
+/* =========================================================
+   ✅ YANGI: BASHORAT O'YINI
+   ========================================================= */
+function votePrediction(championId) {
+  const mine = me(); if (!mine) return;
+  const w = S.week; if (!w || w.done) return alert("Bashorat faqat hafta davomida");
+  S.predictions = S.predictions || {};
+  S.predictions[w.n] = S.predictions[w.n] || {};
+  S.predictions[w.n][mine.id] = championId;
+  save();
+}
+
+/* =========================================================
+   ✅ YANGI: KONFETTI
+   ========================================================= */
+function confetti() {
+  const colors = ['#f0bd4a','#7fd18b','#e57f6e','#ffffff','#6a11cb','#2a5298'];
+  const box = document.createElement('div');
+  box.className = 'confetti';
+  for (let i = 0; i < 80; i++) {
+    const p = document.createElement('i');
+    p.style.left = Math.random()*100 + '%';
+    p.style.background = colors[Math.floor(Math.random()*colors.length)];
+    p.style.animationDuration = (2 + Math.random()*2) + 's';
+    p.style.animationDelay = (Math.random()*0.8) + 's';
+    p.style.borderRadius = Math.random() > .5 ? '50%' : '0';
+    box.appendChild(p);
+  }
+  document.body.appendChild(box);
+  setTimeout(() => box.remove(), 5000);
+}
+
+/* =========================================================
+   ✅ YANGI: HAFTALIK XULOSA (GURUHGA)
+   ========================================================= */
+function weekSummaryText() {
+  const w = S.week; if (!w || !w.done) return null;
+  const rows = standings();
+  const top = rows[0];
+  const awards = weekAwards();
+  let text = `🏆 ${w.n}-hafta chempioni: ${P(w.champion)?.name || '—'}\n`;
+  if (top) text += `📊 Eng ko'p ball: ${P(top.id)?.name} (${fmt(top.pts)})\n`;
+  if (awards?.worst) text += `😢 Eng omadsiz: ${P(awards.worst.id)?.name}\n`;
+  if (awards?.comeback) text += `🚀 Eng katta qaytish: ${P(awards.comeback.id)?.name}\n`;
+  text += `\n♟ Shaxmat Liga`;
+  return text;
+}
+function shareSummary() {
+  const t = weekSummaryText(); if (!t) return alert("Hafta yakunlanmagan");
+  if (navigator.share) navigator.share({ text: t }).catch(()=>{});
+  else { navigator.clipboard?.writeText(t); alert("Matn nusxalandi!"); }
+}
+
+/* =========================================================
+   ✅ YANGI: CHAQIRUV
+   ========================================================= */
+function challenge(oppId) {
+  const opp = P(oppId); if (!opp) return;
+  if (!opp.tg || opp.tg.startsWith('dev')) return alert("Bu o'yinchi Telegramga ulanmagan");
+  const url = `tg://user?id=${opp.tg}`;
+  const text = `Tayyormisan, ${opp.name}? ♟`;
+  if (tg?.openTelegramLink) tg.openTelegramLink(url);
+  else window.open(url, '_blank');
+  alert("Xabar yuborish uchun Telegram ochildi. Matn: " + text);
+}
+
+/* =========================================================
+   ✅ YANGI: BALL GRAFIGI (haftama-hafta)
+   ========================================================= */
+function pointsChart(playerId) {
+  const points = [];
+  (S.history || []).forEach(h => {
+    // history da matches bo'lmasa, faqat chempionlikni bilamiz
+    if (h.matches) {
+      let pts = 0;
+      h.matches.forEach(m => {
+        if (m.f || !m.r) return;
+        if (m.a !== playerId && m.b !== playerId) return;
+        const isA = m.a === playerId;
+        if (m.r === 'd') pts += .5;
+        else if ((m.r === 'a') === isA) pts += 1;
+      });
+      points.push({ n: h.n, pts });
+    }
+  });
+  // Joriy hafta
+  if (S.week) {
+    let pts = 0;
+    S.week.matches.forEach(m => {
+      if (m.f || !m.r) return;
+      if (m.a !== playerId && m.b !== playerId) return;
+      const isA = m.a === playerId;
+      if (m.r === 'd') pts += .5;
+      else if ((m.r === 'a') === isA) pts += 1;
+    });
+    points.push({ n: S.week.n, pts });
+  }
+  if (points.length < 2) return '<div class="mute">Grafik uchun kamida 2 hafta kerak</div>';
+  const max = Math.max(...points.map(p => p.pts), 1);
+  return `<div class="chart">${points.map(p => `<div class="bar" style="height:${(p.pts/max*100)||4}%"><span>${fmt(p.pts)}</span></div>`).join('')}</div>
+  <div class="row" style="justify-content:space-between;font-size:10px;color:var(--mute)">${points.map(p => `<span>${p.n}-h</span>`).join('')}</div>`;
+}
+
+/* =========================================================
+   KO'RINISHLAR
+   ========================================================= */
+function vLogin() {
+  return `<div class="login-screen">
+    <div class="logo">♟</div>
+    <h1>Shaxmat Liga</h1>
+    <div class="mute" style="text-align:center;margin-bottom:20px">Haftalik turnir. Har hafta yangi chempion.</div>
+    <button class="bt" onclick="showLogin=false;tab='me';render()">👤 O'yinchi kabineti</button>
+    ${isRealAdmin() ? `<button class="bt g" onclick="showLogin=false;tab='admin';render()">🔒 Admin</button>` : ''}
+    <div class="mute" style="margin-top:20px;font-size:11px">Kabinetga kirish uchun admin bergan 4 xonali kod kerak</div>
+  </div>`;
+}
+
+function vTable() {
+  const w = S.week;
+  if (!w) return '<div class="empty">Hozircha hafta boshlanmagan.<br>Admin yangi haftani boshlaydi.</div>';
+  const rows = standings(), mine = me();
+  let h = '';
+  if (w.holder) h += `<div class="card row"><span class="crown" style="font-size:26px">👑</span><div><div>${nm(w.holder)}</div><div class="mute">Toj egasi. Bu hafta do'stona o'ynaydi, jadvalga kirmaydi</div></div></div>`;
+  h += `<div class="card"><table><tr><th></th><th class="n">O'yinchi</th><th>O</th><th>G</th><th>D</th><th>M</th><th>Ball</th></tr>`;
+  rows.forEach((r, i) => {
+    const st = playerStats(r.id);
+    const streakBadge = st.streak >= 2 ? ` <span class="streak">🔥${st.streak}</span>` : '';
+    h += `<tr class="${mine && mine.id === r.id ? 'me' : ''}"><td class="pos">${i+1}</td><td class="n">${nm(r.id)} ${streakBadge} <span class="crown">${crownBadge(r.id)}</span></td><td>${r.o}</td><td>${r.g}</td><td>${r.d}</td><td>${r.m}</td><td class="pts">${fmt(r.pts)}</td></tr>`;
+  });
+  h += `</table></div><div class="mute">O: o'yin, G: g'alaba, D: durang, M: mag'lubiyat. Ball teng bo'lsa g'alabalar soni, so'ng o'zaro uchrashuv hal qiladi.</div>`;
+  // Hafta mukofotlari
+  const awards = weekAwards();
+  if (awards) {
+    h += `<h2>Hafta mukofotlari</h2><div class="card">`;
+    if (awards.top) h += `<div class="row" style="padding:6px 0"><span>🥇</span><span class="sp">Hafta o'yinchisi</span><b>${P(awards.top.id)?.name}</b></div>`;
+    if (awards.worst) h += `<div class="row" style="padding:6px 0"><span>😢</span><span class="sp">Eng omadsiz</span><b>${P(awards.worst.id)?.name}</b></div>`;
+    if (awards.comeback) h += `<div class="row" style="padding:6px 0"><span>🚀</span><span class="sp">Eng katta qaytish</span><b>${P(awards.comeback.id)?.
