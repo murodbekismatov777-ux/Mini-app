@@ -38,6 +38,7 @@ tr.me td{background:#f0bd4a18}
 .tag.win{background:#7fd18b22;color:var(--win)}
 .tag.warn{background:#e5a86e22;color:var(--warn)}
 .tag.lose{background:#e57f6e22;color:var(--lose)}
+.tag.holder{background:#f0bd4a33;color:var(--gold);font-weight:700;border:1px solid var(--gold)}
 .res{font-weight:800}
 .w{color:var(--win)}.l{color:var(--lose)}
 .bt{background:var(--gold);color:#2a1d00;border:0;border-radius:10px;padding:10px 14px;font:600 14px inherit;font-family:inherit;cursor:pointer}
@@ -183,10 +184,9 @@ function matchState(m) {
   return 'dispute';
 }
 
-// ✅ KUN NAZORATI
 function isMatchToday(m) {
   if (isAdmin) return true; 
-  const today = new Date().getDay(); // 0=Yak, 1=Dush... 6=Shanba
+  const today = new Date().getDay(); 
   const matchDay = m.d === 6 ? 0 : m.d + 1; 
   return today >= matchDay; 
 }
@@ -425,16 +425,31 @@ function vTable() {
   const w = S.week;
   if (!w) return '<div class="empty">Hozircha hafta boshlanmagan.<br>Admin yangi haftani boshlaydi.</div>';
   const rows = standings(), mine = me();
-  let h = '';
-  if (w.holder) h += `<div class="card row"><span class="crown" style="font-size:26px">👑</span><div><div>${nm(w.holder)}</div><div class="mute">Toj egasi. Bu hafta oddiy jadvalda o'ynamaydi, lekin hafta oxirida eng yaxshi o'yinchi bilan finalda o'ynaydi</div></div></div>`;
   
-  h += `<div class="card"><table><tr><th></th><th class="n">O'yinchi</th><th>O</th><th>G</th><th>D</th><th>M</th><th>Ball</th></tr>`;
+  let h = `<div class="card"><table><tr><th></th><th class="n">O'yinchi</th><th>O</th><th>G</th><th>D</th><th>M</th><th>Ball</th></tr>`;
+  
+  // 1. Oddiy jadval
   rows.forEach((r, i) => {
     const st = playerStats(r.id);
     const streakBadge = st.streak >= 2 ? ` <span class="streak">🔥${st.streak}</span>` : '';
     h += `<tr class="${mine && mine.id === r.id ? 'me' : ''}"><td class="pos">${i+1}</td><td class="n">${nm(r.id)} ${streakBadge} <span class="crown">${crownBadge(r.id)}</span></td><td>${r.o}</td><td>${r.g}</td><td>${r.d}</td><td>${r.m}</td><td class="pts">${fmt(r.pts)}</td></tr>`;
   });
-  h += `</table></div><div class="mute">O: o'yin, G: g'alaba, D: durang, M: mag'lubiyat.</div>`;
+
+  // 2. Toj egasini eng pastga qo'shish
+  if (w.holder) {
+    h += `<tr style="border-top: 2px dashed var(--line); background: #00000018;">
+      <td class="pos">👑</td>
+      <td class="n" colspan="5">
+        <div style="display:flex; align-items:center; gap:6px;">
+          <span style="font-weight:800; color:var(--gold);">${nm(w.holder)}</span>
+          <span class="tag holder">Amaldagi toj egasi</span>
+        </div>
+      </td>
+      <td><span class="mute" style="font-size:10px">Finalda</span></td>
+    </tr>`;
+  }
+
+  h += `</table></div><div class="mute">O: o'yin, G: g'alaba, D: durang, M: mag'lubiyat. Toj egasi oddiy jadvalda o'ynamaydi, hafta oxirida finalda o'ynaydi.</div>`;
 
   const topPlayer = rows[0];
   if (w.holder && topPlayer) {
@@ -615,8 +630,21 @@ function vAdmin() {
   if (!isAdmin) return `<h2>Admin</h2><div class="card"><input id="ac" type="password" placeholder="Admin kodi"><button class="bt" style="width:100%" onclick="adminLogin()">Kirish</button></div>`;
   const w = S.week, top = standings()[0];
   let h = '<h2>Hafta</h2><div class="card">';
+  
   if (!w) h += `<button class="bt" style="width:100%" onclick="newWeek()">1-haftani boshlash</button>`;
-  else if (!w.done) h += `<div class="mute">${w.n}-hafta davom etmoqda. Natijalarni "O'yinlar" bo'limida kiriting.</div><select id="champ">${standings().map(r => `<option value="${r.id}" ${top && top.id===r.id?'selected':''}>${esc(P(r.id)?.name||'')} (${fmt(r.pts)} ball)</option>`).join('')}</select><button class="bt" style="width:100%" onclick="finishWeek()">Haftani yakunlash va tojni berish</button>`;
+  else if (!w.done) {
+    let champOptions = '';
+    if (w.holder) {
+      champOptions += `<option value="${w.holder}">👑 ${esc(P(w.holder)?.name)} (Toj himoyachisi)</option>`;
+    }
+    standings().forEach(r => {
+      champOptions += `<option value="${r.id}" ${top && top.id===r.id && !w.holder ? 'selected':''}>${esc(P(r.id)?.name||'')} (${fmt(r.pts)} ball)</option>`;
+    });
+
+    h += `<div class="mute">${w.n}-hafta davom etmoqda. Natijalarni "O'yinlar" bo'limida kiriting.</div>
+          <select id="champ">${champOptions}</select>
+          <button class="bt" style="width:100%" onclick="finishWeek()">Haftani yakunlash va tojni berish</button>`;
+  }
   else h += `<div class="mute">${w.n}-hafta yakunlangan. Chempion: ${nm(w.champion)}</div><button class="bt" style="width:100%;margin-top:8px" onclick="newWeek()">${w.n+1}-haftani boshlash</button>`;
   h += `</div>`;
 
@@ -638,6 +666,12 @@ function vAdmin() {
   if (w && w.done) {
     h += `<h2>Haftalik xulosa</h2><div class="card"><div class="mute" style="margin-bottom:10px">Guruhga tashlash uchun tayyor matn</div><button class="bt" style="width:100%" onclick="shareSummary()">📤 Ulashish</button></div>`;
   }
+
+  // ✅ YANGI QO'SHILGAN QISM: Barcha ma'lumotlarni tozalash
+  h += `<h2>Xavfli hudud</h2><div class="card" style="border-color:var(--lose);">
+    <div class="mute" style="margin-bottom:10px; color:var(--lose)">Diqqat! Bu tugma barcha o'yinchilar, o'tgan haftalar va natijalarni butunlay o'chiradi. Buni faqat testdan keyin noldan boshlash uchun ishlating.</div>
+    <button class="bt r" style="width:100%" onclick="resetAll()">🗑 Hammasini o'chirish (Noldan boshlash)</button>
+  </div>`;
   
   return h + `<button class="bt g" style="width:100%" onclick="isAdmin=false;render()">Admindan chiqish</button>`;
 }
@@ -691,6 +725,16 @@ function contact() {
   const url = 'https://t.me/' + ADMIN_USERNAME;
   if (!ADMIN_USERNAME) return alert("Admin username sozlanmagan");
   tg?.openTelegramLink ? tg.openTelegramLink(url) : window.open(url, '_blank');
+}
+
+/* ✅ YANGI: Noldan boshlash */
+function resetAll() {
+  if (!confirm("DIQQAT! Haqiqatan ham hamma narsani o'chirib, noldan boshlamoqchimisiz? Bu amalni ortga qaytarib bo'lmaydi!")) return;
+  if (!confirm("Oxirgi marta so'rayman. Barcha o'yinchilar va tarix o'chib ketadi. Rozimisiz?")) return;
+  
+  S = { players: [], week: null, history: [], predictions: {}, bonus: {} };
+  save();
+  alert("Baza tozalandi. Endi 1-haftadan boshlashingiz mumkin!");
 }
 
 /* ---------- Render ---------- */
