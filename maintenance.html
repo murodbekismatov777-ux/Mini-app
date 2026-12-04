@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101916">
+<title>Shaxmat Liga — Texnik ishlar</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1110;--panel:#151f1c;--gold:#e9bd69;--gold2:#ffe4a8;--muted:#a6b1aa}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 0%,#60471f55,transparent 48%),linear-gradient(145deg,#0b1110,#111d19 55%,#090e0d);color:#f4f0e7}
+.wrap{width:min(100%,520px);padding:42px 30px 30px;text-align:center;border:1px solid #d6ad5b55;border-radius:26px;background:linear-gradient(145deg,#1b2924ed,#111916f5);box-shadow:0 28px 90px #0009,inset 0 1px 0 #ffffff12;position:relative;overflow:hidden}
+.wrap:before{content:"";position:absolute;inset:0 15% auto;height:1px;background:linear-gradient(90deg,transparent,var(--gold2),transparent)}
+.mark{width:76px;height:76px;margin:0 auto 24px;display:grid;place-items:center;border-radius:24px;color:var(--gold2);font-size:36px;background:linear-gradient(145deg,#f0c87822,#f0c87808);border:1px solid #e9bd6966;box-shadow:0 0 42px #e9bd6920}
+.eyebrow{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);font-weight:800}
+h1{font-size:clamp(25px,6vw,34px);line-height:1.15;margin:14px 0 12px;letter-spacing:-.04em}
+p{color:var(--muted);font-size:15px;line-height:1.7;margin:0 auto;max-width:390px}
+.status{display:flex;align-items:center;justify-content:center;gap:10px;margin:28px auto 0;padding:12px 16px;width:max-content;max-width:100%;border:1px solid #e9bd6944;border-radius:999px;background:#e9bd690d;color:#f5d99f;font-size:12px;font-weight:700}
+.pulse{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 0 #e9bd6990;animation:pulse 1.8s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 9px #e9bd6900}100%{box-shadow:0 0 0 0 #e9bd6900}}
+.line{height:2px;width:100%;margin:30px 0 0;background:#ffffff0d;border-radius:9px;overflow:hidden}
+.line:after{content:"";display:block;width:35%;height:100%;background:linear-gradient(90deg,transparent,var(--gold),transparent);animation:load 2.2s ease-in-out infinite}
+@keyframes load{from{transform:translateX(-120%)}to{transform:translateX(320%)}}
+footer{margin-top:24px;color:#77847c;font-size:11px;letter-spacing:.04em}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<div class="mark">♟</div>
+<div class="eyebrow">Shaxmat Liga</div>
+<h1>Yangi bosqichga tayyorgarlik</h1>
+<p>Hozir platformamizda texnik va dizayn yangilanishlari olib borilmoqda. Yanada qulay, tezkor va premium tajriba bilan tez orada qaytamiz.</p>
+<div class="status"><span class="pulse"></span> TEXNIK ISHLAR OLIB BORILMOQDA</div>
+<div class="line"></div>
+<footer>Rahmat, kutayotganingiz uchun · 2026</footer>
+</main>
+</body>
+</html>
