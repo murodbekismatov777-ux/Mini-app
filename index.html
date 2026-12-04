@@ -213,8 +213,22 @@ if (typeof firebase !== 'undefined' && FIREBASE_CONFIG.projectId) {
 /* Har bir o'zgartirish bazadagi eng yangi holat ustida, tranzaksiya bilan bajariladi.
    Shunda ikki odam bir vaqtda yozsa, birining javobi boshqasini o'chirib yubormaydi.
    fn ichida holat S orqali o'zgartiriladi; xato bo'lsa throw new Error(matn); yozmaslik uchun return false. */
-async function mutate(fn) {
+async function mutate(fn, optimistic = false) {
   if (!navigator.onLine) { alert("⚠️ Internet aloqasi yo'q."); return false; }
+  let before = null, optimisticApplied = false;
+  if (db && optimistic) {
+    before = S;
+    try {
+      S = Object.assign(DEF(), JSON.parse(JSON.stringify(S)));
+      if (fn() === false) { S = before; return false; }
+      optimisticApplied = true;
+      render();
+    } catch (e) {
+      S = before;
+      alert(e && e.message ? e.message : "Amalni bajarib bo'lmadi.");
+      return false;
+    }
+  }
   try {
     if (db) {
       let wrote = false;
@@ -234,6 +248,7 @@ async function mutate(fn) {
     render(); toast('✅ Saqlandi');
     return true;
   } catch (e) {
+    if (optimisticApplied) { S = before; render(); }
     alert(e && e.message && !e.code ? e.message : "⚠️ Serverga ulanib bo'lmadi. Qayta urinib ko'ring.");
     return false;
   }
@@ -324,13 +339,13 @@ function vote(matchId, v, isFinal) {
       m.r = voteToResult(m, m.votes[ids[0]], ids[0]);
       m.autoClosed = true;
     }
-  });
+  }, true);
 }
 function voteFinal(v) { vote('final', v, true); }
 
 function saveAvatar() {
   const av = $('#av').value, mineId = me() && me().id; if (!mineId) return;
-  mutate(() => { const p = P(mineId); if (!p) return false; p.avatar = av; });
+  mutate(() => { const p = P(mineId); if (!p) return false; p.avatar = av; }, true);
 }
 function submitPrediction() {
   const val = $('#pred').value, mineId = me() && me().id; if (!mineId) return;
@@ -340,7 +355,7 @@ function submitPrediction() {
     S.predictions = S.predictions || {};
     S.predictions[w.n] = S.predictions[w.n] || {};
     S.predictions[w.n][mineId] = val;
-  });
+  }, true);
 }
 function toggleLike(postId, kind) {
   mutate(() => {
@@ -348,7 +363,7 @@ function toggleLike(postId, kind) {
     post.likes = post.likes || {}; post.dislikes = post.dislikes || {};
     const mine = kind === 'like' ? post.likes : post.dislikes, other = kind === 'like' ? post.dislikes : post.likes;
     if (mine[MY_TG]) delete mine[MY_TG]; else { mine[MY_TG] = true; delete other[MY_TG]; }
-  });
+  }, true);
 }
 function challenge(oppId) {
   const opp = P(oppId);
@@ -359,17 +374,17 @@ function challenge(oppId) {
 
 /* ---------- Admin amallari ---------- */
 function resolveDispute(matchId, result) {
-  mutate(() => { const m = S.week && S.week.matches.find(x => x.id === matchId); if (!m) return false; m.r = result; m.disputeResolved = true; });
+  mutate(() => { const m = S.week && S.week.matches.find(x => x.id === matchId); if (!m) return false; m.r = result; m.disputeResolved = true; }, true);
 }
 function setRes(id, k) {
   mutate(() => {
     const m = S.week && S.week.matches.find(x => x.id === id); if (!m) return false;
     m.r = m.r === k ? null : k;
     if (m.r) m.disputeResolved = true; else m.votes = {};
-  });
+  }, true);
 }
 function setFinalRes(k) {
-  mutate(() => { const f = S.week && S.week.final; if (!f) return false; f.r = f.r === k ? null : k; if (!f.r) f.votes = {}; });
+  mutate(() => { const f = S.week && S.week.final; if (!f) return false; f.r = f.r === k ? null : k; if (!f.r) f.votes = {}; }, true);
 }
 function sendAdminPost() {
   const el = document.getElementById('adminPostText'), text = el.value.trim();
