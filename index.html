@@ -220,10 +220,22 @@ async function mutate(fn) {
       let wrote = false;
       await db.runTransaction(async tx => {
         const d = await tx.get(doc);
-        S = Object.assign(DEF(), d.exists ? d.data() : {});
+        const before = d.exists ? d.data() : {};
+        S = Object.assign(DEF(), before);
         wrote = false;
         if (fn() === false) return;
-        tx.set(doc, JSON.parse(JSON.stringify(S)));
+        const patch = {};
+        const keys = new Set([...Object.keys(before), ...Object.keys(S)]);
+        keys.forEach(key => {
+          const oldValue = before[key], newValue = S[key];
+          if (JSON.stringify(oldValue) !== JSON.stringify(newValue)) {
+            patch[key] = Object.prototype.hasOwnProperty.call(S, key)
+              ? JSON.parse(JSON.stringify(newValue))
+              : firebase.firestore.FieldValue.delete();
+          }
+        });
+        if (!Object.keys(patch).length) return;
+        tx.set(doc, patch, { merge: true });
         wrote = true;
       });
       render(); if (wrote) toast('✅ Saqlandi');
