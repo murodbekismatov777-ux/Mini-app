@@ -167,6 +167,7 @@ function devId() {
   catch (e) { return 'dev0'; }
 }
 const MY_TG = String(tgUser && tgUser.id ? tgUser.id : devId());
+const playerTabKey = 'shaxmat_player_tab_' + MY_TG;
 const seenPostsKey = 'shaxmat_seen_posts_' + MY_TG;
 function seenPostsAt() {
   try {
@@ -226,6 +227,16 @@ if (typeof firebase !== 'undefined' && FIREBASE_CONFIG.projectId) {
     doc.onSnapshot(d => {
       dbWarn('');
       S = Object.assign(DEF(), d.exists ? d.data() : {});
+      // Restore a linked player's last section after Firestore has loaded.
+      if (!isRealAdmin() && me()) {
+        try {
+          const savedTab = localStorage.getItem(playerTabKey);
+          const allowedTabs = ['table','games','rating','me','feed','contact'];
+          tab = allowedTabs.includes(savedTab) ? savedTab : 'me';
+          showLogin = false;
+          gate = false;
+        } catch (e) { showLogin = false; tab = 'me'; }
+      }
       const currentPosts = S.posts || [];
       const currentIds = new Set(currentPosts.map(p => String(p.id)));
       if (knownPostIds) {
@@ -831,6 +842,9 @@ function render() {
     return;
   }
   $('#sub').textContent = S.week ? S.week.n + '-hafta' + (S.week.done ? ' · yakunlangan' : '') : 'Haftalik turnir';
+  if (!isRealAdmin() && me()) {
+    try { localStorage.setItem(playerTabKey, tab); } catch (e) {}
+  }
   const canAdmin = isRealAdmin() && adminMode;
   if (tab === 'admin' && !canAdmin) tab = 'table';
   const tabs = canAdmin ? TABS : TABS.filter(t => t[0] !== 'admin');
