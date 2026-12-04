@@ -167,7 +167,7 @@ const MY_TG = String(tgUser && tgUser.id ? tgUser.id : devId());
 const DAYS = ["Dushanba","Seshanba","Chorshanba","Payshanba","Juma","Shanba","Yakshanba"];
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const DEF = () => ({ players:[], week:null, history:[], predictions:{}, bonus:{}, posts:[] });
+const DEF = () => ({ players:[], week:null, history:[], predictions:{}, bonus:{}, posts:[], maintenance:false });
 
 let S = DEF();
 let tab = 'table', isAdmin = false, showLogin = true, adminMode = false, gate = false;
@@ -739,7 +739,9 @@ function contact() {
 function vAdmin() {
   if (!isAdmin) return `<h2>Admin</h2><div class="card"><input id="ac" type="password" placeholder="Admin kodi"><button class="bt" style="width:100%" onclick="adminLogin()">Kirish</button></div>`;
   const w = S.week, st = standings(), top = st[0];
-  let h = '<h2>Hafta</h2><div class="card">';
+  const maintenanceOn = !!S.maintenance;
+  let h = `<h2>🛠 Texnik ishlar</h2><div class="card" style="border:1.5px solid ${maintenanceOn ? 'var(--warn)' : 'var(--gold)'};background:linear-gradient(135deg,#f0bd4a12,#1a4141);padding:16px"><div class="row" style="align-items:center;margin-bottom:10px"><div style="font-size:26px">${maintenanceOn ? '🚧' : '🛡️'}</div><div class="sp"><b style="font-size:16px;color:var(--gold)">Texnik rejim</b><div class="mute" style="font-size:12px">${maintenanceOn ? 'Foydalanuvchilar uchun vaqtincha yopiq' : 'Mini App odatiy ishlash holatida'}</div></div><span class="tag ${maintenanceOn ? 'warn' : 'win'}" style="font-weight:800">${maintenanceOn ? 'YOQILGAN' : 'O‘CHIQ'}</span></div><button class="bt ${maintenanceOn ? 'g' : ''}" style="width:100%;${maintenanceOn ? 'border:1px solid var(--win)' : 'background:linear-gradient(135deg,#f6d477,#d99b2b);color:#172d2b'}" onclick="setMaintenance(${!maintenanceOn})">${maintenanceOn ? '✓ Texnik rejimni o‘chirish' : '🔧 Texnik rejimni yoqish'}</button><div class="mute" style="font-size:11px;margin-top:9px">Yoqilganda oddiy foydalanuvchilarga texnik ishlar xabari chiqadi. Admin boshqaruvni davom ettira oladi.</div></div>`;
+  h += '<h2>Hafta</h2><div class="card">';
   if (!w) h += `<button class="bt" style="width:100%" onclick="newWeek()">1-haftani boshlash</button>`;
   else if (!w.done) {
     let opts = '';
@@ -767,9 +769,23 @@ function vAdmin() {
   return h + `<button class="bt g" style="width:100%" onclick="isAdmin=false;adminMode=false;showLogin=true;render()">Admindan chiqish</button>`;
 }
 
+function setMaintenance(enable) {
+  const next = !!enable;
+  const message = next
+    ? 'Texnik rejim yoqilsinmi? Oddiy foydalanuvchilar Mini App ichiga kira olmaydi.'
+    : 'Texnik rejim o‘chirilsinmi? Mini App yana hammaga ochiladi.';
+  if (!confirm(message)) return;
+  mutate(() => { S.maintenance = next; });
+}
+
 /* ---------- Render ---------- */
 const TABS = [['table','🏆','Jadval'],['games','♟',"O'yinlar"],['rating','👑','Tojlar'],['me','👤','Kabinet'],['feed','📰','Yangilik'],['contact','💬','Murojaat'],['admin','🔒','Admin']];
 function render() {
+  if (S.maintenance && !isRealAdmin()) {
+    $('#sub').textContent = 'Texnik ishlar'; $('#nav').innerHTML = '';
+    $('#app').innerHTML = `<div class="card" style="margin-top:24px;text-align:center;padding:28px 18px;border:1px solid var(--gold);background:linear-gradient(145deg,#f0bd4a16,#1a4141)"><div style="font-size:48px;margin-bottom:12px">🛠️</div><h2 style="color:var(--gold);margin-bottom:10px">Texnik ishlar olib borilmoqda</h2><div class="mute" style="line-height:1.6">Shaxmat Liga vaqtincha xizmat ko‘rsatish rejimida. Birozdan so‘ng qayta urinib ko‘ring.</div><div style="margin-top:18px;color:var(--gold);font-size:12px;font-weight:800;letter-spacing:1px">♟ SHAXMAT LIGA</div></div>`;
+    return;
+  }
   if (showLogin) {
     $('#sub').textContent = 'Xush kelibsiz'; $('#nav').innerHTML = '';
     $('#app').innerHTML = gate ? vGate() : vLogin();
