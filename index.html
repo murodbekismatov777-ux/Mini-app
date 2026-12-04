@@ -189,7 +189,11 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp
 const DEF = () => ({ players:[], week:null, history:[], predictions:{}, bonus:{}, posts:[], maintenance:false });
 
 let S = DEF();
-let tab = 'table', isAdmin = false, showLogin = true, adminMode = false, gate = false;
+const adminSessionKey = 'shaxmat_admin_ok_' + MY_TG;
+let adminSession = false;
+try { adminSession = isRealAdminSafe() && localStorage.getItem(adminSessionKey) === '1'; } catch (e) {}
+function isRealAdminSafe() { return MY_TG === String(ADMIN_TG_ID); }
+let tab = adminSession ? 'admin' : 'table', isAdmin = adminSession, showLogin = !adminSession, adminMode = adminSession, gate = false;
 let confettiWeek = null, finalBusy = false;
 
 function updateOnlineStatus() {
@@ -425,7 +429,12 @@ function sendAdminPost() {
 function adminLogin() {
   if ($('#ac').value !== ADMIN_CODE) return alert("Kod noto'g'ri");
   if (ADMIN_TG_ID && !isRealAdmin()) return alert("Bu hisob admin emas");
-  isAdmin = true; render();
+  isAdmin = true;
+  adminMode = true;
+  showLogin = false;
+  tab = 'admin';
+  try { localStorage.setItem(adminSessionKey, '1'); } catch (e) {}
+  render();
 }
 function addPlayer() {
   const name = $('#pn').value.trim(); if (!name) return;
@@ -796,7 +805,7 @@ function vAdmin() {
   h += `<div class="card"><input id="pn" maxlength="24" placeholder="Yangi o'yinchi ismi"><button class="bt" style="width:100%" onclick="addPlayer()">Qo'shish</button></div>`;
   if (w && w.done) h += `<h2>Haftalik xulosa</h2><div class="card"><button class="bt" style="width:100%" onclick="shareSummary()">📤 Ulashish</button></div>`;
   h += `<h2>Xavfli hudud</h2><div class="card" style="border-color:var(--lose)"><div class="mute" style="margin-bottom:10px;color:var(--lose)">Barcha ma'lumotlarni o'chiradi!</div><button class="bt r" style="width:100%" onclick="resetAll()">🗑 Noldan boshlash</button></div>`;
-  return h + `<button class="bt g" style="width:100%" onclick="isAdmin=false;adminMode=false;showLogin=true;render()">Admindan chiqish</button>`;
+  return h + `<button class="bt g" style="width:100%" onclick="isAdmin=false;adminMode=false;showLogin=true;try{localStorage.removeItem(adminSessionKey)}catch(e){};tab='table';render()">Admindan chiqish</button>`;
 }
 
 function setMaintenance(enable) {
