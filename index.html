@@ -95,6 +95,37 @@ details[open] summary{border-bottom-left-radius:0;border-bottom-right-radius:0;m
 .action-btn{background:none;border:0;color:var(--mute);font-size:14px;cursor:pointer;display:flex;align-items:center;gap:5px;padding:4px}
 .action-btn.on-like{color:#ff5e5e;font-weight:bold}
 .action-btn.on-dislike{color:#5eb5ff;font-weight:bold}
+
+/* Premium gold interaction system */
+:root{--gold-hi:#ffe3a0;--gold-deep:#b77b18;--gold-glow:rgba(240,189,74,.28)}
+button,.bt,nav button,.action-btn{ -webkit-tap-highlight-color:transparent; touch-action:manipulation; transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .22s ease,background .22s ease,border-color .22s ease,color .22s ease,filter .22s ease }
+.bt{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(135deg,var(--gold-hi) 0%,var(--gold) 42%,#c88b24 100%);color:#211704;border:1px solid #ffe8ad;border-radius:13px;padding:11px 16px;font-weight:800;letter-spacing:.01em;box-shadow:0 5px 14px rgba(0,0,0,.2),inset 0 1px 0 #fff8}
+.bt::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 20%,#fff6 48%,transparent 72%);transform:translateX(-130%);transition:transform .55s ease;z-index:-1}
+.bt:hover{box-shadow:0 7px 20px var(--gold-glow),inset 0 1px 0 #fff9;filter:brightness(1.06)}
+.bt:hover::after{transform:translateX(130%)}
+.bt:active{transform:translateY(2px) scale(.975);box-shadow:0 2px 7px rgba(0,0,0,.25),0 0 0 3px var(--gold-glow)}
+.bt.g{background:linear-gradient(145deg,#244747,#173737);color:var(--ink);border:1px solid #54716a;box-shadow:inset 0 1px 0 #ffffff12,0 3px 10px #0002}
+.bt.g:hover{border-color:var(--gold);color:var(--gold-hi);box-shadow:0 0 0 2px #f0bd4a20,0 7px 18px #0003}
+.bt.r{background:linear-gradient(145deg,#8d463b,#5c2e2a);color:#fff0e9;border:1px solid #d98b7b}
+.bt.s{border-radius:10px}
+nav button{border-radius:11px;margin:0 2px;padding:7px 3px;border:1px solid transparent}
+nav button:hover{background:#f0bd4a12;color:var(--gold-hi)}
+nav button:active,.action-btn:active{transform:scale(.93);box-shadow:0 0 0 3px var(--gold-glow)}
+nav button.on{background:linear-gradient(180deg,#f0bd4a1e,#f0bd4a08);border-color:#f0bd4a55;color:var(--gold-hi);text-shadow:0 0 12px #f0bd4a55}
+.action-btn{border-radius:9px;padding:7px 10px}
+.action-btn:hover{background:#f0bd4a14;color:var(--gold-hi)}
+button:focus-visible{outline:2px solid var(--gold-hi);outline-offset:3px}
+.forma-card{background:linear-gradient(145deg,#1c4543,#153433);border:1px solid #b88a3c66;box-shadow:inset 0 1px 0 #ffffff0b,0 8px 24px #0002}
+.forma-track{display:flex;gap:9px;align-items:center;margin-top:12px}
+.forma-item{flex:1;min-width:0;text-align:center;padding:11px 5px 9px;border-radius:12px;border:1px solid #ffffff12;background:#0e262688}
+.forma-dot{width:11px;height:11px;border-radius:50%;margin:0 auto 8px;box-shadow:0 0 12px currentColor}
+.forma-item.win{color:var(--win);border-color:#7fd18b55;background:#7fd18b0d}
+.forma-item.draw{color:var(--gold);border-color:#f0bd4a55;background:#f0bd4a0d}
+.forma-item.loss{color:var(--lose);border-color:#e57f6e55;background:#e57f6e0d}
+.forma-item.empty{color:var(--mute);border-style:dashed}
+.forma-label{font-size:11px;font-weight:800;letter-spacing:.04em}
+@media(prefers-reduced-motion:reduce){button,.bt,nav button,.action-btn,.bt::after{transition:none!important;animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -642,6 +673,16 @@ function vCabinet() {
   const rows = standings(), pos = rows.findIndex(r => r.id === mine.id), r = rows[pos], w = S.week, stats = playerStats(mine.id);
   const total = stats.wins + stats.draws + stats.losses;
   let h = `<div class="card hero"><div class="mute">Salom,</div><div style="font-size:24px;font-weight:800">${nm(mine.id)}</div><div class="crown" style="font-size:28px;margin-top:6px">${crownBadge(mine.id)}</div><div class="mute">Jami tojlar: ${crowns(mine.id)}</div></div>`;
+  const recentForma = playedMatches().filter(m => m.a === mine.id || m.b === mine.id).slice(-5).reverse();
+  const formaItems = recentForma.map(m => {
+    const isA = m.a === mine.id;
+    const result = m.r === 'd' ? 'draw' : (((m.r === 'a') === isA) ? 'win' : 'loss');
+    const label = result === 'win' ? 'G‘ALABA' : result === 'draw' ? 'DURANG' : 'MAG‘LUB';
+    const mark = result === 'win' ? 'W' : result === 'draw' ? 'D' : 'L';
+    return `<div class="forma-item ${result}"><div class="forma-dot"></div><div class="forma-label">${mark}</div><div style="font-size:9px;margin-top:4px;opacity:.75">${label}</div></div>`;
+  });
+  while (formaItems.length < 5) formaItems.unshift('<div class="forma-item empty"><div class="forma-dot"></div><div class="forma-label">—</div><div style="font-size:9px;margin-top:4px;opacity:.65">O‘YIN YO‘Q</div></div>');
+  h += `<div class="card forma-card"><div class="row"><b style="color:var(--gold)">♟ So‘nggi forma</b><span class="sp"></span><span class="mute">Oxirgi 5 natija</span></div><div class="forma-track">${formaItems.join('')}</div></div>`;
   const freq = Object.entries(stats.opponents).map(([id, o]) => [id, o.w + o.l + o.d]).sort((a, b) => b[1] - a[1])[0];
   h += `<div class="card"><div class="mute" style="margin-bottom:10px;font-weight:600;color:var(--gold)">📊 Butun tarixdagi statistikam</div><div class="row" style="justify-content:space-between;text-align:center;margin-bottom:12px"><div><div style="font-size:20px;font-weight:800">${total}</div><div class="mute" style="font-size:11px">Jami</div></div><div><div style="font-size:20px;font-weight:800;color:var(--win)">${stats.wins}</div><div class="mute" style="font-size:11px">G'alaba</div></div><div><div style="font-size:20px;font-weight:800;color:var(--gold)">${stats.draws}</div><div class="mute" style="font-size:11px">Durang</div></div><div><div style="font-size:20px;font-weight:800;color:var(--lose)">${stats.losses}</div><div class="mute" style="font-size:11px">Mag'lubiyat</div></div></div><div class="row" style="border-top:1px solid var(--line);padding-top:10px"><span class="sp mute">G'alaba foizi:</span><b>${total ? Math.round(stats.wins / total * 100) : 0}%</b></div>${freq ? `<div class="row" style="margin-top:6px"><span class="sp mute">Eng ko'p raqib:</span><b>${nm(freq[0])} (${freq[1]})</b></div>` : ''}${stats.worstOpp ? `<div class="row" style="margin-top:6px"><span class="sp mute">Eng og'ir raqib:</span><b>${nm(stats.worstOpp)}</b></div>` : ''}${stats.bestOpp ? `<div class="row" style="margin-top:6px"><span class="sp mute">Eng ko'p yutgan raqib:</span><b>${nm(stats.bestOpp)}</b></div>` : ''}</div>`;
   h += `<div class="card"><div class="mute" style="margin-bottom:6px">Avatar</div><div class="row"><select id="av" style="margin:0">${['🦁','🐯','🦊','🐻','🐼','🐨','🦅','🐺','🦈','🐉','👑','⚔️','🥷','🦸‍♂️','🧙‍♂️','🤖'].map(e => `<option value="${e}" ${mine.avatar===e?'selected':''}>${e}</option>`).join('')}</select><button class="bt" onclick="saveAvatar()" style="white-space:nowrap;padding:11px 15px">Saqlash</button></div></div>`;
