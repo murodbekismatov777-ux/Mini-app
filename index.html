@@ -96,36 +96,39 @@ details[open] summary{border-bottom-left-radius:0;border-bottom-right-radius:0;m
 .action-btn.on-like{color:#ff5e5e;font-weight:bold}
 .action-btn.on-dislike{color:#5eb5ff;font-weight:bold}
 
-/* Premium gold interaction system */
-:root{--gold-hi:#ffe3a0;--gold-deep:#b77b18;--gold-glow:rgba(240,189,74,.28)}
-button,.bt,nav button,.action-btn{ -webkit-tap-highlight-color:transparent; touch-action:manipulation; transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .22s ease,background .22s ease,border-color .22s ease,color .22s ease,filter .22s ease }
-.bt{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(135deg,var(--gold-hi) 0%,var(--gold) 42%,#c88b24 100%);color:#211704;border:1px solid #ffe8ad;border-radius:13px;padding:11px 16px;font-weight:800;letter-spacing:.01em;box-shadow:0 5px 14px rgba(0,0,0,.2),inset 0 1px 0 #fff8}
-.bt::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 20%,#fff6 48%,transparent 72%);transform:translateX(-130%);transition:transform .55s ease;z-index:-1}
-.bt:hover{box-shadow:0 7px 20px var(--gold-glow),inset 0 1px 0 #fff9;filter:brightness(1.06)}
-.bt:hover::after{transform:translateX(130%)}
-.bt:active{transform:translateY(2px) scale(.975);box-shadow:0 2px 7px rgba(0,0,0,.25),0 0 0 3px var(--gold-glow)}
-.bt.g{background:linear-gradient(145deg,#244747,#173737);color:var(--ink);border:1px solid #54716a;box-shadow:inset 0 1px 0 #ffffff12,0 3px 10px #0002}
-.bt.g:hover{border-color:var(--gold);color:var(--gold-hi);box-shadow:0 0 0 2px #f0bd4a20,0 7px 18px #0003}
-.bt.r{background:linear-gradient(145deg,#8d463b,#5c2e2a);color:#fff0e9;border:1px solid #d98b7b}
+/* Premium satin interaction system — calm, tactile, no shine */
+:root{--gold-hi:#f6d992;--gold-deep:#b77b18;--gold-glow:rgba(240,189,74,.14)}
+button,.bt,nav button,.action-btn{-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .24s cubic-bezier(.22,.8,.25,1),box-shadow .24s ease,background-color .24s ease,border-color .24s ease,color .24s ease}
+.bt{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(180deg,#f4d58d 0%,#e8b94e 100%);color:#241b0b;border:1px solid #f7dfa6;border-radius:12px;padding:11px 16px;font-weight:700;letter-spacing:.005em;box-shadow:0 3px 8px rgba(0,0,0,.16),inset 0 1px 0 #fff8}
+.bt::after{content:none}
+.bt:hover{background:linear-gradient(180deg,#f7dda0 0%,#edc15f 100%);box-shadow:0 5px 12px rgba(0,0,0,.18),inset 0 1px 0 #fff9}
+.bt:active{transform:translateY(1px) scale(.985);box-shadow:0 1px 3px rgba(0,0,0,.18),inset 0 2px 4px rgba(65,43,8,.12)}
+.bt.g{background:linear-gradient(180deg,#244747,#1a3b3b);color:var(--ink);border:1px solid #42615c;box-shadow:inset 0 1px 0 #ffffff10,0 2px 6px #0002}
+.bt.g:hover{background:linear-gradient(180deg,#2a5050,#1d4141);border-color:#b99a5b;color:#f5dfad;box-shadow:0 4px 10px #0003}
+.bt.r{background:linear-gradient(180deg,#80443b,#63342f);color:#fff0e9;border:1px solid #a96b60}
 .bt.s{border-radius:10px}
-nav button{border-radius:11px;margin:0 2px;padding:7px 3px;border:1px solid transparent}
-nav button:hover{background:#f0bd4a12;color:var(--gold-hi)}
-nav button:active,.action-btn:active{transform:scale(.93);box-shadow:0 0 0 3px var(--gold-glow)}
-nav button.on{background:linear-gradient(180deg,#f0bd4a1e,#f0bd4a08);border-color:#f0bd4a55;color:var(--gold-hi);text-shadow:0 0 12px #f0bd4a55}
+nav button{position:relative;border-radius:11px;margin:0 2px;padding:7px 3px;border:1px solid transparent}
+nav button:hover{background:#f0bd4a0c;color:var(--gold-hi)}
+nav button:active,.action-btn:active{transform:translateY(1px) scale(.97);box-shadow:none}
+nav button.on{background:#f0bd4a12;border-color:#f0bd4a35;color:var(--gold-hi);text-shadow:none}
+nav button b{position:relative}
+.nav-badge{position:absolute;top:-4px;right:-13px;min-width:16px;height:16px;padding:0 4px;border-radius:9px;background:#d7a53d;color:#172d2b;font-size:10px;line-height:16px;font-weight:800;box-shadow:0 1px 4px #0004}
 .action-btn{border-radius:9px;padding:7px 10px}
-.action-btn:hover{background:#f0bd4a14;color:var(--gold-hi)}
+.action-btn:hover{background:#f0bd4a0d;color:var(--gold-hi)}
 button:focus-visible{outline:2px solid var(--gold-hi);outline-offset:3px}
-.forma-card{background:linear-gradient(145deg,#1c4543,#153433);border:1px solid #b88a3c66;box-shadow:inset 0 1px 0 #ffffff0b,0 8px 24px #0002}
+.card,.feed-card{transition:border-color .25s ease,background-color .25s ease,box-shadow .25s ease}
+#app>.card,#app>.feed-card,#app>h2,#app>.empty{animation:surfaceIn .32s cubic-bezier(.2,.75,.25,1) both}
+@keyframes surfaceIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.forma-card{background:linear-gradient(145deg,#1c4543,#153433);border:1px solid #b88a3c55;box-shadow:inset 0 1px 0 #ffffff0b,0 5px 16px #0002}
 .forma-track{display:flex;gap:9px;align-items:center;margin-top:12px}
 .forma-item{flex:1;min-width:0;text-align:center;padding:11px 5px 9px;border-radius:12px;border:1px solid #ffffff12;background:#0e262688}
-.forma-dot{width:11px;height:11px;border-radius:50%;margin:0 auto 8px;box-shadow:0 0 12px currentColor}
+.forma-dot{width:11px;height:11px;border-radius:50%;margin:0 auto 8px;box-shadow:0 0 5px currentColor}
 .forma-item.win{color:var(--win);border-color:#7fd18b55;background:#7fd18b0d}
 .forma-item.draw{color:var(--gold);border-color:#f0bd4a55;background:#f0bd4a0d}
 .forma-item.loss{color:var(--lose);border-color:#e57f6e55;background:#e57f6e0d}
 .forma-item.empty{color:var(--mute);border-style:dashed}
 .forma-label{font-size:11px;font-weight:800;letter-spacing:.04em}
-@media(prefers-reduced-motion:reduce){button,.bt,nav button,.action-btn,.bt::after{transition:none!important;animation:none!important}}
-
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -164,6 +167,22 @@ function devId() {
   catch (e) { return 'dev0'; }
 }
 const MY_TG = String(tgUser && tgUser.id ? tgUser.id : devId());
+const seenPostsKey = 'shaxmat_seen_posts_' + MY_TG;
+function seenPostsAt() {
+  try {
+    let value = localStorage.getItem(seenPostsKey);
+    if (value === null) { value = String(Date.now()); localStorage.setItem(seenPostsKey, value); }
+    return Number(value) || 0;
+  } catch (e) { return Date.now(); }
+}
+function unreadPostCount() {
+  const seen = seenPostsAt();
+  return (S.posts || []).filter(p => Number(p.date || 0) > seen).length;
+}
+function openFeed() {
+  try { localStorage.setItem(seenPostsKey, String(Date.now())); } catch (e) {}
+  tab = 'feed'; render();
+}
 const DAYS = ["Dushanba","Seshanba","Chorshanba","Payshanba","Juma","Shanba","Yakshanba"];
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -199,9 +218,17 @@ if (typeof firebase !== 'undefined' && FIREBASE_CONFIG.projectId) {
     firebase.initializeApp(FIREBASE_CONFIG);
     db = firebase.firestore();
     doc = db.collection('chess').doc('state');
+    let knownPostIds = null;
     doc.onSnapshot(d => {
       dbWarn('');
       S = Object.assign(DEF(), d.exists ? d.data() : {});
+      const currentPosts = S.posts || [];
+      const currentIds = new Set(currentPosts.map(p => String(p.id)));
+      if (knownPostIds) {
+        const fresh = currentPosts.filter(p => !knownPostIds.has(String(p.id)));
+        if (fresh.length) toast('📢 Yangi e’lon: ' + String(fresh[fresh.length - 1].text || '').slice(0, 64));
+      }
+      knownPostIds = currentIds;
       if (!busy()) render();
     }, err => { dbWarn("Bazaga ulanib bo'lmadi (" + (err.code || 'xato') + "). Internet va Firestore qoidalarini tekshiring."); });
   } catch (e) { doc = null; db = null; dbWarn("Firebase ishga tushmadi. Ma'lumot faqat shu qurilmada saqlanadi."); S = localLoad(); }
@@ -663,7 +690,10 @@ function vFeed() {
   if (S.week && !S.week.done) { addMatches(S.week.matches, 'Joriy hafta'); if (S.week.final) addMatches([S.week.final], 'Joriy hafta, final'); }
   const evHtml = ev.reverse().map(e => `<div class="feed-card"><div class="feed-header"><div class="feed-icon">${e.icon}</div><div class="feed-content"><div class="feed-text">${e.text}</div><div class="feed-time">${esc(e.time)}</div></div></div></div>`);
   const all = posts.concat(evHtml);
-  return all.length ? all.join('') : '<div class="empty">Hozircha yangilik yo\'q.</div>';
+  const unread = unreadPostCount();
+  const heading = '<div class="row" style="margin:4px 0 12px"><h2 style="margin:0">🔔 Bildirishnomalar</h2><span class="sp"></span>' +
+    (unread ? '<span class="tag f">' + unread + ' ta yangi</span>' : '<span class="tag">Hammasi o‘qilgan</span>') + '</div>';
+  return heading + (all.length ? all.join('') : '<div class="empty">Hozircha yangilik yo\'q.</div>');
 }
 
 function vRating() {
@@ -795,7 +825,11 @@ function render() {
   const canAdmin = isRealAdmin() && adminMode;
   if (tab === 'admin' && !canAdmin) tab = 'table';
   const tabs = canAdmin ? TABS : TABS.filter(t => t[0] !== 'admin');
-  $('#nav').innerHTML = tabs.map(([k, i, t]) => `<button class="${tab===k?'on':''}" onclick="tab='${k}';render()"><b>${i}</b>${t}</button>`).join('');
+  $('#nav').innerHTML = tabs.map(([k, i, t]) => {
+    const action = k === 'feed' ? 'openFeed()' : "tab='" + k + "';render()";
+    const badge = k === 'feed' && unreadPostCount() ? '<span class="nav-badge">' + Math.min(unreadPostCount(),99) + '</span>' : '';
+    return '<button class="' + (tab===k?'on':'') + '" onclick="' + action + '"><b>' + i + badge + '</b>' + t + '</button>';
+  }).join('');
   $('#app').innerHTML = { table:vTable, games:() => vGames(false), rating:vRating, me:vCabinet, feed:vFeed, contact:vContact, admin:vAdmin }[tab]();
   if (tab === 'table' && S.week && S.week.done && confettiWeek !== S.week.n) { confettiWeek = S.week.n; confetti(); }
 }
