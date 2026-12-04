@@ -333,12 +333,18 @@ function saveAvatar() {
   mutate(() => { const p = P(mineId); if (!p) return false; p.avatar = av; });
 }
 function submitPrediction() {
-  const val = $('#pred').value, mineId = me() && me().id; if (!mineId) return;
+  const val = $('#pred') && $('#pred').value, mineId = me() && me().id;
+  if (!mineId) return;
   if (!val) return alert("Avval o'yinchini tanlang");
   mutate(() => {
-    const w = S.week; if (!w || w.done) throw new Error("Bashorat faqat hafta davomida");
+    const w = S.week;
+    if (!w || w.done) throw new Error("Bashorat faqat hafta davomida beriladi");
     S.predictions = S.predictions || {};
     S.predictions[w.n] = S.predictions[w.n] || {};
+    if (Object.prototype.hasOwnProperty.call(S.predictions[w.n], mineId)) {
+      throw new Error("Bashorat allaqachon berilgan. Uni hafta yakunigacha o'zgartirib bo'lmaydi.");
+    }
+    if (!S.players.some(p => p.id === val)) throw new Error("Tanlangan o'yinchi topilmadi");
     S.predictions[w.n][mineId] = val;
   });
 }
@@ -692,7 +698,11 @@ function vCabinet() {
   if (w && w.holder !== mine.id && r) h += `<div class="card row"><div class="sp"><div class="mute">O'rningiz</div><div class="big">${pos+1}</div></div><div style="text-align:right"><div class="mute">Ball</div><div class="big">${fmt(r.pts)}</div></div></div>`;
   if (w && !w.done && w.holder !== mine.id) {
     const ex = S.predictions && S.predictions[w.n] && S.predictions[w.n][mine.id];
-    h += `<div class="predict-box"><h3>🔮 Hafta chempioni?</h3><select id="pred"><option value="">Tanlang...</option>${standings().map(x => `<option value="${x.id}" ${ex === x.id ? 'selected' : ''}>${nm(x.id)}</option>`).join('')}</select><button class="bt" style="width:100%;background:#fff;color:#2575fc" onclick="submitPrediction()">Bashorat qilish</button></div>`;
+    if (ex) {
+      h += `<div class="predict-box"><h3>🔮 Bashoratingiz qabul qilindi</h3><div style="font-weight:800;font-size:18px;margin:10px 0">${nm(ex)}</div><div class="mute">🔒 Bashorat haftaning yakunigacha o'zgartirilmaydi.</div></div>`;
+    } else {
+      h += `<div class="predict-box"><h3>🔮 Hafta chempioni?</h3><select id="pred"><option value="">Tanlang...</option>${standings().map(x => `<option value="${x.id}">${nm(x.id)}</option>`).join('')}</select><button class="bt" style="width:100%;background:#fff;color:#2575fc" onclick="submitPrediction()">Bashorat qilish</button><div class="mute" style="margin-top:8px">Diqqat: bashorat bir marta beriladi va hafta oxirigacha o'zgarmaydi.</div></div>`;
+    }
   }
   if (w) {
     const my = w.matches.filter(m => m.a === mine.id || m.b === mine.id), real = my.filter(m => !m.f), next = real.find(m => !m.r);
