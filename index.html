@@ -411,13 +411,13 @@ const crowns = id => S.history.filter(h => h.champion === id).length;
 
 const AVATAR_IDS=['king','queen','rook','bishop','knight','pawn','falcon','lion','wolf','eagle','shield','star'];
 function avatarArt(id,cls='player-sticker'){
- const g={king:'♔',queen:'♕',rook:'♖',bishop:'♗',knight:'♘',pawn:'♙',falcon:'♜',lion:'♛',wolf:'♞',eagle:'♕',shield:'⬟',star:'✦'}[id]||'♘';
+ const g={king:'♔',queen:'♕',rook:'♖',bishop:'♗',knight:'♘',pawn:'♙',falcon:'♟',lion:'♞',wolf:'♜',eagle:'♝',shield:'⬟',star:'✦'}[id]||'♘';
  return `<svg class="${cls}" viewBox="0 0 48 52" aria-hidden="true"><path d="M24 4.5 40 11v12.5c0 10.2-6.4 17.3-16 22-9.6-4.7-16-11.8-16-22V11Z" fill="#21433f" fill-opacity=".42" stroke="#c9ae72" stroke-width="1.05"/><text x="24" y="34" text-anchor="middle" font-size="27" font-family="Georgia,serif" font-weight="normal" fill="#e8d6a6">${g}</text></svg>`;
 }
 function navSticker(key){
  const p={
  table:'<rect class="light" x="7" y="9" width="34" height="29" rx="2"/><path class="st" d="M7 17h34M18 17v21M30 17v21M7 27h34"/>',
- games:'<path class="light" d="M11 41h28v3H8v-2l5-2 3-7-3-5 1-9 5-5 1-8 6 5 5 1 4 7-2 6 4 5 1 9H11Z"/><path class="st" d="m20 15 4-5 2 7 7 2-5 4-1 7-5-4-5 1 2-6-3-4Z M16 34h16"/>',
+ games:'<path class="light" d="M10 40h29l-3 4H9Z"/><path class="gold" d="M15 35 12 27l4-5-1-7 5-2 2-7 7 4 2 7 6 4-3 6 1 8-7 2-4-5-5 3Z"/><path class="st" d="m20 15 5-3 5 3m-9 5 5 3 5-3M17 35h15"/>',
  rating:'<path class="gold" d="M24 5 28 12h8l-5.5 6 1.5 8-8-4-8 4 1.5-8-5.5-6h8Z"/><path class="gold" d="M16 31h16v5H16zM13 39h22v4H13z"/>',
  me:'<circle class="light" cx="24" cy="15" r="8"/><path class="st" d="M9 41c1-9 7-14 15-14s14 5 15 14v2H9Z"/>',
  feed:'<rect class="light" x="10" y="7" width="27" height="34" rx="2"/><path class="st" d="M16 15h15M16 21h15M16 27h15M16 33h10"/>',
@@ -999,6 +999,7 @@ function vCabinet() {
   }
   h += `<h2>Mening o'yinlarim</h2>` + vGames(true);
   h += `<h2>Ball grafigi</h2><div class="card">${pointsChart(mine.id)}</div>`;
+  h += `<div class="card" style="margin-top:18px;border:1px solid var(--line)"><div class="row"><div><b>Kabinet sozlamalari</b><div class="mute" style="font-size:11px;margin-top:4px">Profilingizdan xavfsiz chiqish</div></div><span class="sp"></span><button class="bt r" onclick="playerLogout()">Kabinetdan chiqish</button></div></div>`;
   return h;
 }
 
@@ -1021,6 +1022,31 @@ async function sendInquiry() {
   if (ok) toast('Murojaat botga yuborildi');
 }
 
+function leagueStatsHTML() {
+  const all=playedMatches(), total=all.length, wins=all.filter(m=>m.r==='a'||m.r==='b').length, draws=all.filter(m=>m.r==='d').length;
+  const rows=S.players.map(p=>{const st=playerStats(p.id);return {p,st,total:st.wins+st.draws+st.losses};}).sort((a,b)=>b.st.wins-a.st.wins||b.st.draws-a.st.draws||a.p.name.localeCompare(b.p.name));
+  const best=rows[0];
+  const history=(S.history||[]).slice().sort((a,b)=>a.n-b.n);
+  return `<div class="card"><div class="row" style="justify-content:space-around;text-align:center"><div><b style="font-size:24px">${total}</b><div class="mute">Jami o‘yin</div></div><div><b style="font-size:24px;color:var(--win)">${wins}</b><div class="mute">G‘alaba</div></div><div><b style="font-size:24px;color:var(--gold)">${draws}</b><div class="mute">Durang</div></div></div></div>
+  <h2>O‘yinchilar kesimida</h2><div class="card"><table><tr><th>O‘yinchi</th><th>O</th><th>G</th><th>D</th><th>M</th></tr>${rows.map(x=>`<tr><td>${nm(x.p.id)}</td><td>${x.total}</td><td>${x.st.wins}</td><td>${x.st.draws}</td><td>${x.st.losses}</td></tr>`).join('')}</table></div>
+  <h2>Eng ko‘p g‘alaba</h2><div class="card">${best&&best.total?`<b>${nm(best.p.id)}</b><div class="mute">${best.st.wins} ta g‘alaba</div>`:'<div class="mute">Hali natijalar yo‘q.</div>'}</div>
+  <h2>Chempionlar tarixi</h2><div class="card">${history.length?history.map(h=>`<div class="row" style="padding:6px 0"><b>${h.n}-hafta</b><span class="sp"></span>${nm(h.champion)}</div>`).join(''):'<div class="mute">Hali yakunlangan hafta yo‘q.</div>'}</div>`;
+}
+async function checkSystemStatus() {
+  const state=document.getElementById('bot-health-state'), detail=document.getElementById('bot-health-detail');
+  if(!state||!detail)return;
+  state.className='tag';state.textContent='Tekshirilmoqda…';detail.textContent='Render serveriga so‘rov yuborilmoqda.';
+  try {
+    const response=await fetch('https://shaxmat-bot-server.onrender.com/health',{method:'GET',cache:'no-store'});
+    if(!response.ok)throw new Error('HTTP '+response.status);
+    const message=(await response.text()).slice(0,120);
+    state.className='tag win';state.textContent='Ishlayapti';
+    detail.textContent='Tekshirildi: '+new Date().toLocaleString('uz-UZ')+' · '+message;
+  } catch(e) {
+    state.className='tag warn';state.textContent='Aloqa yo‘q';
+    detail.textContent='Serverga ulanib bo‘lmadi: '+(e&&e.message?e.message:'Noma’lum xatolik');
+  }
+}
 function vAdmin() {
   if (!isAdmin) return `<h2>Admin</h2><div class="card"><input id="ac" type="password" placeholder="Admin kodi"><button class="bt" style="width:100%" onclick="adminLogin()">Kirish</button></div>`;
   const w=S.week, maintenanceOn=!!S.maintenance;
@@ -1045,6 +1071,11 @@ function vAdmin() {
     body=panel(`O‘yinchilar (${S.players.length}/${MAX_PLAYERS})`,S.players.map(p=>`<div class="card row"><div class="sp">${nm(p.id)}<div class="mute">Kod: <b>${esc(p.code)}</b> ${p.tg?'· ulangan':''}</div></div>${p.tg?`<button class="bt g s" onclick="unlink('${p.id}')">Uzish</button>`:''}<button class="bt r s" onclick="delPlayer('${p.id}')">O‘chirish</button></div>`).join('')+card('<input id="pn" maxlength="24" placeholder="Yangi o‘yinchi ismi"><button class="bt" style="width:100%" onclick="addPlayer()">O‘yinchi qo‘shish</button>'));
   } else if(section==='admin-announcements'){
     body=panel('E’lonlar',card('<div class="mute" style="margin-bottom:8px">Barcha o‘yinchilarga ko‘rinadigan xabar.</div><input id="adminPostText" maxlength="300" placeholder="Xabar matni..."><button class="bt" style="width:100%" onclick="sendAdminPost()">E’lon yuborish</button>'));
+  } else if(section==='admin-system'){
+    body=panel('Tizim va bot holati',card(`<div class="row"><b>Render / bot serveri</b><span class="sp"></span><span id="bot-health-state" class="tag">Tekshirilmagan</span></div><div id="bot-health-detail" class="mute" style="margin:7px 0">Server bilan aloqa tekshirilmagan.</div><div class="row"><b>Firebase</b><span class="sp"></span><span class="tag ${db?'win':'warn'}">${db?'Ulangan':'Ulanmagan'}</span></div><div class="mute" style="margin:7px 0">${db?'Firebase mijoz kutubxonasi ishga tushgan.':'Firebase ulanishi mavjud emas.'}</div><button class="bt" style="width:100%;margin-top:8px" onclick="checkSystemStatus()">Holatni qayta tekshirish</button>`));
+    body+=`<script>setTimeout(()=>{if(typeof checkSystemStatus==='function')checkSystemStatus()},80)<\/script>`;
+  } else if(section==='admin-stats'){
+    body=panel('Liga statistikasi',leagueStatsHTML());
   }
   body+=`<button class="bt g" style="width:100%;margin:12px 0" onclick="isAdmin=false;adminMode=false;showLogin=true;try{localStorage.removeItem(adminSessionKey)}catch(e){};tab='table';render()">Admindan chiqish</button>`;
   return body;
@@ -1060,8 +1091,8 @@ function setMaintenance(enable) {
 }
 
 /* ---------- Render ---------- */
-const PLAYER_TABS = [['table','cup','Jadval'],['games','pawn',"O'yinlar"],['rating','crown','Tojlar'],['me','user','Kabinet'],['feed','news','Yangilik']];
-const ADMIN_TABS = [['admin','lock','Boshqaruv'],['admin-games','pawn','O‘yinlar'],['admin-disputes','shield','Nizolar'],['admin-final','crown','Final'],['admin-players','users','O‘yinchilar'],['admin-announcements','news','E’lonlar'],['contact','message','Murojaatlar']];
+const PLAYER_TABS = [['table','cup','Jadval'],['games','pawn',"O'yinlar"],['rating','crown','Tojlar'],['me','user','Kabinet'],['feed','news','Yangilik'],['contact','message','Murojaat']];
+const ADMIN_TABS = [['admin','lock','Boshqaruv'],['admin-games','pawn','O‘yinlar'],['admin-disputes','shield','Nizolar'],['admin-final','crown','Final'],['admin-players','users','O‘yinchilar'],['admin-announcements','news','E’lonlar'],['admin-system','activity','Tizim holati'],['admin-stats','chart','Liga statistikasi']];
 function render() {
   if (S.maintenance && !isRealAdmin()) {
     $('#sub').textContent = 'Texnik ishlar'; $('#nav').innerHTML = '';
@@ -1087,7 +1118,7 @@ function render() {
     const badge = k === 'feed' && unreadPostCount() ? '<span class="nav-badge">' + Math.min(unreadPostCount(),99) + '</span>' : '';
     return '<button class="' + (tab===k?'on':'') + '" onclick="' + action + '"><b>' + navSticker(k) + badge + '</b>' + t + '</button>';
   }).join('');
-  $('#app').innerHTML = { table:vTable, games:() => vGames(false), rating:vRating, me:vCabinet, feed:vFeed, contact:vContact, admin:vAdmin,'admin-games':vAdmin,'admin-disputes':vAdmin,'admin-final':vAdmin,'admin-players':vAdmin,'admin-announcements':vAdmin }[tab]();
+  $('#app').innerHTML = { table:vTable, games:() => vGames(false), rating:vRating, me:vCabinet, feed:vFeed, contact:vContact, admin:vAdmin,'admin-games':vAdmin,'admin-disputes':vAdmin,'admin-final':vAdmin,'admin-players':vAdmin,'admin-announcements':vAdmin,'admin-system':vAdmin,'admin-stats':vAdmin }[tab]();
   if (tab === 'table' && S.week && S.week.done && confettiWeek !== S.week.n) { confettiWeek = S.week.n; confetti(); }
 }
 render();
