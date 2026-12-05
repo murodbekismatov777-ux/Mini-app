@@ -1037,16 +1037,19 @@ function leagueStatsHTML() {
 async function checkSystemStatus() {
   const state=document.getElementById('bot-health-state'), detail=document.getElementById('bot-health-detail');
   if(!state||!detail)return;
-  state.className='tag';state.textContent='Tekshirilmoqda…';detail.textContent='Render serveriga so‘rov yuborilmoqda.';
+  state.className='tag';state.textContent='Tekshirilmoqda…';detail.textContent='Bot serveri va Telegram holati tekshirilmoqda.';
   try {
     const response=await fetch('https://shaxmat-bot-server.onrender.com/health',{method:'GET',cache:'no-store'});
     if(!response.ok)throw new Error('HTTP '+response.status);
-    const message=(await response.text()).slice(0,120);
-    state.className='tag win';state.textContent='Ishlayapti';
-    detail.textContent='Tekshirildi: '+new Date().toLocaleString('uz-UZ')+' · '+message;
+    const data=await response.json();
+    const telegramOk=data.telegram==='polling';
+    const firebaseOk=data.firebase==='connected';
+    state.className='tag '+(telegramOk?'win':'warn');
+    state.textContent=telegramOk?'Bot ishlayapti':'Bot tekshiruvi kerak';
+    detail.textContent='Telegram: '+(telegramOk?'polling faol':'ishga tushmoqda yoki polling to‘xtagan')+' · Firebase listener: '+(firebaseOk?'ulangan':'kutilyapti')+' · '+new Date().toLocaleString('uz-UZ');
   } catch(e) {
-    state.className='tag warn';state.textContent='Aloqa yo‘q';
-    detail.textContent='Serverga ulanib bo‘lmadi: '+(e&&e.message?e.message:'Noma’lum xatolik');
+    state.className='tag warn';state.textContent='Serverga aloqa yo‘q';
+    detail.textContent='Render serveri tekshiruvi muvaffaqiyatsiz: '+(e&&e.message?e.message:'Noma’lum xatolik');
   }
 }
 function vAdmin() {
