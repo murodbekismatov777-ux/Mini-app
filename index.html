@@ -611,8 +611,6 @@ function setFinalRes(k) {
 }
 async function sendAdminPost() {
   const el = document.getElementById('adminPostText');
-  const status = document.getElementById('adminPostStatus');
-  const btn = document.getElementById('sendAdminPostBtn');
   const text = el ? el.value.trim() : '';
   const showStatus = (message, success=false) => {
     const node = document.getElementById('adminPostStatus');
@@ -621,24 +619,30 @@ async function sendAdminPost() {
   if (!isRealAdmin() || !adminMode) { showStatus("E’lon yuborish uchun admin sifatida kiring."); return; }
   if (!text) { showStatus("E’lon matnini kiriting."); if (el) el.focus(); return; }
   if (!navigator.onLine) { showStatus("Internet aloqasi yo‘q. E’lon yuborilmadi."); return; }
-  if (!db) { showStatus("Firebase bazasiga ulanish yo‘q. E’lon barcha o‘yinchilarga yetkazilmadi."); return; }
+  if (!db || !doc || typeof firebase === 'undefined') { showStatus("Firebase bazasiga ulanish yo‘q. E’lon yuborilmadi."); return; }
+  const btn = document.getElementById('sendAdminPostBtn');
   if (btn) { btn.disabled = true; btn.textContent = "Yuborilmoqda…"; }
-  if (status) status.textContent = "E’lon bazaga saqlanmoqda…";
+  showStatus("E’lon bazaga saqlanmoqda…");
+  const post = { id: 'p' + Date.now() + '_' + Math.random().toString(36).slice(2, 8), text, date: Date.now(), likes: {}, dislikes: {} };
   try {
-    const ok = await mutate(() => {
-      if (!Array.isArray(S.posts)) S.posts = [];
-      const now = Date.now();
-      S.posts.push({ id: 'p' + now + '_' + Math.random().toString(36).slice(2, 7), text, date: now, likes: {}, dislikes: {} });
-    });
-    if (ok) {
-      const input = document.getElementById('adminPostText');
-      if (input) input.value = '';
-      showStatus("✓ E’lon saqlandi. O‘yinchilar Yangiliklar sahifasida ko‘radi.", true);
-    } else {
-      showStatus("E’lon saqlanmadi. Xabar o‘zgarmagan yoki bazaga yozish amalga oshmadi.");
-    }
+    // Atomically append only this post; do not rewrite the whole league document.
+    await doc.set({ posts: firebase.firestore.FieldValue.arrayUnion(post) }, { merge: true });
+    const snap = await doc.get();
+    if (!snap.exists) throw new Error("Yozuvdan keyin liga hujjati topilmadi.");
+    S = Object.assign(DEF(), snap.data());
+    const input = document.getElementById('adminPostText');
+    if (input) input.value = '';
+    render();
+    toast("✅ E’lon saqlandi");
+    showStatus("✓ E’lon saqlandi. O‘yinchilar Yangiliklar sahifasida ko‘radi.", true);
   } catch (e) {
-    showStatus("E’lon yuborilmadi. Internet yoki Firebase ruxsatlarini tekshiring.");
+    const code = String(e && e.code || '');
+    let message = "E’lon yuborilmadi.";
+    if (code.includes('permission-denied')) message = "Firebase ruxsati rad etildi (permission-denied). Firestore Security Rules tekshirilishi kerak.";
+    else if (code.includes('unavailable') || code.includes('deadline-exceeded')) message = "Firebase serveriga ulanib bo‘lmadi. Internetni tekshirib qayta urinib ko‘ring.";
+    else if (code.includes('unauthenticated')) message = "Firebase autentifikatsiyasi talab qilindi.";
+    else if (e && e.message) message += " " + e.message;
+    showStatus(message, false);
   } finally {
     const button = document.getElementById('sendAdminPostBtn');
     if (button) { button.disabled = false; button.textContent = "E’lon yuborish"; }
