@@ -129,6 +129,93 @@ button:focus-visible{outline:2px solid var(--gold-hi);outline-offset:3px}
 .forma-item.empty{color:var(--mute);border-style:dashed}
 .forma-label{font-size:11px;font-weight:800;letter-spacing:.04em}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+/* ===== Shaxmat Liga: refined competition UI ===== */
+:root{
+  --bg:#0b2221;--bg2:#123331;--card:#173b39;--ink:#eee8d8;
+  --mute:#9aafa6;--gold:#d9ad50;--gold-hi:#ebcb83;--gold-deep:#a77c2e;
+  --line:#294b46;--win:#78b98a;--lose:#cf8175;--warn:#d9a36d;
+}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.005em}
+header{
+  padding:16px 18px 12px;
+  background:linear-gradient(115deg,#153a37,#102d2b 70%);
+  border-bottom:1px solid #31534c;
+}
+h1{font-size:23px;letter-spacing:-.7px}
+.sub{font-size:13px}
+main{padding:13px 15px 22px;max-width:590px}
+h2{font-size:17px;letter-spacing:-.25px;margin:15px 0 8px}
+.card,.feed-card{border-radius:11px;padding:12px;margin-bottom:8px;background:#173a38;border-color:#2a4d47;box-shadow:0 2px 7px #00000012}
+.bt{
+  min-height:39px;padding:9px 14px;border-radius:9px;
+  background:#d8ad54;color:#1c2119;border:1px solid #e7c77d;
+  box-shadow:0 1px 2px #0003;font-size:13px;font-weight:700;
+  letter-spacing:.01em;
+}
+.bt:hover{background:#e2bd70;box-shadow:0 3px 8px #0003}
+.bt:active{transform:translateY(1px) scale(.99);box-shadow:inset 0 1px 3px #0003}
+.bt.g{background:#1c403d;color:#e8e4d7;border:1px solid #45625a;box-shadow:none}
+.bt.g:hover{background:#244a45;border-color:#9a804c;color:#f1d99e}
+.bt.r{background:#633b36;color:#f4dcd5;border:1px solid #86564e;box-shadow:none}
+.bt.s{min-height:32px;padding:6px 10px;font-size:11px;border-radius:8px}
+input,select{min-height:40px;padding:9px 11px;border-radius:8px;border-color:#365750;background:#0e2927;font-size:14px}
+.btns{gap:7px;margin-top:8px}
+nav{background:#102f2d;border-top:1px solid #31514b;padding:6px 5px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{font-size:10px;border-radius:9px;padding:5px 2px}
+nav button b{font-size:18px;margin-bottom:1px}
+nav button.on{background:#d9ad5012;border-color:#d9ad5030;color:#e8c77f}
+.hero{padding:13px 14px}
+.hero>div:nth-child(2){font-size:21px!important}
+.hero .crown{font-size:23px!important;margin-top:3px!important}
+.forma-card{padding:10px 11px;background:#183c39;border-color:#806b3d66;box-shadow:none}
+.forma-track{gap:6px;margin-top:8px}
+.forma-item{padding:8px 3px 7px;border-radius:8px;background:#102e2b;border-color:#ffffff0d}
+.forma-dot{width:8px;height:8px;margin-bottom:5px}
+.forma-label{font-size:10px}
+.forma-item>div:last-child{font-size:8px!important;margin-top:2px!important}
+.predict-box{
+  background:#183b38;color:var(--ink);padding:12px;border-radius:10px;
+  border:1px solid #52665a;text-align:left;box-shadow:none;
+}
+.predict-box h3{color:var(--gold-hi);font-size:14px;margin-bottom:7px}
+.predict-box select{background:#102e2b;color:var(--ink);border-color:#52665a}
+.predict-box .bt{background:#d8ad54!important;color:#1c2119!important;width:auto}
+.toj-banner{
+  background:#3c3828;color:#eddaa9;padding:13px;border-radius:10px;
+  margin-bottom:10px;box-shadow:none;border:1px solid #8c7545;
+}
+.toj-banner h3{font-size:16px;margin-bottom:3px}
+.toj-banner p{font-size:12px}
+.badge{border-radius:6px;background:#d9ad5016;border-color:#d9ad5040;color:#e8c77f}
+.tag{border-radius:6px}
+details summary{padding:9px 11px;border-radius:8px;background:#143431;font-size:13px}
+.empty{padding:22px 10px}
+.chart{height:100px}
+.feed-card{gap:7px}
+.feed-icon{font-size:20px}
+.action-btn{font-size:12px;padding:5px 8px}
+.pop{animation:none}
+#app>.card,#app>.feed-card,#app>h2,#app>.empty{animation:surfaceIn .2s ease both}
+/* Admin: compact control surfaces */
+#app>h2:first-child + .card{
+  padding:11px 12px!important;border-radius:10px!important;
+  background:#173a36!important;border:1px solid #75643d!important;
+}
+#app>h2:first-child + .card .row{margin-bottom:7px!important}
+#app>h2:first-child + .card .row>div:first-child{font-size:20px!important}
+#app>h2:first-child + .card .row b{font-size:14px!important}
+#app>h2:first-child + .card .bt{min-height:36px;padding:8px 12px;font-size:12px}
+#app>h2:first-child + .card .mute{font-size:10px!important;line-height:1.4}
+#app>h2:nth-of-type(2) + .card,
+#app>h2:nth-of-type(3) + .card{padding:10px 11px}
+#app>h2:nth-of-type(3) + .card .mute{font-size:11px!important;margin-bottom:5px!important}
+#app>h2:nth-of-type(3) + .card input{margin:3px 0 7px}
+#app>h2:nth-of-type(3) + .card .bt{min-height:36px}
+#app>h2{margin-top:13px}
+@media(min-width:700px){main{padding-top:18px}}
+@media(max-width:420px){h1{font-size:21px}main{padding:11px 11px 18px}.card{padding:10px}.bt{min-height:38px}}
+
 </style>
 </head>
 <body>
