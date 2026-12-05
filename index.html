@@ -51,8 +51,8 @@ input,select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--l
 .btns{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
 .btns .bt{flex:1;min-width:80px}
 .btns .on{outline:2px solid var(--gold);background:var(--gold);color:#2a1d00}
-nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--line);display:flex;padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px))}
-nav button{flex:1;background:none;border:0;color:var(--mute);font-family:inherit;font-weight:600;font-size:11px;padding:6px 0;cursor:pointer}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--line);display:flex;overflow-x:auto;justify-content:flex-start;padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1 0 62px;min-width:62px;background:none;border:0;color:var(--mute);font-family:inherit;font-weight:600;font-size:10px;padding:6px 0;cursor:pointer}
 nav button b{display:block;font-size:20px;margin-bottom:2px;font-weight:400}
 nav button.on{color:var(--gold)}
 .big{font-size:40px;font-weight:800;color:var(--gold)}
@@ -162,7 +162,7 @@ h2{font-size:17px;letter-spacing:-.25px;margin:15px 0 8px}
 input,select{min-height:40px;padding:9px 11px;border-radius:8px;border-color:#365750;background:#0e2927;font-size:14px}
 .btns{gap:7px;margin-top:8px}
 nav{background:#102f2d;border-top:1px solid #31514b;padding:6px 5px calc(6px + env(safe-area-inset-bottom,0px))}
-nav button{font-size:10px;border-radius:9px;padding:5px 2px}
+nav button{flex:1 0 62px;min-width:62px;font-size:10px;border-radius:9px;padding:5px 2px}
 nav button b{font-size:18px;margin-bottom:1px}
 nav button.on{background:#d9ad5012;border-color:#d9ad5030;color:#e8c77f}
 .hero{padding:13px 14px}
@@ -1004,40 +1004,31 @@ async function sendInquiry() {
 
 function vAdmin() {
   if (!isAdmin) return `<h2>Admin</h2><div class="card"><input id="ac" type="password" placeholder="Admin kodi"><button class="bt" style="width:100%" onclick="adminLogin()">Kirish</button></div>`;
-  const w = S.week, st = standings(), top = st[0];
-  const maintenanceOn = !!S.maintenance;
-  let h = `<h2>🛠 Texnik ishlar</h2><div class="card" style="border:1.5px solid ${maintenanceOn ? 'var(--warn)' : 'var(--gold)'};background:linear-gradient(135deg,#f0bd4a12,#1a4141);padding:16px"><div class="row" style="align-items:center;margin-bottom:10px"><div style="font-size:26px">${maintenanceOn ? '🚧' : '🛡️'}</div><div class="sp"><b style="font-size:16px;color:var(--gold)">Texnik rejim</b><div class="mute" style="font-size:12px">${maintenanceOn ? 'Foydalanuvchilar uchun vaqtincha yopiq' : 'Mini App odatiy ishlash holatida'}</div></div><span class="tag ${maintenanceOn ? 'warn' : 'win'}" style="font-weight:800">${maintenanceOn ? 'YOQILGAN' : 'O‘CHIQ'}</span></div><button class="bt ${maintenanceOn ? 'g' : ''}" style="width:100%;${maintenanceOn ? 'border:1px solid var(--win)' : 'background:linear-gradient(135deg,#f6d477,#d99b2b);color:#172d2b'}" onclick="setMaintenance(${!maintenanceOn})">${maintenanceOn ? '✓ Texnik rejimni o‘chirish' : '🔧 Texnik rejimni yoqish'}</button><div class="mute" style="font-size:11px;margin-top:9px">Yoqilganda oddiy foydalanuvchilarga texnik ishlar xabari chiqadi. Admin boshqaruvni davom ettira oladi.</div></div>`;
-  h += '<h2>Hafta</h2><div class="card">';
-  if (!w) h += `<button class="bt" style="width:100%" onclick="newWeek()">1-haftani boshlash</button>`;
-  else if (!w.done) {
-    h += `<div class="mute">${w.n}-hafta davom etmoqda.</div>`;
-    if (w.final) {
-      const winner = w.final.r === 'a' ? w.final.a : w.final.r === 'b' ? w.final.b : null;
-      h += `<div class="card" style="margin-top:10px"><b>🏆 Final:</b> ${nm(w.final.a)} — ${nm(w.final.b)}<div class="mute" style="margin-top:6px">${winner ? 'G‘olib: ' + nm(winner) : 'Final hali yakunlanmagan.'}</div></div>`;
-      if (winner) h += `<button class="bt" style="width:100%" onclick="finishWeek()">Haftani yakunlash va chempionni tasdiqlash</button>`;
-    } else {
-      const pending = w.matches.filter(m => !m.f && !m.r).length;
-      h += `<div class="mute" style="margin-top:8px">Qolgan rasmiy o‘yinlar: ${pending}. Barchasi tugagach final avtomatik ochiladi.</div>`;
-    }
-  } else h += `<div class="mute">${w.n}-hafta yakunlangan. Chempion: ${nm(w.champion)}</div><button class="bt" style="width:100%;margin-top:8px" onclick="newWeek()">${w.n+1}-haftani boshlash</button>`;
-  h += `</div>`;
-  h += `<h2>📢 E'lon yuborish</h2><div class="card"><div class="mute" style="margin-bottom:8px">Barcha o'yinchilar ko'radigan xabar yozing.</div><input id="adminPostText" maxlength="300" placeholder="Xabar matni..."><button class="bt" style="width:100%" onclick="sendAdminPost()">Yuborish</button></div>`;
-  if (w && !w.done) {
-    const disputes = w.matches.filter(m => !m.f && matchState(m) === 'dispute');
-    if (disputes.length) {
-      const lab = { win: 'yutdim', loss: 'yutqazdim', draw: 'durang' };
-      h += `<h2>⚠ Nizolar</h2>`;
-      disputes.forEach(m => {
-        h += `<div class="card"><div class="match"><span class="p">⚪ ${nm(m.a)}</span><span class="vs">vs</span><span class="p r">${nm(m.b)} ⚫</span></div><div class="mute" style="margin-top:6px">${Object.keys(m.votes).map(id => `${nm(id)}: "${lab[m.votes[id]] || '?'}"`).join(' · ')}</div><div class="btns"><button class="bt g s" onclick="resolveDispute('${m.id}','a')">${short(m.a)} yutdi</button><button class="bt g s" onclick="resolveDispute('${m.id}','d')">Durang</button><button class="bt g s" onclick="resolveDispute('${m.id}','b')">${short(m.b)} yutdi</button></div></div>`;
-      });
-    }
+  const w=S.week, maintenanceOn=!!S.maintenance;
+  const section=tab;
+  const panel=(title,body)=>`<h2>${title}</h2>${body}`;
+  const card=(body)=>`<div class="card">${body}</div>`;
+  let body='';
+  if(section==='admin'){
+    body=panel('Boshqaruv',card(`<div class="row"><b>Shaxmat Liga boshqaruvi</b><span class="sp"></span><span class="tag win">ADMIN</span></div><div class="mute" style="margin-top:8px">Quyidagi bo‘limlardan keraklisini tanlang. O‘yinchilar bu boshqaruv menyusini ko‘rmaydi.</div>`));
+    body+=panel('Texnik rejim',card(`<div class="row"><b>${maintenanceOn?'Yoqilgan':'O‘chiq'}</b><span class="sp"></span><span class="tag ${maintenanceOn?'warn':'win'}">${maintenanceOn?'YOQILGAN':'ODATIY'}</span></div><button class="bt" style="width:100%;margin-top:9px" onclick="setMaintenance(${!maintenanceOn})">${maintenanceOn?'Texnik rejimni o‘chirish':'Texnik rejimni yoqish'}</button>`));
+    body+=panel('Haftalik holat',card(!w?`<div class="mute">Hali hafta boshlanmagan.</div><button class="bt" style="width:100%;margin-top:8px" onclick="newWeek()">1-haftani boshlash</button>`:w.done?`<div class="mute">${w.n}-hafta yakunlangan. Chempion: <b>${nm(w.champion)}</b></div><button class="bt" style="width:100%;margin-top:8px" onclick="newWeek()">${w.n+1}-haftani boshlash</button>`:`<div class="mute">${w.n}-hafta davom etmoqda.</div><div class="mute" style="margin-top:6px">Qolgan rasmiy o‘yinlar: ${w.matches.filter(m=>!m.f&&!m.r).length}</div>${w.final&&w.final.r?'<button class="bt" style="width:100%;margin-top:9px" onclick="finishWeek()">Haftani yakunlash va chempionni tasdiqlash</button>':''}`));
+  } else if(section==='admin-games'){
+    body=panel('O‘yinlar ro‘yxati',card(w?`<div class="row"><b>${w.n}-hafta</b><span class="sp"></span><span class="tag">${w.done?'Yakunlangan':'Davom etmoqda'}</span></div><div class="mute" style="margin:7px 0">Juftliklar, o‘yin kunlari va natijalar. Natijalarni tekshirish uchun har bir uchrashuvni ko‘ring.</div>`+vGames(false):'<div class="empty">Hali hafta boshlanmagan.</div>'));
+    if(w&&w.final) body+=panel('Chempionlik finali',card(matchHTML(w.final,true)));
+  } else if(section==='admin-disputes'){
+    const disputes=w&&!w.done?w.matches.filter(m=>!m.f&&matchState(m)==='dispute'):[];
+    body=panel('Nizolarni hal qilish',disputes.length?disputes.map(m=>`<div class="card"><div class="match"><span class="p">${nm(m.a)}</span><span class="vs">vs</span><span class="p r">${nm(m.b)}</span></div><div class="mute" style="margin:7px 0">${Object.keys(m.votes||{}).map(id=>nm(id)+': '+({win:'yutdim',loss:'yutqazdim',draw:'durang'}[m.votes[id]]||'?')).join(' · ')}</div><div class="btns"><button class="bt g s" onclick="resolveDispute('${m.id}','a')">${short(m.a)} yutdi</button><button class="bt g s" onclick="resolveDispute('${m.id}','d')">Durang</button><button class="bt g s" onclick="resolveDispute('${m.id}','b')">${short(m.b)} yutdi</button></div></div>`).join(''):'<div class="card"><div class="mute">Hozircha hal qilinmagan nizo yo‘q.</div></div>');
+  } else if(section==='admin-final'){
+    body=panel('Final va chempion',w&&w.final?card(`<b>${nm(w.final.a)} — ${nm(w.final.b)}</b><div class="mute" style="margin:7px 0">${w.final.r==='a'?'G‘olib: '+nm(w.final.a):w.final.r==='b'?'G‘olib: '+nm(w.final.b):'Final natijasi kutilmoqda'}</div>${w.final.r&&!w.done?'<button class="bt" style="width:100%" onclick="finishWeek()">Haftani yakunlash va chempionni tasdiqlash</button>':''}`):'<div class="card"><div class="mute">Final hali ochilmagan. Barcha rasmiy o‘yinlar tugagach avtomatik ochiladi.</div></div>');
+    if(w&&w.done) body+=card(`Hafta chempioni: <b>${nm(w.champion)}</b><div class="btns"><button class="bt g" onclick="shareSummary()">Haftalik xulosani ulashish</button></div>`);
+  } else if(section==='admin-players'){
+    body=panel(`O‘yinchilar (${S.players.length}/${MAX_PLAYERS})`,S.players.map(p=>`<div class="card row"><div class="sp">${nm(p.id)}<div class="mute">Kod: <b>${esc(p.code)}</b> ${p.tg?'· ulangan':''}</div></div>${p.tg?`<button class="bt g s" onclick="unlink('${p.id}')">Uzish</button>`:''}<button class="bt r s" onclick="delPlayer('${p.id}')">O‘chirish</button></div>`).join('')+card('<input id="pn" maxlength="24" placeholder="Yangi o‘yinchi ismi"><button class="bt" style="width:100%" onclick="addPlayer()">O‘yinchi qo‘shish</button>'));
+  } else if(section==='admin-announcements'){
+    body=panel('E’lonlar',card('<div class="mute" style="margin-bottom:8px">Barcha o‘yinchilarga ko‘rinadigan xabar.</div><input id="adminPostText" maxlength="300" placeholder="Xabar matni..."><button class="bt" style="width:100%" onclick="sendAdminPost()">E’lon yuborish</button>'));
   }
-  h += `<h2>O'yinchilar (${S.players.length}/${MAX_PLAYERS})</h2>`;
-  S.players.forEach(p => h += `<div class="card row"><div class="sp">${nm(p.id)}<div class="mute">Kod: <b>${esc(p.code)}</b> ${p.tg ? '· ulangan' : ''}</div></div>${p.tg ? `<button class="bt g s" onclick="unlink('${p.id}')">Uzish</button>` : ''}<button class="bt r s" onclick="delPlayer('${p.id}')">O'chirish</button></div>`);
-  h += `<div class="card"><input id="pn" maxlength="24" placeholder="Yangi o'yinchi ismi"><button class="bt" style="width:100%" onclick="addPlayer()">Qo'shish</button></div>`;
-  if (w && w.done) h += `<h2>Haftalik xulosa</h2><div class="card"><button class="bt" style="width:100%" onclick="shareSummary()">📤 Ulashish</button></div>`;
-  h += `<h2>Xavfli hudud</h2><div class="card" style="border-color:var(--lose)"><div class="mute" style="margin-bottom:10px;color:var(--lose)">Barcha ma'lumotlarni o'chiradi!</div><button class="bt r" style="width:100%" onclick="resetAll()">🗑 Noldan boshlash</button></div>`;
-  return h + `<button class="bt g" style="width:100%" onclick="isAdmin=false;adminMode=false;showLogin=true;try{localStorage.removeItem(adminSessionKey)}catch(e){};tab='table';render()">Admindan chiqish</button>`;
+  body+=`<button class="bt g" style="width:100%;margin:12px 0" onclick="isAdmin=false;adminMode=false;showLogin=true;try{localStorage.removeItem(adminSessionKey)}catch(e){};tab='table';render()">Admindan chiqish</button>`;
+  return body;
 }
 
 function setMaintenance(enable) {
@@ -1051,7 +1042,7 @@ function setMaintenance(enable) {
 
 /* ---------- Render ---------- */
 const PLAYER_TABS = [['table','cup','Jadval'],['games','pawn',"O'yinlar"],['rating','crown','Tojlar'],['me','user','Kabinet'],['feed','news','Yangilik'],['contact','message','Murojaat']];
-const ADMIN_TABS = [['admin','lock','Boshqaruv'],['contact','message','Murojaatlar']];
+const ADMIN_TABS = [['admin','lock','Boshqaruv'],['admin-games','pawn','O‘yinlar'],['admin-disputes','shield','Nizolar'],['admin-final','crown','Final'],['admin-players','users','O‘yinchilar'],['admin-announcements','news','E’lonlar'],['contact','message','Murojaatlar']];
 function render() {
   if (S.maintenance && !isRealAdmin()) {
     $('#sub').textContent = 'Texnik ishlar'; $('#nav').innerHTML = '';
@@ -1070,14 +1061,14 @@ function render() {
   const canAdmin = isRealAdmin() && adminMode;
   if (tab === 'admin' && !canAdmin) tab = 'table';
   const tabs = canAdmin ? ADMIN_TABS : PLAYER_TABS;
-  if (canAdmin && !['admin','contact'].includes(tab)) tab = 'admin';
-  if (!canAdmin && tab === 'admin') tab = 'table';
+  if (canAdmin && !ADMIN_TABS.some(x=>x[0]===tab)) tab = 'admin';
+  if (!canAdmin && (tab === 'admin' || tab.startsWith('admin-'))) tab = 'table';
   $('#nav').innerHTML = tabs.map(([k, i, t]) => {
     const action = k === 'feed' ? 'openFeed()' : "tab='" + k + "';render()";
     const badge = k === 'feed' && unreadPostCount() ? '<span class="nav-badge">' + Math.min(unreadPostCount(),99) + '</span>' : '';
     return '<button class="' + (tab===k?'on':'') + '" onclick="' + action + '"><b>' + navSticker(k) + badge + '</b>' + t + '</button>';
   }).join('');
-  $('#app').innerHTML = { table:vTable, games:() => vGames(false), rating:vRating, me:vCabinet, feed:vFeed, contact:vContact, admin:vAdmin }[tab]();
+  $('#app').innerHTML = { table:vTable, games:() => vGames(false), rating:vRating, me:vCabinet, feed:vFeed, contact:vContact, admin:vAdmin,'admin-games':vAdmin,'admin-disputes':vAdmin,'admin-final':vAdmin,'admin-players':vAdmin,'admin-announcements':vAdmin }[tab]();
   if (tab === 'table' && S.week && S.week.done && confettiWeek !== S.week.n) { confettiWeek = S.week.n; confetti(); }
 }
 render();
