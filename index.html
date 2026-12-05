@@ -1073,7 +1073,6 @@ function vAdmin() {
     body=panel('E’lonlar',card('<div class="mute" style="margin-bottom:8px">Barcha o‘yinchilarga ko‘rinadigan xabar.</div><input id="adminPostText" maxlength="300" placeholder="Xabar matni..."><button class="bt" style="width:100%" onclick="sendAdminPost()">E’lon yuborish</button>'));
   } else if(section==='admin-system'){
     body=panel('Tizim va bot holati',card(`<div class="row"><b>Render / bot serveri</b><span class="sp"></span><span id="bot-health-state" class="tag">Tekshirilmagan</span></div><div id="bot-health-detail" class="mute" style="margin:7px 0">Server bilan aloqa tekshirilmagan.</div><div class="row"><b>Firebase</b><span class="sp"></span><span class="tag ${db?'win':'warn'}">${db?'Ulangan':'Ulanmagan'}</span></div><div class="mute" style="margin:7px 0">${db?'Firebase mijoz kutubxonasi ishga tushgan.':'Firebase ulanishi mavjud emas.'}</div><button class="bt" style="width:100%;margin-top:8px" onclick="checkSystemStatus()">Holatni qayta tekshirish</button>`));
-    body+=`<script>setTimeout(()=>{if(typeof checkSystemStatus==='function')checkSystemStatus()},80)<\/script>`;
   } else if(section==='admin-stats'){
     body=panel('Liga statistikasi',leagueStatsHTML());
   }
@@ -1119,6 +1118,7 @@ function render() {
     return '<button class="' + (tab===k?'on':'') + '" onclick="' + action + '"><b>' + navSticker(k) + badge + '</b>' + t + '</button>';
   }).join('');
   $('#app').innerHTML = { table:vTable, games:() => vGames(false), rating:vRating, me:vCabinet, feed:vFeed, contact:vContact, admin:vAdmin,'admin-games':vAdmin,'admin-disputes':vAdmin,'admin-final':vAdmin,'admin-players':vAdmin,'admin-announcements':vAdmin,'admin-system':vAdmin,'admin-stats':vAdmin }[tab]();
+  if (tab === 'admin-system') setTimeout(checkSystemStatus, 80);
   if (tab === 'table' && S.week && S.week.done && confettiWeek !== S.week.n) { confettiWeek = S.week.n; confetti(); }
 }
 render();
