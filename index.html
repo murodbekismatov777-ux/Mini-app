@@ -417,7 +417,7 @@ function avatarArt(id,cls='player-sticker'){
 function navSticker(key){
  const p={
  table:'<rect class="light" x="7" y="9" width="34" height="29" rx="2"/><path class="st" d="M7 17h34M18 17v21M30 17v21M7 27h34"/>',
- games:'<path class="light" d="M12 39h25v4H10v-3l5-3 2-7-4-5 1-9 6-8 8 3 5 8-2 5 4 5 2 10H12Z"/><path class="st" d="m18 16 5 3-2 4m7-5h.1M16 30h15"/>',
+ games:'<path class="light" d="M11 41h28v3H8v-2l5-2 3-7-3-5 1-9 5-5 1-8 6 5 5 1 4 7-2 6 4 5 1 9H11Z"/><path class="st" d="m20 15 4-5 2 7 7 2-5 4-1 7-5-4-5 1 2-6-3-4Z M16 34h16"/>',
  rating:'<path class="gold" d="M24 5 28 12h8l-5.5 6 1.5 8-8-4-8 4 1.5-8-5.5-6h8Z"/><path class="gold" d="M16 31h16v5H16zM13 39h22v4H13z"/>',
  me:'<circle class="light" cx="24" cy="15" r="8"/><path class="st" d="M9 41c1-9 7-14 15-14s14 5 15 14v2H9Z"/>',
  feed:'<rect class="light" x="10" y="7" width="27" height="34" rx="2"/><path class="st" d="M16 15h15M16 21h15M16 27h15M16 33h10"/>',
@@ -528,6 +528,20 @@ function vote(matchId, v, isFinal) {
 function voteFinal(v) { vote('final', v, true); }
 
 function chooseAvatar(value, button) { const input=document.getElementById('av'); if(!input)return; input.value=value; document.querySelectorAll('.avatar-choice').forEach(el=>el.classList.toggle('selected',el===button)); const current=document.querySelector('.avatar-current'); if(current)current.innerHTML=avatarArt(value,''); }
+async function playerLogout() {
+  const mine=me(); if(!mine) return;
+  if(!confirm("Kabinetdan chiqasizmi? Telegram akkauntingiz o‘yinchi profilingizdan uziladi. Keyin kod bilan qayta kirishingiz mumkin.")) return;
+  const id=mine.id;
+  const ok=await mutate(()=>{
+    const p=P(id); if(!p || p.tg!==MY_TG) return false;
+    p.tg=null; p.un=null;
+  });
+  if(ok){
+    showLogin=true; gate=false; tab='table';
+    try{localStorage.removeItem(playerTabKey);}catch(e){}
+    render();
+  }
+}
 function saveAvatar() {
   const av = $('#av').value, mineId = me() && me().id; if (!mineId) return;
   mutate(() => { const p = P(mineId); if (!p) return false; p.avatar = av; });
