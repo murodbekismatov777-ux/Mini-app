@@ -1152,7 +1152,11 @@ function setMaintenance(enable) {
 }
 
 /* ---------- Render ---------- */
-const PLAYER_TABS = [['table','cup','Jadval'],['games','pawn',"O'yinlar"],['rating','crown','Tojlar'],['me','user','Kabinet'],['feed','news','Yangilik'],['contact','message','Murojaat']];
+const PLAYER_TABS = [['table','cup','Jadval'],['games','pawn',"O'yinlar"],['online','pawn','Onlayn'],['rating','crown','Tojlar'],['me','user','Kabinet'],['feed','news','Yangilik'],['contact','message','Murojaat']];
+function vOnline() {
+  const initData = tg && tg.initData ? encodeURIComponent(tg.initData) : '';
+  return '<div class="card" style="padding:0;overflow:hidden;background:#0b1412;border:1px solid #2b4039"><iframe title="Shaxmat Liga onlayn shaxmat" src="online-chess.html#initData=' + initData + '" style="display:block;width:100%;height:calc(100vh - 155px);min-height:760px;border:0;background:#0b1412" allow="clipboard-read; clipboard-write"></iframe></div>';
+}
 const ADMIN_TABS = [['admin','lock','Boshqaruv'],['admin-games','pawn','O‘yinlar'],['admin-disputes','shield','Nizolar'],['admin-final','crown','Final'],['admin-players','users','O‘yinchilar'],['admin-announcements','news','E’lonlar']];
 function pageBack() {
   if (isRealAdmin() && adminMode) {
@@ -1189,7 +1193,7 @@ function render() {
     const badge = k === 'feed' && unreadPostCount() ? '<span class="nav-badge">' + Math.min(unreadPostCount(),99) + '</span>' : '';
     return '<button class="' + (tab===k?'on':'') + '" onclick="' + action + '"><b>' + navSticker(k) + badge + '</b>' + t + '</button>';
   }).join('');
-  const pageBody = { table:vTable, games:() => vGames(false), rating:vRating, me:vCabinet, feed:vFeed, contact:vContact, admin:vAdmin,'admin-games':vAdmin,'admin-disputes':vAdmin,'admin-final':vAdmin,'admin-players':vAdmin,'admin-announcements':vAdmin,'admin-system':vAdmin,'admin-stats':vAdmin }[tab]();
+  const pageBody = { table:vTable, games:() => vGames(false), online:vOnline, rating:vRating, me:vCabinet, feed:vFeed, contact:vContact, admin:vAdmin,'admin-games':vAdmin,'admin-disputes':vAdmin,'admin-final':vAdmin,'admin-players':vAdmin,'admin-announcements':vAdmin,'admin-system':vAdmin,'admin-stats':vAdmin }[tab]();
   const backLabel = (canAdmin && tab === 'admin') || (!canAdmin && tab === 'table') ? 'Bosh sahifaga qaytish' : 'Orqaga';
   $('#app').innerHTML = '<button type="button" class="bt g" style="width:100%;margin:0 0 12px;text-align:left;display:flex;align-items:center;gap:8px" onclick="pageBack()"><span style="font-size:18px;line-height:1">‹</span> ' + backLabel + '</button>' + pageBody;
   if (tab === 'admin-system') setTimeout(checkSystemStatus, 80);
