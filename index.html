@@ -311,7 +311,7 @@ function makeWeek(prevN, holder) {
       let a = ids[i], b = ids[n-1-i];
       if (a && b) {
         if (Math.random() < .5) [a,b] = [b,a];
-        matches.push({ id: r+'-'+i, d: r, a, b, r: null, f: !!holder && (a === holder || b === holder) });
+        matches.push({ id: r+'-'+i, d: r, a, b, r: null, f: false });
       }
     }
     ids.splice(1, 0, ids.pop());
@@ -322,7 +322,7 @@ function makeWeek(prevN, holder) {
 function standings() {
   const w = S.week; if (!w) return [];
   const rows = {};
-  S.players.forEach(p => { if (p.id !== w.holder) rows[p.id] = { id:p.id, g:0, d:0, m:0, pts:0, o:0 }; });
+  S.players.forEach(p => { rows[p.id] = { id:p.id, g:0, d:0, m:0, pts:0, o:0 }; });
   w.matches.forEach(m => {
     if (m.f || !m.r) return;
     const A = rows[m.a], B = rows[m.b]; if (!A || !B) return;
@@ -333,7 +333,7 @@ function standings() {
   });
   const h2h = (x, y) => { const m = w.matches.find(m => !m.f && m.r && ((m.a===x&&m.b===y)||(m.a===y&&m.b===x)));
     if (!m || m.r === 'd') return 0; return (m.r === 'a') === (m.a === x) ? 1 : -1; };
-  return Object.values(rows).sort((x, y) => y.pts - x.pts || y.g - x.g || h2h(y.id, x.id) || 0);
+  return Object.values(rows).sort((x, y) => y.pts - x.pts || h2h(x.id, y.id) || y.g - x.g || x.id.localeCompare(y.id));
 }
 
 const fmt = v => v % 1 ? String(v).replace('.', ',') : String(v);
@@ -369,6 +369,7 @@ function vote(matchId, v, isFinal) {
     if (!m) throw new Error("O'yin topilmadi");
     if (m.a !== mineId && m.b !== mineId) return false;
     if (m.f) throw new Error("Do'stona o'yin, jadvalga kirmaydi");
+    if (isFinal && v === 'draw') throw new Error("Finalda durang qayd etilmaydi. G'olib aniqlanguncha o'yin davom etadi.");
     if (m.r && !isAdmin) throw new Error("Natija allaqachon tasdiqlangan");
     if (!isFinal && !isMatchToday(m)) throw new Error("Bu o'yin uchun hali vaqt kelmagan!");
     m.votes = m.votes || {};
@@ -392,7 +393,7 @@ function submitPrediction() {
   if (!val) return alert("Avval o'yinchini tanlang");
   mutate(() => {
     const w = S.week;
-    if (!w || w.done) throw new Error("Bashorat faqat hafta davomida beriladi");
+    if (!w || w.done || w.final) throw new Error("Bashorat faqat final boshlanishidan oldin beriladi");
     S.predictions = S.predictions || {};
     S.predictions[w.n] = S.predictions[w.n] || {};
     if (Object.prototype.hasOwnProperty.call(S.predictions[w.n], mineId)) {
@@ -419,17 +420,18 @@ function challenge(oppId) {
 
 /* ---------- Admin amallari ---------- */
 function resolveDispute(matchId, result) {
-  mutate(() => { const m = S.week && S.week.matches.find(x => x.id === matchId); if (!m) return false; m.r = result; m.disputeResolved = true; });
+  mutate(() => { const m = S.week && S.week.matches.find(x => x.id === matchId); if (!m) return false; m.r = result; m.disputeResolved = true; }).then(ok => { if (ok) maybeStartFinal(); });
 }
 function setRes(id, k) {
   mutate(() => {
     const m = S.week && S.week.matches.find(x => x.id === id); if (!m) return false;
     m.r = m.r === k ? null : k;
     if (m.r) m.disputeResolved = true; else m.votes = {};
-  });
+  }).then(ok => { if (ok) maybeStartFinal(); });
 }
 function setFinalRes(k) {
-  mutate(() => { const f = S.week && S.week.final; if (!f) return false; f.r = f.r === k ? null : k; if (!f.r) f.votes = {}; });
+  if (!['a','b'].includes(k)) return alert("Finalda faqat g'olib belgilanadi. Durang mumkin emas.");
+  mutate(() => { const f = S.week && S.week.final; if (!f || S.week.done) return false; f.r = f.r === k ? null : k; if (!f.r) f.votes = {}; });
 }
 function sendAdminPost() {
   const el = document.getElementById('adminPostText'), text = el.value.trim();
@@ -456,35 +458,31 @@ function addPlayer() {
   });
 }
 function delPlayer(id) {
+  if (S.week && !S.week.done && S.week.matches.some(m => m.a === id || m.b === id)) return alert("Faol haftada o'yinchini o'chirib bo'lmaydi. Avval haftani yakunlang.");
+  if (S.week && !S.week.done && S.week.final && (S.week.final.a === id || S.week.final.b === id)) return alert("Final ishtirokchisini faol final vaqtida o'chirib bo'lmaydi.");
   if (!confirm("O'yinchi o'chirilsinmi?")) return;
-  mutate(() => {
-    S.players = S.players.filter(p => p.id !== id);
-    if (S.week) {
-      S.week.matches = S.week.matches.filter(m => m.a !== id && m.b !== id);
-      if (S.week.holder === id) S.week.holder = null;
-      if (S.week.final && (S.week.final.a === id || S.week.final.b === id)) S.week.final = null;
-    }
-  });
+  mutate(() => { S.players = S.players.filter(p => p.id !== id); });
 }
 function unlink(id) { mutate(() => { const p = P(id); if (!p) return false; p.tg = null; p.un = null; }); }
 function newWeek() {
-  if (S.players.length < 3) return alert("Kamida 3 ta o'yinchi kerak");
-  if (S.week && !S.week.done && !confirm("Joriy hafta yakunlanmagan. Baribir yangi hafta boshlansinmi?")) return;
+  if (S.players.length !== MAX_PLAYERS) return alert("Liga haftasini boshlash uchun aynan 8 ta o'yinchi kerak.");
+  if (S.week && !S.week.done) return alert("Joriy hafta yakunlanmaguncha yangi hafta boshlanmaydi.");
   mutate(() => {
-    if (S.players.length < 3) throw new Error("Kamida 3 ta o'yinchi kerak");
+    if (S.players.length !== MAX_PLAYERS) throw new Error("Liga uchun aynan 8 ta o'yinchi kerak.");
     const prev = S.week;
     S.week = makeWeek(prev ? prev.n : 0, prev && prev.done ? prev.champion : null);
   });
 }
 function finishWeek() {
-  const sel = $('#champ'), c = sel && sel.value; if (!c) return alert("Chempion tanlanmadi");
-  const w0 = S.week;
-  if (w0 && w0.matches.some(m => !m.f && !m.r) && !confirm("Hamma natijalar kiritilmagan. Yakunlansinmi?")) return;
   mutate(() => {
     const w = S.week; if (!w || w.done) return false;
-    w.done = true; w.champion = c;
+    if (!w.final || !['a','b'].includes(w.final.r)) throw new Error("Haftani yopish uchun final g'olibi aniqlanishi shart.");
+    if (w.matches.some(m => !m.f && !m.r)) throw new Error("Barcha 8 o'yinchining rasmiy uchrashuvlari yakunlanishi kerak.");
+    const winnerId = w.final.r === 'a' ? w.final.a : w.final.b;
+    if (!S.players.some(p => p.id === winnerId)) throw new Error("Final g'olibi topilmadi.");
+    w.done = true; w.champion = winnerId;
     S.history = S.history || [];
-    S.history.push({ n: w.n, champion: c, matches: JSON.parse(JSON.stringify(w.matches)), final: w.final ? JSON.parse(JSON.stringify(w.final)) : null });
+    S.history.push({ n: w.n, champion: winnerId, matches: JSON.parse(JSON.stringify(w.matches)), final: JSON.parse(JSON.stringify(w.final)) });
   }).then(ok => { if (ok) { confettiWeek = S.week && S.week.n; confetti(); } });
 }
 function resetAll() {
@@ -498,11 +496,19 @@ function maybeStartFinal() {
   if (finalBusy) return; finalBusy = true;
   mutate(() => {
     const w = S.week;
-    if (!w || w.done || w.final || !w.holder) return false;
+    if (!w || w.done || w.final) return false;
     const reg = w.matches.filter(m => !m.f);
     if (!reg.length || !reg.every(m => m.r)) return false;
-    const top = standings()[0]; if (!top) return false;
-    w.final = { id: 'final', d: 99, a: w.holder, b: top.id, r: null, f: false };
+    const rows = standings(); if (rows.length < 2) return false;
+    let a, b;
+    if (w.holder && S.players.some(p => p.id === w.holder)) {
+      a = w.holder;
+      b = rows[0].id === a ? (rows[1] && rows[1].id) : rows[0].id;
+    } else {
+      a = rows[0].id; b = rows[1].id;
+    }
+    if (!a || !b || a === b) return false;
+    w.final = { id: 'final', d: 99, a, b, r: null, f: false, votes: {} };
   }).finally(() => { finalBusy = false; });
 }
 
