@@ -51,6 +51,17 @@ input,select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--l
 .btns{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
 .btns .bt{flex:1;min-width:80px}
 .btns .on{outline:2px solid var(--gold);background:var(--gold);color:#2a1d00}
+/* Premium natija tugmalari */
+.vote-actions .bt{min-height:39px;border:1px solid transparent;letter-spacing:.005em;transition:transform .16s ease,background .16s ease,border-color .16s ease,box-shadow .16s ease}
+.vote-actions .vote-win{background:#78b98a18;color:#a8d9b2;border-color:#78b98a55}
+.vote-actions .vote-draw{background:#ffffff0b;color:#d8d9cf;border-color:#ffffff24}
+.vote-actions .vote-loss{background:#cf817518;color:#e5a39a;border-color:#cf817555}
+.vote-actions .vote-win.on{background:#78b98a30;color:#c5edcd;border:1px solid var(--gold);outline:0;box-shadow:inset 0 0 0 1px #d9ad5033,0 0 12px #78b98a18}
+.vote-actions .vote-draw.on{background:#ffffff18;color:#fff4d7;border:1px solid var(--gold);outline:0;box-shadow:inset 0 0 0 1px #d9ad5033}
+.vote-actions .vote-loss.on{background:#cf81752b;color:#ffd0c9;border:1px solid var(--gold);outline:0;box-shadow:inset 0 0 0 1px #d9ad5033,0 0 12px #cf817518}
+.vote-actions .bt:active{transform:scale(.97)}
+#adminPostStatus{font-size:12px;line-height:1.45;margin-top:9px;min-height:17px;color:var(--mute)}
+
 nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--line);display:flex;overflow-x:auto;justify-content:flex-start;padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px))}
 nav button{flex:1 0 62px;min-width:62px;background:none;border:0;color:var(--mute);font-family:inherit;font-weight:600;font-size:10px;padding:6px 0;cursor:pointer}
 nav button b{display:block;font-size:20px;margin-bottom:2px;font-weight:400}
@@ -598,11 +609,40 @@ function setFinalRes(k) {
   if (!['a','b'].includes(k)) return alert("Finalda faqat g'olib belgilanadi. Durang mumkin emas.");
   mutate(() => { const f = S.week && S.week.final; if (!f || S.week.done) return false; f.r = f.r === k ? null : k; if (!f.r) f.votes = {}; });
 }
-function sendAdminPost() {
-  const el = document.getElementById('adminPostText'), text = el.value.trim();
-  if (!text) return alert("Xabar bo'sh!");
-  mutate(() => { S.posts = S.posts || []; S.posts.push({ id: 'p' + Date.now(), text, date: Date.now(), likes: {}, dislikes: {} }); })
-    .then(ok => { if (ok) { const e = document.getElementById('adminPostText'); if (e) e.value = ''; } });
+async function sendAdminPost() {
+  const el = document.getElementById('adminPostText');
+  const status = document.getElementById('adminPostStatus');
+  const btn = document.getElementById('sendAdminPostBtn');
+  const text = el ? el.value.trim() : '';
+  const showStatus = (message, success=false) => {
+    const node = document.getElementById('adminPostStatus');
+    if (node) { node.textContent = message; node.style.color = success ? 'var(--win)' : 'var(--warn)'; }
+  };
+  if (!isRealAdmin() || !adminMode) { showStatus("E’lon yuborish uchun admin sifatida kiring."); return; }
+  if (!text) { showStatus("E’lon matnini kiriting."); if (el) el.focus(); return; }
+  if (!navigator.onLine) { showStatus("Internet aloqasi yo‘q. E’lon yuborilmadi."); return; }
+  if (!db) { showStatus("Firebase bazasiga ulanish yo‘q. E’lon barcha o‘yinchilarga yetkazilmadi."); return; }
+  if (btn) { btn.disabled = true; btn.textContent = "Yuborilmoqda…"; }
+  if (status) status.textContent = "E’lon bazaga saqlanmoqda…";
+  try {
+    const ok = await mutate(() => {
+      if (!Array.isArray(S.posts)) S.posts = [];
+      const now = Date.now();
+      S.posts.push({ id: 'p' + now + '_' + Math.random().toString(36).slice(2, 7), text, date: now, likes: {}, dislikes: {} });
+    });
+    if (ok) {
+      const input = document.getElementById('adminPostText');
+      if (input) input.value = '';
+      showStatus("✓ E’lon saqlandi. O‘yinchilar Yangiliklar sahifasida ko‘radi.", true);
+    } else {
+      showStatus("E’lon saqlanmadi. Xabar o‘zgarmagan yoki bazaga yozish amalga oshmadi.");
+    }
+  } catch (e) {
+    showStatus("E’lon yuborilmadi. Internet yoki Firebase ruxsatlarini tekshiring.");
+  } finally {
+    const button = document.getElementById('sendAdminPostBtn');
+    if (button) { button.disabled = false; button.textContent = "E’lon yuborish"; }
+  }
 }
 function adminLogin() {
   const input=$('#ac'), status=$('#admin-login-status');
@@ -899,7 +939,7 @@ function matchHTML(m, isFinal) {
     if (!isFinal && !isMatchToday(m)) h += `<div class="mute" style="text-align:center;margin-top:10px;color:var(--warn)">🔒 Hali vaqt kelmagan (${DAYS[m.d]})</div>`;
     else {
       const my = m.votes && m.votes[mine.id], fn = isFinal ? v => `voteFinal('${v}')` : v => `vote('${m.id}','${v}')`;
-      h += isFinal ? `<div class="btns"><button class="bt g s ${my==='win'?'on':''}" onclick="${fn('win')}">Men yutdim</button><button class="bt g s ${my==='loss'?'on':''}" onclick="${fn('loss')}">Men yutqazdim</button></div><div class="mute">Finalda durang yo‘q — g‘olib aniqlanguncha o‘yin davom etadi.</div>` : `<div class="btns"><button class="bt g s ${my==='win'?'on':''}" onclick="${fn('win')}">${my==='win'?'✓ ':''}Men yutdim</button><button class="bt g s ${my==='draw'?'on':''}" onclick="${fn('draw')}">${my==='draw'?'✓ ':''}Durang</button><button class="bt g s ${my==='loss'?'on':''}" onclick="${fn('loss')}">${my==='loss'?'✓ ':''}Men yutqazdim</button></div>`;
+      h += isFinal ? `<div class="btns vote-actions"><button class="bt g s vote-win ${my==='win'?'on':''}" onclick="${fn('win')}">${my==='win'?'✓ ':''}Men yutdim</button><button class="bt g s vote-loss ${my==='loss'?'on':''}" onclick="${fn('loss')}">${my==='loss'?'✓ ':''}Men yutqazdim</button></div><div class="mute">Finalda durang yo‘q — g‘olib aniqlanguncha o‘yin davom etadi.</div>` : `<div class="btns vote-actions"><button class="bt g s vote-win ${my==='win'?'on':''}" onclick="${fn('win')}">${my==='win'?'✓ ':''}Men yutdim</button><button class="bt g s vote-draw ${my==='draw'?'on':''}" onclick="${fn('draw')}">${my==='draw'?'✓ ':''}Durang</button><button class="bt g s vote-loss ${my==='loss'?'on':''}" onclick="${fn('loss')}">${my==='loss'?'✓ ':''}Men yutqazdim</button></div>`;
       if (my) h += `<div class="mute" style="margin-top:6px;font-size:11px">Javobingizni o'zgartirishingiz mumkin</div>`;
     }
   }
@@ -1088,7 +1128,7 @@ function vAdmin() {
   } else if(section==='admin-players'){
     body=panel(`O‘yinchilar (${S.players.length}/${MAX_PLAYERS})`,S.players.map(p=>`<div class="card row"><div class="sp">${nm(p.id)}<div class="mute">Kod: <b>${esc(p.code)}</b> ${p.tg?'· ulangan':''}</div></div>${p.tg?`<button class="bt g s" onclick="unlink('${p.id}')">Uzish</button>`:''}<button class="bt r s" onclick="delPlayer('${p.id}')">O‘chirish</button></div>`).join('')+card('<input id="pn" maxlength="24" placeholder="Yangi o‘yinchi ismi"><button class="bt" style="width:100%" onclick="addPlayer()">O‘yinchi qo‘shish</button>'));
   } else if(section==='admin-announcements'){
-    body=panel('E’lonlar',card('<div class="mute" style="margin-bottom:8px">Barcha o‘yinchilarga ko‘rinadigan xabar.</div><input id="adminPostText" maxlength="300" placeholder="Xabar matni..."><button class="bt" style="width:100%" onclick="sendAdminPost()">E’lon yuborish</button>'));
+    body=panel('E’lonlar',card('<div class="mute" style="margin-bottom:8px">Barcha o‘yinchilarga ko‘rinadigan xabar.</div><input id="adminPostText" maxlength="300" placeholder="Xabar matni..." onkeydown="if(event.key===\'Enter\')sendAdminPost()"><button id="sendAdminPostBtn" class="bt" style="width:100%" onclick="sendAdminPost()">E’lon yuborish</button><div id="adminPostStatus" role="status" aria-live="polite"></div>'));
   } else if(section==='admin-system'){
     body=panel('Tizim va bot holati',card(`<div class="row"><b>Render / bot serveri</b><span class="sp"></span><span id="bot-health-state" class="tag">Tekshirilmagan</span></div><div id="bot-health-detail" class="mute" style="margin:7px 0">Server bilan aloqa tekshirilmagan.</div><div class="row"><b>Firebase</b><span class="sp"></span><span class="tag ${db?'win':'warn'}">${db?'SDK tayyor':'SDK yuklanmagan'}</span></div><div class="mute" style="margin:7px 0">${db?'Firebase mijoz kutubxonasi ishga tushgan; serverdagi Firestore listener holati yuqorida tekshiriladi.':'Firebase mijoz kutubxonasi ishga tushmagan.'}</div><button class="bt" style="width:100%;margin-top:8px" onclick="checkSystemStatus()">Holatni qayta tekshirish</button>`));
   } else if(section==='admin-stats'){
