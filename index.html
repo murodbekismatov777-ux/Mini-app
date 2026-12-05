@@ -509,18 +509,36 @@ function maybeStartFinal() {
 /* Linklash (kod bilan) */
 async function linkWithCode(c) {
   c = String(c || '').replace(/\D/g, '').slice(0, 4);
-  if (!/^\d{4}$/.test(c)) { alert("4 xonali kodni kiriting"); return false; }
-  // Treat an already-linked code as a successful login (no Firestore write needed).
-  const alreadyLinked = S.players.find(x => String(x.code) === c);
-  if (alreadyLinked && alreadyLinked.tg === MY_TG) return true;
-  return mutate(() => {
-    const p = S.players.find(x => String(x.code) === c);
+  if (!/^\d{4}$/.test(c)) throw new Error("4 xonali kodni kiriting");
+  if (!db || !doc) throw new Error("Serverga ulanilmadi. Internetni tekshirib, Mini App'ni qayta oching.");
+  // Login must succeed even when the player was already linked and no database write is needed.
+  let linkedPlayer = null;
+  await db.runTransaction(async tx => {
+    const snap = await tx.get(doc);
+    if (!snap.exists) throw new Error("Liga bazasi topilmadi. Admin bilan bog'laning.");
+    const latest = snap.data() || {};
+    const players = Array.isArray(latest.players) ? latest.players.map(p => ({...p})) : [];
+    const p = players.find(x => String(x.code).trim() === c);
     if (!p) throw new Error("Kod topilmadi. Admin bergan kodni tekshiring.");
-    if (p.tg && p.tg !== MY_TG) throw new Error("Bu kod boshqa Telegram hisobiga ulangan. Admin bilan bog'laning.");
-    if (S.players.some(x => x.tg === MY_TG && x.id !== p.id)) throw new Error("Bu Telegram hisobida boshqa o'yinchi allaqachon ulangan.");
-    p.tg = MY_TG;
-    if (tgUser && tgUser.username) p.un = tgUser.username;
+    if (p.tg && String(p.tg) !== MY_TG) throw new Error("Bu kod boshqa Telegram hisobiga ulangan. Admin bilan bog'laning.");
+    if (players.some(x => x.tg && String(x.tg) === MY_TG && x.id !== p.id)) {
+      throw new Error("Bu Telegram hisobida boshqa o'yinchi allaqachon ulangan.");
+    }
+    if (!p.tg) {
+      p.tg = MY_TG;
+      if (tgUser && tgUser.username) p.un = tgUser.username;
+      tx.update(doc, {players});
+    } else if (tgUser && tgUser.username && p.un !== tgUser.username) {
+      p.un = tgUser.username;
+      tx.update(doc, {players});
+    }
+    linkedPlayer = p;
   });
+  if (!linkedPlayer) throw new Error("O'yinchi bog'lanmadi. Qayta urinib ko'ring.");
+  const idx = S.players.findIndex(x => x.id === linkedPlayer.id);
+  if (idx >= 0) S.players[idx] = linkedPlayer;
+  else S.players.push(linkedPlayer);
+  return true;
 }
 async function submitPlayerCode(inputId, button) {
   const input = document.getElementById(inputId);
