@@ -411,13 +411,13 @@ const crowns = id => S.history.filter(h => h.champion === id).length;
 
 const AVATAR_IDS=['king','queen','rook','bishop','knight','pawn','falcon','lion','wolf','eagle','shield','star'];
 function avatarArt(id,cls='player-sticker'){
- const g={king:'♔',queen:'♕',rook:'♖',bishop:'♗',knight:'♘',pawn:'♙',falcon:'♚',lion:'♛',wolf:'♜',eagle:'♝',shield:'♞',star:'♟'}[id]||'♘';
+ const g={king:'♔',queen:'♕',rook:'♖',bishop:'♗',knight:'♘',pawn:'♙',falcon:'♜',lion:'♛',wolf:'♞',eagle:'♕',shield:'⬟',star:'✦'}[id]||'♘';
  return `<svg class="${cls}" viewBox="0 0 48 52" aria-hidden="true"><path d="M24 4.5 40 11v12.5c0 10.2-6.4 17.3-16 22-9.6-4.7-16-11.8-16-22V11Z" fill="#21433f" fill-opacity=".42" stroke="#c9ae72" stroke-width="1.05"/><text x="24" y="34" text-anchor="middle" font-size="27" font-family="Georgia,serif" font-weight="normal" fill="#e8d6a6">${g}</text></svg>`;
 }
 function navSticker(key){
  const p={
  table:'<rect class="light" x="7" y="9" width="34" height="29" rx="2"/><path class="st" d="M7 17h34M18 17v21M30 17v21M7 27h34"/>',
- games:'<path class="light" d="M8 38h32v5H8z"/><path class="gold" d="M15 35V23l4-4 1-8 4-5 4 5 1 8 4 4v12Z"/><path class="st" d="M18 23h12M21 13l3 3 3-3M24 16v8M19 29h10M18 35h12"/><path class="light" d="M6 44h36"/>',,
+ games:'<path class="light" d="M11 41h28v3H8v-2l5-2 3-7-3-5 1-9 5-5 1-8 6 5 5 1 4 7-2 6 4 5 1 9H11Z"/><path class="st" d="m20 15 4-5 2 7 7 2-5 4-1 7-5-4-5 1 2-6-3-4Z M16 34h16"/>',
  rating:'<path class="gold" d="M24 5 28 12h8l-5.5 6 1.5 8-8-4-8 4 1.5-8-5.5-6h8Z"/><path class="gold" d="M16 31h16v5H16zM13 39h22v4H13z"/>',
  me:'<circle class="light" cx="24" cy="15" r="8"/><path class="st" d="M9 41c1-9 7-14 15-14s14 5 15 14v2H9Z"/>',
  feed:'<rect class="light" x="10" y="7" width="27" height="34" rx="2"/><path class="st" d="M16 15h15M16 21h15M16 27h15M16 33h10"/>',
@@ -999,7 +999,6 @@ function vCabinet() {
   }
   h += `<h2>Mening o'yinlarim</h2>` + vGames(true);
   h += `<h2>Ball grafigi</h2><div class="card">${pointsChart(mine.id)}</div>`;
-  h += `<div class="card" style="margin-top:18px;border:1px solid #c9a65b;background:linear-gradient(135deg,#c9a65b18,#173a35)"><div class="row" style="align-items:center"><div style="font-size:24px;color:var(--gold)">↪</div><div class="sp"><b>Kabinetdan chiqish</b><div class="mute" style="font-size:11px;margin-top:3px">Profilingizdan chiqib, keyin kod bilan qayta kirasiz.</div></div></div><button class="bt" style="width:100%;margin-top:12px;border:1px solid #d9b45f;background:linear-gradient(135deg,#d9b45f,#a77b2e);color:#142b27;font-weight:800" onclick="playerLogout()">Kabinetdan chiqish</button></div>`;
   return h;
 }
 
@@ -1061,8 +1060,8 @@ function setMaintenance(enable) {
 }
 
 /* ---------- Render ---------- */
-const PLAYER_TABS = [['table','cup','Jadval'],['games','pawn',"O'yinlar"],['rating','crown','Tojlar'],['me','user','Kabinet'],['feed','news','Yangilik'],['contact','message','Murojaat']];
-const ADMIN_TABS = [['admin','lock','Boshqaruv'],['admin-games','pawn','O‘yinlar'],['admin-disputes','shield','Nizolar'],['admin-final','crown','Final'],['admin-players','users','O‘yinchilar'],['admin-announcements','news','E’lonlar']];
+const PLAYER_TABS = [['table','cup','Jadval'],['games','pawn',"O'yinlar"],['rating','crown','Tojlar'],['me','user','Kabinet'],['feed','news','Yangilik']];
+const ADMIN_TABS = [['admin','lock','Boshqaruv'],['admin-games','pawn','O‘yinlar'],['admin-disputes','shield','Nizolar'],['admin-final','crown','Final'],['admin-players','users','O‘yinchilar'],['admin-announcements','news','E’lonlar'],['contact','message','Murojaatlar']];
 function render() {
   if (S.maintenance && !isRealAdmin()) {
     $('#sub').textContent = 'Texnik ishlar'; $('#nav').innerHTML = '';
