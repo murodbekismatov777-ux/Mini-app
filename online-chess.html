@@ -57,8 +57,9 @@ h1{font:500 clamp(26px,4vw,38px)/1.1 Georgia,serif;margin:0 0 8px;letter-spacing
 <script>
 (() => {
   // Deploy qilingach, bu manzilni yangi Render online-chess service URL'iga almashtiramiz.
-  const API_BASE = "https://YOUR-ONLINE-CHESS-SERVICE.onrender.com";
+  const API_BASE = window.ONLINE_CHESS_API || "https://YOUR-ONLINE-CHESS-SERVICE.onrender.com";
   const tg = window.Telegram && window.Telegram.WebApp;
+  if (tg) { tg.ready(); tg.expand(); }
   const initData = tg && tg.initData ? tg.initData : "";
   const $id = id => document.getElementById(id);
   let player = null, selectedMatch = null, gameState = null, myColor = null;
