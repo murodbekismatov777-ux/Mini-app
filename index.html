@@ -300,7 +300,7 @@ const adminSessionKey = 'shaxmat_admin_ok_' + MY_TG;
 let adminSession = false;
 try { adminSession = isRealAdminSafe() && localStorage.getItem(adminSessionKey) === '1'; } catch (e) {}
 function isRealAdminSafe() { return MY_TG === String(ADMIN_TG_ID); }
-let tab = adminSession ? 'admin' : 'table', isAdmin = adminSession, showLogin = !adminSession, adminMode = adminSession, gate = false;
+let tab = adminSession ? 'admin' : 'table', isAdmin = adminSession, showLogin = !adminSession, adminMode = adminSession, gate = false, logoutLock = false;
 let confettiWeek = null, finalBusy = false, legacyFixBusy = false;
 
 function updateOnlineStatus() {
@@ -339,7 +339,7 @@ if (typeof firebase !== 'undefined' && FIREBASE_CONFIG.projectId) {
         mutate(() => { if (S.week && !S.week.done && S.week.holder) S.week.matches.forEach(m => { if (m.a === S.week.holder || m.b === S.week.holder) m.f = false; }); }).finally(() => { legacyFixBusy = false; });
       }
       // Restore a linked player's last section after Firestore has loaded.
-      if (!isRealAdmin() && me()) {
+      if (!isRealAdmin() && me() && !logoutLock) {
         try {
           const savedTab = localStorage.getItem(playerTabKey);
           const allowedTabs = ['table','games','rating','me','feed','contact'];
@@ -544,7 +544,9 @@ async function playerLogout() {
     p.tg=null; p.un=null;
   });
   if(ok){
-    showLogin=true; gate=false; tab='table';
+     logoutLock=true;
+     showLogin=true; gate=false; tab='table';
+     isAdmin=false; adminMode=false;
     try{localStorage.removeItem(playerTabKey);}catch(e){}
     render();
   }
@@ -728,6 +730,7 @@ async function submitPlayerCode(inputId, button) {
   try {
     const ok = await linkWithCode(code);
     if (ok) {
+      logoutLock = false;
       showLogin = false; gate = false; tab = 'me';
       try { localStorage.setItem(playerTabKey, 'me'); } catch (e) {}
       render();
@@ -746,7 +749,7 @@ async function submitPlayerCode(inputId, button) {
 }
 async function linkCode(button) { return submitPlayerCode('pc', button || document.getElementById('pc-login-button')); }
 function playerEnter() {
-  if (me()) { showLogin = false; tab = 'me'; render(); }
+  if (me() && !logoutLock) { showLogin = false; tab = 'me'; render(); }
   else { gate = true; render(); }
 }
 function adminEnter() { if (!isRealAdmin()) return; adminMode = true; showLogin = false; tab = 'admin'; render(); }
