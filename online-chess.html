@@ -35,9 +35,9 @@ h1{font:500 clamp(26px,4vw,38px)/1.1 Georgia,serif;margin:0 0 8px;letter-spacing
 </section>
 <section id="gamePanel" class="game-layout hidden" style="margin-top:18px">
  <div class="card board-card">
-  <div id="blackBar" class="playerbar"><div class="player"><div class="avatar">♚</div><div><div id="blackName" class="pname">Qora</div><div class="psub">QORA DONALAR</div></div></div><div id="blackClock" class="clock">30:00</div></div>
+  <div id="blackBar" class="playerbar"><div class="player"><div class="avatar">♚</div><div><div id="blackName" class="pname">Qora</div><div id="blackSub" class="psub">QORA DONALAR</div></div></div><div id="blackClock" class="clock">30:00</div></div>
   <div class="board-wrap"><div id="board"></div></div>
-  <div id="whiteBar" class="playerbar"><div class="player"><div class="avatar">♔</div><div><div id="whiteName" class="pname">Oq</div><div class="psub">OQ DONALAR · SIZ</div></div></div><div id="whiteClock" class="clock">30:00</div></div>
+  <div id="whiteBar" class="playerbar"><div class="player"><div class="avatar">♔</div><div><div id="whiteName" class="pname">Oq</div><div id="whiteSub" class="psub">OQ DONALAR</div></div></div><div id="whiteClock" class="clock">30:00</div></div>
   <div class="board-below"><span id="orientationLabel">Oq donalar pastda</span><span>SHAXMAT LIGA · 30+0</span></div>
  </div>
  <aside class="side">
@@ -112,6 +112,8 @@ h1{font:500 clamp(26px,4vw,38px)/1.1 Georgia,serif;margin:0 0 8px;letter-spacing
       $id("whiteBar").style.order=isWhite?"2":"0";
       $id("whiteName").textContent=isWhite?player.name:match.opponent;
       $id("blackName").textContent=isWhite?match.opponent:player.name;
+      $id("whiteSub").textContent="OQ DONALAR · "+(isWhite?"SIZ":"RAQIB");
+      $id("blackSub").textContent="QORA DONALAR · "+(isWhite?"RAQIB":"SIZ");
       if(socket) socket.close();
       const wsUrl=API_BASE.replace(/^http/,"ws")+"/ws/"+encodeURIComponent(gameState.id)+"?initData="+encodeURIComponent(initData);
       socket=new WebSocket(wsUrl);
@@ -124,7 +126,7 @@ h1{font:500 clamp(26px,4vw,38px)/1.1 Georgia,serif;margin:0 0 8px;letter-spacing
       if(!board) {
         board=Chessboard("board",{
           position:"start",draggable:true,orientation:myColor,
-          pieceTheme:piece=>"https://cdnjs.cloudflare.com/ajax/libs/chessboard.js/1.0.0/img/chesspieces/wikipedia/"+piece+".png",
+          pieceTheme:piece=>"https://cdn.jsdelivr.net/gh/oakmac/chessboardjs@1.0.0/website/img/chesspieces/wikipedia/"+piece+".png",
           onDragStart:(source,piece)=> {
             if(!gameState||gameState.status!=="active"||pending)return false;
             const pieceColor=piece.charAt(0)==="w"?"white":"black";
