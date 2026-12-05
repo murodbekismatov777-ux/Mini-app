@@ -280,12 +280,12 @@ async function mutate(fn) {
         tx.set(doc, patch, { merge: true });
         wrote = true;
       });
-      render(); if (wrote) toast('✅ Saqlandi');
+      render(); if (wrote) { toast('✅ Saqlandi'); maybeStartFinal(); }
       return wrote;
     }
     if (fn() === false) return false;
     try { localStorage.setItem('chessState', JSON.stringify(S)); } catch (e) {}
-    render(); toast('✅ Saqlandi');
+    render(); toast('✅ Saqlandi'); maybeStartFinal();
     return true;
   } catch (e) {
     alert(e && e.message && !e.code ? e.message : "⚠️ Serverga ulanib bo'lmadi. Qayta urinib ko'ring.");
@@ -379,7 +379,7 @@ function vote(matchId, v, isFinal) {
       m.r = voteToResult(m, m.votes[ids[0]], ids[0]);
       m.autoClosed = true;
     }
-  });
+  }).then(ok => { if (ok) maybeStartFinal(); });
 }
 function voteFinal(v) { vote('final', v, true); }
 
@@ -723,11 +723,11 @@ function matchHTML(m, isFinal) {
     if (!isFinal && !isMatchToday(m)) h += `<div class="mute" style="text-align:center;margin-top:10px;color:var(--warn)">🔒 Hali vaqt kelmagan (${DAYS[m.d]})</div>`;
     else {
       const my = m.votes && m.votes[mine.id], fn = isFinal ? v => `voteFinal('${v}')` : v => `vote('${m.id}','${v}')`;
-      h += `<div class="btns"><button class="bt g s ${my==='win'?'on':''}" onclick="${fn('win')}">${my==='win'?'✓ ':''}Men yutdim</button><button class="bt g s ${my==='draw'?'on':''}" onclick="${fn('draw')}">${my==='draw'?'✓ ':''}Durang</button><button class="bt g s ${my==='loss'?'on':''}" onclick="${fn('loss')}">${my==='loss'?'✓ ':''}Men yutqazdim</button></div>`;
+      h += isFinal ? `<div class="btns"><button class="bt g s ${my==='win'?'on':''}" onclick="${fn('win')}">Men yutdim</button><button class="bt g s ${my==='loss'?'on':''}" onclick="${fn('loss')}">Men yutqazdim</button></div><div class="mute">Finalda durang yo‘q — g‘olib aniqlanguncha o‘yin davom etadi.</div>` : `<div class="btns"><button class="bt g s ${my==='win'?'on':''}" onclick="${fn('win')}">${my==='win'?'✓ ':''}Men yutdim</button><button class="bt g s ${my==='draw'?'on':''}" onclick="${fn('draw')}">${my==='draw'?'✓ ':''}Durang</button><button class="bt g s ${my==='loss'?'on':''}" onclick="${fn('loss')}">${my==='loss'?'✓ ':''}Men yutqazdim</button></div>`;
       if (my) h += `<div class="mute" style="margin-top:6px;font-size:11px">Javobingizni o'zgartirishingiz mumkin</div>`;
     }
   }
-  if (isAdmin && !m.f) h += `<div class="btns">${[['a', short(m.a)+' yutdi'],['d','Durang'],['b', short(m.b)+' yutdi']].map(([k,t]) => `<button class="bt g s ${m.r===k?'on':''}" onclick="${isFinal ? `setFinalRes('${k}')` : `setRes('${m.id}','${k}')`}">${t}</button>`).join('')}</div>`;
+  if (isAdmin && !m.f) h += `<div class="btns">${(isFinal ? [['a', short(m.a)+' yutdi'],['b', short(m.b)+' yutdi']] : [['a', short(m.a)+' yutdi'],['d','Durang'],['b', short(m.b)+' yutdi']]).map(([k,t]) => `<button class="bt g s ${m.r===k?'on':''}" onclick="${isFinal ? `setFinalRes('${k}')` : `setRes('${m.id}','${k}')`}">${t}</button>`).join('')}</div>`;
   return h + '</div>';
 }
 
@@ -851,10 +851,15 @@ function vAdmin() {
   h += '<h2>Hafta</h2><div class="card">';
   if (!w) h += `<button class="bt" style="width:100%" onclick="newWeek()">1-haftani boshlash</button>`;
   else if (!w.done) {
-    let opts = '';
-    if (w.holder && P(w.holder)) opts += `<option value="${w.holder}">👑 ${esc(P(w.holder).name)} (Toj himoyachisi)</option>`;
-    st.forEach(r => opts += `<option value="${r.id}" ${top && top.id === r.id && !w.holder ? 'selected' : ''}>${esc(P(r.id).name)} (${fmt(r.pts)})</option>`);
-    h += `<div class="mute">${w.n}-hafta davom etmoqda.</div><select id="champ">${opts}</select><button class="bt" style="width:100%" onclick="finishWeek()">Yakunlash</button>`;
+    h += `<div class="mute">${w.n}-hafta davom etmoqda.</div>`;
+    if (w.final) {
+      const winner = w.final.r === 'a' ? w.final.a : w.final.r === 'b' ? w.final.b : null;
+      h += `<div class="card" style="margin-top:10px"><b>🏆 Final:</b> ${nm(w.final.a)} — ${nm(w.final.b)}<div class="mute" style="margin-top:6px">${winner ? 'G‘olib: ' + nm(winner) : 'Final hali yakunlanmagan.'}</div></div>`;
+      if (winner) h += `<button class="bt" style="width:100%" onclick="finishWeek()">Haftani yakunlash va chempionni tasdiqlash</button>`;
+    } else {
+      const pending = w.matches.filter(m => !m.f && !m.r).length;
+      h += `<div class="mute" style="margin-top:8px">Qolgan rasmiy o‘yinlar: ${pending}. Barchasi tugagach final avtomatik ochiladi.</div>`;
+    }
   } else h += `<div class="mute">${w.n}-hafta yakunlangan. Chempion: ${nm(w.champion)}</div><button class="bt" style="width:100%;margin-top:8px" onclick="newWeek()">${w.n+1}-haftani boshlash</button>`;
   h += `</div>`;
   h += `<h2>📢 E'lon yuborish</h2><div class="card"><div class="mute" style="margin-bottom:8px">Barcha o'yinchilar ko'radigan xabar yozing.</div><input id="adminPostText" maxlength="300" placeholder="Xabar matni..."><button class="bt" style="width:100%" onclick="sendAdminPost()">Yuborish</button></div>`;
