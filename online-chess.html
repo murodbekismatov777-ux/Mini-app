@@ -53,6 +53,7 @@ h1{font:500 clamp(26px,4vw,38px)/1.1 Georgia,serif;margin:0 0 8px;letter-spacing
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chessboard-js/1.0.0/chessboard-1.0.0.min.js"></script>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>
 (() => {
   // Deploy qilingach, bu manzilni yangi Render online-chess service URL'iga almashtiramiz.
@@ -112,7 +113,7 @@ h1{font:500 clamp(26px,4vw,38px)/1.1 Georgia,serif;margin:0 0 8px;letter-spacing
       socket.onmessage=event=>{
         const msg=JSON.parse(event.data);
         if(msg.type==="state"||msg.type==="clock") updateGame(msg.game);
-        if(msg.type==="error"){pending=false;notice(msg.message);if(gameState)board.position(gameState.fen);}
+        if(msg.type==="error"){pending=false;notice(msg.message);if(gameState){chess.load(gameState.fen);board.position(gameState.fen);}}
       };
       socket.onclose=()=>{if(gameState&&gameState.status!=="finished")setStatus("Aloqa uzildi. Internetni tekshirib, qayta ulaning.", "wait");};
       if(!board) {
