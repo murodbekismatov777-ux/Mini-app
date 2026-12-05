@@ -527,7 +527,7 @@ async function submitPlayerCode(inputId, button) {
   const status = document.getElementById('login-status');
   if (!input) { if (status) status.textContent = "Kod maydoni topilmadi. Sahifani yangilang."; return; }
   const code = String(input.value || '').trim();
-  if (!/^\\d{4}$/.test(code)) {
+  if (!/^\d{4}$/.test(code)) {
     if (status) status.textContent = "Iltimos, 4 xonali kodni to‘liq kiriting.";
     else alert("Iltimos, 4 xonali kodni to‘liq kiriting.");
     input.focus(); return;
