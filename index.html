@@ -233,6 +233,7 @@ details summary{padding:9px 11px;border-radius:8px;background:#143431;font-size:
 .avatar-choice:active{transform:scale(.96)}
 .avatar-save{width:100%;margin-top:9px;min-height:36px;padding:8px 12px!important}
 nav button b{font-family:Georgia,serif}
+.nav-sticker{width:25px;height:25px;display:block;margin:0 auto 3px;overflow:visible;filter:drop-shadow(0 1px 1px #0006)}.nav-sticker .st{stroke:#d9c99e;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;fill:#274b47}.nav-sticker .gold{stroke:#f0c96d;stroke-width:1.65;stroke-linejoin:round;fill:#c89436}.nav-sticker .light{stroke:#e7e0ce;stroke-width:1.65;stroke-linejoin:round;fill:#9eaaa0}nav button.on .nav-sticker{filter:drop-shadow(0 0 4px #e9bd5a55)}.avatar-options{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.avatar-choice{height:58px;display:grid;place-items:center;padding:5px}.avatar-choice svg{width:38px;height:42px;display:block;filter:drop-shadow(0 2px 1px #0005)}.avatar-current{width:46px;height:46px}.avatar-current svg{width:34px;height:38px}.player-sticker{width:34px;height:38px;vertical-align:middle;margin-right:6px;filter:drop-shadow(0 2px 1px #0005)}.hero .player-sticker{width:43px;height:47px;margin-right:7px}
 </style>
 </head>
 <body>
@@ -406,7 +407,25 @@ async function mutate(fn) {
 const P = id => S.players.find(p => p.id === id);
 const me = () => S.players.find(p => p.tg === MY_TG);
 const crowns = id => S.history.filter(h => h.champion === id).length;
-const nm = id => { const p = P(id); const av=p&&['♔','♕','♖','♗','♘','♙'].includes(p.avatar)?p.avatar:'♘'; return p ? `${av} ${esc(p.name)}`.trim() : '—'; };
+
+const AVATAR_IDS=['king','queen','rook','bishop','knight','pawn','falcon','lion','wolf','eagle','shield','star'];
+function avatarArt(id,cls='player-sticker'){
+ const g={king:'♔',queen:'♕',rook:'♖',bishop:'♗',knight:'♘',pawn:'♙',falcon:'♜',lion:'♛',wolf:'♞',eagle:'♕',shield:'⬟',star:'✦'}[id]||'♘';
+ return `<svg class="${cls}" viewBox="0 0 48 52" aria-hidden="true"><path d="M24 2.8 43 10v14.2c0 11.8-7.7 19.8-19 25C12.7 44 5 36 5 24.2V10Z" fill="#173b38" stroke="#d9b45f" stroke-width="2.1"/><path d="M24 7 38.5 12.5v11.2c0 9.4-5.8 16.1-14.5 20.6-8.7-4.5-14.5-11.2-14.5-20.6V12.5Z" fill="#315b53" stroke="#f0dfb4"/><text x="24" y="34" text-anchor="middle" font-size="25" font-family="Georgia,serif" font-weight="bold" fill="#f5d58d" stroke="#5e431c" stroke-width=".65" paint-order="stroke">${g}</text><path d="M13 13 17 11M31 11l4 2" stroke="#fff2c9" stroke-width="1.2" stroke-linecap="round"/></svg>`;
+}
+function navSticker(key){
+ const p={
+ table:'<path class="gold" d="M24 5 29 15l11 1.6-8 7.8 1.9 11L24 30l-9.9 5.4 1.9-11-8-7.8L19 15Z"/>',
+ games:'<path class="light" d="M24 7c-3 0-5 2-5 5v7l-5 6 3 3 5-4h4l5 4 3-3-5-6v-7c0-3-2-5-5-5Z"/><path class="st" d="M18 42h12l-2-12h-8Z"/>',
+ rating:'<path class="gold" d="m24 4 5 10 11 1.5-8 7.7 2 11L24 29l-10 5.2 2-11-8-7.7L19 14Z"/>',
+ me:'<circle class="light" cx="24" cy="15" r="8"/><path class="st" d="M9 41c1-9 7-14 15-14s14 5 15 14v3H9Z"/><path d="M19 15h.1m9 0h.1" stroke="#263e3a" stroke-width="2.5" stroke-linecap="round"/>',
+ feed:'<path class="light" d="M10 8h25v31H10z"/><path class="st" d="M15 14h15M15 20h15M15 26h15M15 32h10"/><path class="gold" d="M7 12v29h24"/>',
+ contact:'<path class="light" d="M7 10h34v24H23l-9 8v-8H7Z"/><path class="st" d="M15 21h.1m9 0h.1m9 0h.1" stroke-width="4"/>',
+ admin:'<rect class="gold" x="11" y="22" width="26" height="20" rx="4"/><path class="st" d="M16 22v-7a8 8 0 0 1 16 0v7"/>'
+ };
+ return `<svg class="nav-sticker" viewBox="0 0 48 48" aria-hidden="true">${p[key]||p.table}</svg>`;
+}
+const nm = id => { const p=P(id); return p ? avatarArt(p.avatar)+' '+esc(p.name) : '—'; };
 const short = (id, n = 9) => { const p = P(id); return p ? esc([...p.name].slice(0, n).join('')) : '—'; };
 const shuffle = a => { a = a.slice(); for (let i = a.length-1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; };
 const isRealAdmin = () => MY_TG === String(ADMIN_TG_ID);
@@ -580,7 +599,7 @@ function addPlayer() {
   mutate(() => {
     if (S.players.length >= MAX_PLAYERS) throw new Error("Maksimum " + MAX_PLAYERS + " ta o'yinchi");
     let code; do code = String(Math.floor(1000 + Math.random()*9000)); while (S.players.some(p => p.code === code));
-    S.players.push({ id: 'p' + Date.now().toString(36), name: name.slice(0, 24), code, tg: null, avatar: '♘' });
+    S.players.push({ id: 'p' + Date.now().toString(36), name: name.slice(0, 24), code, tg: null, avatar: 'knight' });
   });
 }
 function delPlayer(id) {
@@ -936,7 +955,8 @@ function vCabinet() {
   h += `<div class="card forma-card"><div class="row"><b style="color:var(--gold)">♟ So‘nggi forma</b><span class="sp"></span><span class="mute">Oxirgi 5 natija</span></div><div class="forma-track">${formaItems.join('')}</div></div>`;
   const freq = Object.entries(stats.opponents).map(([id, o]) => [id, o.w + o.l + o.d]).sort((a, b) => b[1] - a[1])[0];
   h += `<div class="card"><div class="mute" style="margin-bottom:10px;font-weight:600;color:var(--gold)">📊 Butun tarixdagi statistikam</div><div class="row" style="justify-content:space-between;text-align:center;margin-bottom:12px"><div><div style="font-size:20px;font-weight:800">${total}</div><div class="mute" style="font-size:11px">Jami</div></div><div><div style="font-size:20px;font-weight:800;color:var(--win)">${stats.wins}</div><div class="mute" style="font-size:11px">G'alaba</div></div><div><div style="font-size:20px;font-weight:800;color:var(--gold)">${stats.draws}</div><div class="mute" style="font-size:11px">Durang</div></div><div><div style="font-size:20px;font-weight:800;color:var(--lose)">${stats.losses}</div><div class="mute" style="font-size:11px">Mag'lubiyat</div></div></div><div class="row" style="border-top:1px solid var(--line);padding-top:10px"><span class="sp mute">G'alaba foizi:</span><b>${total ? Math.round(stats.wins / total * 100) : 0}%</b></div>${freq ? `<div class="row" style="margin-top:6px"><span class="sp mute">Eng ko'p raqib:</span><b>${nm(freq[0])} (${freq[1]})</b></div>` : ''}${stats.worstOpp ? `<div class="row" style="margin-top:6px"><span class="sp mute">Eng og'ir raqib:</span><b>${nm(stats.worstOpp)}</b></div>` : ''}${stats.bestOpp ? `<div class="row" style="margin-top:6px"><span class="sp mute">Eng ko'p yutgan raqib:</span><b>${nm(stats.bestOpp)}</b></div>` : ''}</div>`;
-  h += `<div class="card avatar-card"><div class="row avatar-heading"><div><b>O‘yinchi belgisi</b><div class="mute">Shaxmat donangizni tanlang</div></div><span class="sp"></span><span class="avatar-current">${['♔','♕','♖','♗','♘','♙'].includes(mine.avatar) ? mine.avatar : '♘'}</span></div><input type="hidden" id="av" value="${['♔','♕','♖','♗','♘','♙'].includes(mine.avatar) ? mine.avatar : '♘'}"><div class="avatar-options">${['♔','♕','♖','♗','♘','♙'].map((e,i) => `<button type="button" class="avatar-choice ${(mine.avatar===e || (!['♔','♕','♖','♗','♘','♙'].includes(mine.avatar) && e==='♘'))?'selected':''}" aria-label="Shaxmat belgisi ${i+1}" onclick="chooseAvatar('${e}',this)">${e}</button>`).join('')}</div><button class="bt avatar-save" onclick="saveAvatar()">Belgini saqlash</button></div>`;
+  const selectedAvatar=AVATAR_IDS.includes(mine.avatar)?mine.avatar:'knight';
+  h += `<div class="card avatar-card"><div class="row avatar-heading"><div><b>O‘yinchi belgisi</b><div class="mute">12 ta maxsus chizilgan belgi</div></div><span class="sp"></span><span class="avatar-current">${avatarArt(selectedAvatar,'')}</span></div><input type="hidden" id="av" value="${selectedAvatar}"><div class="avatar-options">${AVATAR_IDS.map((e,i)=>`<button type="button" class="avatar-choice ${selectedAvatar===e?'selected':''}" aria-label="Belgi ${i+1}" onclick="chooseAvatar('${e}',this)">${avatarArt(e,'')}</button>`).join('')}</div><button class="bt avatar-save" onclick="saveAvatar()">Belgini saqlash</button></div>`;
   if (w && w.holder === mine.id) h += `<div class="toj-banner"><h3>👑 Siz Toj Egasisiz!</h3><p>Finalda tojingizni himoya qilasiz.</p></div>`;
   if (stats.badges.length) h += `<div class="card"><div class="mute" style="margin-bottom:6px">Nishonlar</div>${stats.badges.map(b => `<span class="badge">${b.i} ${b.t}</span>`).join('')}</div>`;
   if (stats.streak >= 2) h += `<div class="card row"><span style="font-size:24px">🔥</span><div class="sp"><b>Seriya: ${stats.streak}</b></div></div>`;
@@ -1023,7 +1043,7 @@ function setMaintenance(enable) {
 }
 
 /* ---------- Render ---------- */
-const TABS = [['table','🏆','Jadval'],['games','♟',"O'yinlar"],['rating','👑','Tojlar'],['me','♙','Kabinet'],['feed','📰','Yangilik'],['contact','💬','Murojaat'],['admin','🔒','Admin']];
+const TABS = [['table','cup','Jadval'],['games','pawn',"O'yinlar"],['rating','crown','Tojlar'],['me','user','Kabinet'],['feed','news','Yangilik'],['contact','message','Murojaat'],['admin','lock','Admin']];
 function render() {
   if (S.maintenance && !isRealAdmin()) {
     $('#sub').textContent = 'Texnik ishlar'; $('#nav').innerHTML = '';
@@ -1045,7 +1065,7 @@ function render() {
   $('#nav').innerHTML = tabs.map(([k, i, t]) => {
     const action = k === 'feed' ? 'openFeed()' : "tab='" + k + "';render()";
     const badge = k === 'feed' && unreadPostCount() ? '<span class="nav-badge">' + Math.min(unreadPostCount(),99) + '</span>' : '';
-    return '<button class="' + (tab===k?'on':'') + '" onclick="' + action + '"><b>' + i + badge + '</b>' + t + '</button>';
+    return '<button class="' + (tab===k?'on':'') + '" onclick="' + action + '"><b>' + navSticker(k) + badge + '</b>' + t + '</button>';
   }).join('');
   $('#app').innerHTML = { table:vTable, games:() => vGames(false), rating:vRating, me:vCabinet, feed:vFeed, contact:vContact, admin:vAdmin }[tab]();
   if (tab === 'table' && S.week && S.week.done && confettiWeek !== S.week.n) { confettiWeek = S.week.n; confetti(); }
