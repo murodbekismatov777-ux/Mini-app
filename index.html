@@ -522,20 +522,44 @@ async function linkWithCode(c) {
     if (tgUser && tgUser.username) p.un = tgUser.username;
   });
 }
-async function linkCode() {
-  const ok = await linkWithCode($('#pc').value.trim());
-  if (ok) { showLogin = false; gate = false; tab = 'me'; render(); }
+async function submitPlayerCode(inputId, button) {
+  const input = document.getElementById(inputId);
+  const status = document.getElementById('login-status');
+  if (!input) { if (status) status.textContent = "Kod maydoni topilmadi. Sahifani yangilang."; return; }
+  const code = String(input.value || '').trim();
+  if (!/^\\d{4}$/.test(code)) {
+    if (status) status.textContent = "Iltimos, 4 xonali kodni to‘liq kiriting.";
+    else alert("Iltimos, 4 xonali kodni to‘liq kiriting.");
+    input.focus(); return;
+  }
+  if (button) { button.disabled = true; button.textContent = "Tekshirilmoqda…"; }
+  if (status) status.textContent = "Kod tekshirilmoqda…";
+  try {
+    const ok = await linkWithCode(code);
+    if (ok) {
+      showLogin = false; gate = false; tab = 'me';
+      try { localStorage.setItem(playerTabKey, 'me'); } catch (e) {}
+      render();
+    } else if (status) {
+      status.textContent = "Kirish amalga oshmadi. Internetni tekshirib, qayta urinib ko‘ring.";
+    }
+  } catch (e) {
+    if (status) status.textContent = "Xatolik: " + (e && e.message ? e.message : "Qayta urinib ko‘ring.");
+    else alert(e && e.message ? e.message : "Kirishda xatolik yuz berdi.");
+  } finally {
+    if (button && document.body.contains(button)) {
+      button.disabled = false;
+      button.textContent = "Kirish";
+    }
+  }
 }
+async function linkCode(button) { return submitPlayerCode('pc', button || document.getElementById('pc-login-button')); }
 function playerEnter() {
-  if (me()) { showLogin = false; tab = 'me'; render(); }   // allaqachon ulangan bo'lsa kod so'ramaydi
+  if (me()) { showLogin = false; tab = 'me'; render(); }
   else { gate = true; render(); }
 }
 function adminEnter() { if (!isRealAdmin()) return; adminMode = true; showLogin = false; tab = 'admin'; render(); }
-async function gateSubmit() {
-  const input = $('#gc');
-  const ok = await linkWithCode(input ? input.value.trim() : '');
-  if (ok) { gate = false; showLogin = false; tab = 'me'; render(); }
-}
+async function gateSubmit(button) { return submitPlayerCode('gc', button || document.getElementById('gc-login-button')); }
 
 /* ---------- Statistika ---------- */
 function playedMatches() { // xronologik tartibda, faqat tugagan va do'stona bo'lmaganlar
@@ -632,8 +656,9 @@ function vLogin() {
 function vGate() {
   return `<div class="login-screen"><div class="logo">🔑</div><h1>Kabinet kodi</h1>
   <div class="mute" style="text-align:center">Admin bergan 4 xonali shaxsiy kodni kiriting</div>
-  <input id="gc" inputmode="numeric" maxlength="4" placeholder="••••" style="text-align:center;font-size:22px;letter-spacing:8px">
-  <button class="bt" onclick="gateSubmit()">Kirish</button>
+  <input id="gc" type="tel" inputmode="numeric" autocomplete="one-time-code" maxlength="4" placeholder="••••" style="text-align:center;font-size:22px;letter-spacing:8px" onkeydown="if(event.key==='Enter')gateSubmit(document.getElementById('gc-login-button'))">
+  <div id="login-status" class="mute" role="status" aria-live="polite" style="min-height:18px;text-align:center;font-size:12px"></div>
+  <button id="gc-login-button" type="button" class="bt" onclick="gateSubmit(this)">Kirish</button>
   <button class="bt g" onclick="gate=false;render()">‹ Orqaga</button></div>`;
 }
 
@@ -745,7 +770,7 @@ function vRating() {
 
 function vCabinet() {
   const mine = me();
-  if (!mine) return `<h2>Kabinetga kirish</h2><div class="card"><div class="mute">Admin bergan 4 xonali shaxsiy kodni kiriting.</div><input id="pc" inputmode="numeric" maxlength="4" placeholder="Shaxsiy kod"><button class="bt" style="width:100%" onclick="linkCode()">Kirish</button></div>`;
+  if (!mine) return `<h2>Kabinetga kirish</h2><div class="card"><div class="mute">Admin bergan 4 xonali shaxsiy kodni kiriting.</div><input id="pc" type="tel" inputmode="numeric" autocomplete="one-time-code" maxlength="4" placeholder="Shaxsiy kod" onkeydown="if(event.key==='Enter')linkCode(document.getElementById('pc-login-button'))"><div id="login-status" class="mute" role="status" aria-live="polite" style="min-height:18px;text-align:center;font-size:12px"></div><button id="pc-login-button" type="button" class="bt" style="width:100%" onclick="linkCode(this)">Kirish</button></div>`;
   const rows = standings(), pos = rows.findIndex(r => r.id === mine.id), r = rows[pos], w = S.week, stats = playerStats(mine.id);
   const total = stats.wins + stats.draws + stats.losses;
   let h = `<div class="card hero"><div class="mute">Salom,</div><div style="font-size:24px;font-weight:800">${nm(mine.id)}</div><div class="crown" style="font-size:28px;margin-top:6px">${crownBadge(mine.id)}</div><div class="mute">Jami tojlar: ${crowns(mine.id)}</div></div>`;
