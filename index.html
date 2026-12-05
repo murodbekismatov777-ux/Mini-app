@@ -508,24 +508,32 @@ function maybeStartFinal() {
 
 /* Linklash (kod bilan) */
 async function linkWithCode(c) {
+  c = String(c || '').replace(/\D/g, '').slice(0, 4);
   if (!/^\d{4}$/.test(c)) { alert("4 xonali kodni kiriting"); return false; }
+  // Treat an already-linked code as a successful login (no Firestore write needed).
+  const alreadyLinked = S.players.find(x => String(x.code) === c);
+  if (alreadyLinked && alreadyLinked.tg === MY_TG) return true;
   return mutate(() => {
-    const p = S.players.find(x => x.code === c);
-    if (!p) throw new Error("Kod noto'g'ri");
-    if (p.tg && p.tg !== MY_TG) throw new Error("Bu kod boshqa hisobga ulangan. Admin bilan bog'laning.");
-    if (S.players.some(x => x.tg === MY_TG && x.id !== p.id)) throw new Error("Siz allaqachon boshqa o'yinchiga ulangansiz.");
+    const p = S.players.find(x => String(x.code) === c);
+    if (!p) throw new Error("Kod topilmadi. Admin bergan kodni tekshiring.");
+    if (p.tg && p.tg !== MY_TG) throw new Error("Bu kod boshqa Telegram hisobiga ulangan. Admin bilan bog'laning.");
+    if (S.players.some(x => x.tg === MY_TG && x.id !== p.id)) throw new Error("Bu Telegram hisobida boshqa o'yinchi allaqachon ulangan.");
     p.tg = MY_TG;
     if (tgUser && tgUser.username) p.un = tgUser.username;
   });
 }
-async function linkCode() { await linkWithCode($('#pc').value.trim()); }
+async function linkCode() {
+  const ok = await linkWithCode($('#pc').value.trim());
+  if (ok) { showLogin = false; gate = false; tab = 'me'; render(); }
+}
 function playerEnter() {
   if (me()) { showLogin = false; tab = 'me'; render(); }   // allaqachon ulangan bo'lsa kod so'ramaydi
   else { gate = true; render(); }
 }
 function adminEnter() { if (!isRealAdmin()) return; adminMode = true; showLogin = false; tab = 'admin'; render(); }
 async function gateSubmit() {
-  const ok = await linkWithCode(($('#gc').value || '').trim());
+  const input = $('#gc');
+  const ok = await linkWithCode(input ? input.value.trim() : '');
   if (ok) { gate = false; showLogin = false; tab = 'me'; render(); }
 }
 
