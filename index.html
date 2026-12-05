@@ -195,7 +195,7 @@ let adminSession = false;
 try { adminSession = isRealAdminSafe() && localStorage.getItem(adminSessionKey) === '1'; } catch (e) {}
 function isRealAdminSafe() { return MY_TG === String(ADMIN_TG_ID); }
 let tab = adminSession ? 'admin' : 'table', isAdmin = adminSession, showLogin = !adminSession, adminMode = adminSession, gate = false;
-let confettiWeek = null, finalBusy = false;
+let confettiWeek = null, finalBusy = false, legacyFixBusy = false;
 
 function updateOnlineStatus() {
   const b = document.getElementById('offline-banner');
@@ -227,6 +227,11 @@ if (typeof firebase !== 'undefined' && FIREBASE_CONFIG.projectId) {
     doc.onSnapshot(d => {
       dbWarn('');
       S = Object.assign(DEF(), d.exists ? d.data() : {});
+      // Old releases marked the reigning champion's league matches as friendly. Correct those active fixtures once.
+      if (!legacyFixBusy && S.week && !S.week.done && S.week.holder && S.week.matches.some(m => m.f && (m.a === S.week.holder || m.b === S.week.holder))) {
+        legacyFixBusy = true;
+        mutate(() => { if (S.week && !S.week.done && S.week.holder) S.week.matches.forEach(m => { if (m.a === S.week.holder || m.b === S.week.holder) m.f = false; }); }).finally(() => { legacyFixBusy = false; });
+      }
       // Restore a linked player's last section after Firestore has loaded.
       if (!isRealAdmin() && me()) {
         try {
@@ -333,7 +338,7 @@ function standings() {
   });
   const h2h = (x, y) => { const m = w.matches.find(m => !m.f && m.r && ((m.a===x&&m.b===y)||(m.a===y&&m.b===x)));
     if (!m || m.r === 'd') return 0; return (m.r === 'a') === (m.a === x) ? 1 : -1; };
-  return Object.values(rows).sort((x, y) => y.pts - x.pts || h2h(x.id, y.id) || y.g - x.g || x.id.localeCompare(y.id));
+  return Object.values(rows).sort((x, y) => y.pts - x.pts || -h2h(x.id, y.id) || y.g - x.g || x.id.localeCompare(y.id));
 }
 
 const fmt = v => v % 1 ? String(v).replace('.', ',') : String(v);
@@ -420,13 +425,14 @@ function challenge(oppId) {
 
 /* ---------- Admin amallari ---------- */
 function resolveDispute(matchId, result) {
-  mutate(() => { const m = S.week && S.week.matches.find(x => x.id === matchId); if (!m) return false; m.r = result; m.disputeResolved = true; }).then(ok => { if (ok) maybeStartFinal(); });
+  mutate(() => { const w = S.week, m = w && w.matches.find(x => x.id === matchId); if (!m) return false; m.r = result; m.disputeResolved = true; if (w.final) w.final = null; }).then(ok => { if (ok) maybeStartFinal(); });
 }
 function setRes(id, k) {
   mutate(() => {
     const m = S.week && S.week.matches.find(x => x.id === id); if (!m) return false;
     m.r = m.r === k ? null : k;
     if (m.r) m.disputeResolved = true; else m.votes = {};
+    if (S.week.final) S.week.final = null;
   }).then(ok => { if (ok) maybeStartFinal(); });
 }
 function setFinalRes(k) {
