@@ -1066,6 +1066,10 @@ function vAdmin() {
     body=panel('Boshqaruv',card(`<div class="row"><b>Shaxmat Liga boshqaruvi</b><span class="sp"></span><span class="tag win">ADMIN</span></div><div class="mute" style="margin-top:8px">Quyidagi bo‘limlardan keraklisini tanlang. O‘yinchilar bu boshqaruv menyusini ko‘rmaydi.</div>`));
     body+=panel('Texnik rejim',card(`<div class="row"><b>${maintenanceOn?'Yoqilgan':'O‘chiq'}</b><span class="sp"></span><span class="tag ${maintenanceOn?'warn':'win'}">${maintenanceOn?'YOQILGAN':'ODATIY'}</span></div><button class="bt" style="width:100%;margin-top:9px" onclick="setMaintenance(${!maintenanceOn})">${maintenanceOn?'Texnik rejimni o‘chirish':'Texnik rejimni yoqish'}</button>`));
     body+=panel('Haftalik holat',card(!w?`<div class="mute">Hali hafta boshlanmagan.</div><button class="bt" style="width:100%;margin-top:8px" onclick="newWeek()">1-haftani boshlash</button>`:w.done?`<div class="mute">${w.n}-hafta yakunlangan. Chempion: <b>${nm(w.champion)}</b></div><button class="bt" style="width:100%;margin-top:8px" onclick="newWeek()">${w.n+1}-haftani boshlash</button>`:`<div class="mute">${w.n}-hafta davom etmoqda.</div><div class="mute" style="margin-top:6px">Qolgan rasmiy o‘yinlar: ${w.matches.filter(m=>!m.f&&!m.r).length}</div>${w.final&&w.final.r?'<button class="bt" style="width:100%;margin-top:9px" onclick="finishWeek()">Haftani yakunlash va chempionni tasdiqlash</button>':''}`));
+     body+=panel('Qo‘shimcha boshqaruv',`<div class="grid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+       <button class="bt g" style="width:100%;min-height:64px" onclick="tab='admin-system';render()"><span style="font-size:18px">◉</span><br>Tizim holati</button>
+       <button class="bt g" style="width:100%;min-height:64px" onclick="tab='admin-stats';render()"><span style="font-size:18px">▥</span><br>Liga statistikasi</button>
+     </div>`);
   } else if(section==='admin-games'){
     body=panel('O‘yinlar ro‘yxati',card(w?`<div class="row"><b>${w.n}-hafta</b><span class="sp"></span><span class="tag">${w.done?'Yakunlangan':'Davom etmoqda'}</span></div><div class="mute" style="margin:7px 0">Juftliklar, o‘yin kunlari va natijalar. Natijalarni tekshirish uchun har bir uchrashuvni ko‘ring.</div>`+vGames(false):'<div class="empty">Hali hafta boshlanmagan.</div>'));
     if(w&&w.final) body+=panel('Chempionlik finali',card(matchHTML(w.final,true)));
@@ -1099,7 +1103,7 @@ function setMaintenance(enable) {
 
 /* ---------- Render ---------- */
 const PLAYER_TABS = [['table','cup','Jadval'],['games','pawn',"O'yinlar"],['rating','crown','Tojlar'],['me','user','Kabinet'],['feed','news','Yangilik'],['contact','message','Murojaat']];
-const ADMIN_TABS = [['admin','lock','Boshqaruv'],['admin-games','pawn','O‘yinlar'],['admin-disputes','shield','Nizolar'],['admin-final','crown','Final'],['admin-players','users','O‘yinchilar'],['admin-announcements','news','E’lonlar'],['admin-system','activity','Tizim holati'],['admin-stats','chart','Liga statistikasi']];
+const ADMIN_TABS = [['admin','lock','Boshqaruv'],['admin-games','pawn','O‘yinlar'],['admin-disputes','shield','Nizolar'],['admin-final','crown','Final'],['admin-players','users','O‘yinchilar'],['admin-announcements','news','E’lonlar']];
 function render() {
   if (S.maintenance && !isRealAdmin()) {
     $('#sub').textContent = 'Texnik ishlar'; $('#nav').innerHTML = '';
@@ -1118,7 +1122,7 @@ function render() {
   const canAdmin = isRealAdmin() && adminMode;
   if (tab === 'admin' && !canAdmin) tab = 'table';
   const tabs = canAdmin ? ADMIN_TABS : PLAYER_TABS;
-  if (canAdmin && !ADMIN_TABS.some(x=>x[0]===tab)) tab = 'admin';
+  if (canAdmin && !ADMIN_TABS.some(x=>x[0]===tab) && !['admin-system','admin-stats'].includes(tab)) tab = 'admin';
   if (!canAdmin && (tab === 'admin' || tab.startsWith('admin-'))) tab = 'table';
   $('#nav').innerHTML = tabs.map(([k, i, t]) => {
     const action = k === 'feed' ? 'openFeed()' : "tab='" + k + "';render()";
