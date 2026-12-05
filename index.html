@@ -336,9 +336,24 @@ function standings() {
     else if (m.r === 'b') { B.g++; B.pts += 1; A.m++; }
     else { A.d++; B.d++; A.pts += .5; B.pts += .5; }
   });
-  const h2h = (x, y) => { const m = w.matches.find(m => !m.f && m.r && ((m.a===x&&m.b===y)||(m.a===y&&m.b===x)));
-    if (!m || m.r === 'd') return 0; return (m.r === 'a') === (m.a === x) ? 1 : -1; };
-  return Object.values(rows).sort((x, y) => y.pts - x.pts || -h2h(x.id, y.id) || y.g - x.g || x.id.localeCompare(y.id));
+  const miniTableScore = (id, tiedPoints) => {
+    let score = 0;
+    w.matches.forEach(m => {
+      if (m.f || !m.r || (m.a !== id && m.b !== id)) return;
+      const opponentId = m.a === id ? m.b : m.a;
+      const opponent = rows[opponentId];
+      if (!opponent || opponent.pts !== tiedPoints) return;
+      if (m.r === 'd') score += 0.5;
+      else if ((m.r === 'a' && m.a === id) || (m.r === 'b' && m.b === id)) score += 1;
+    });
+    return score;
+  };
+  return Object.values(rows).sort((x, y) =>
+    y.pts - x.pts ||
+    miniTableScore(y.id, x.pts) - miniTableScore(x.id, x.pts) ||
+    y.g - x.g ||
+    x.id.localeCompare(y.id)
+  );
 }
 
 const fmt = v => v % 1 ? String(v).replace('.', ',') : String(v);
