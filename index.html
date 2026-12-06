@@ -140,7 +140,7 @@ button:focus-visible{outline:2px solid var(--gold-hi);outline-offset:3px}
 .forma-item.empty{color:var(--mute);border-style:dashed}
 .forma-label{font-size:11px;font-weight:800;letter-spacing:.04em}
 button{position:relative}
-button.is-loading{pointer-events:none!important;color:transparent!important;text-shadow:none!important;cursor:wait!important}
+button.is-loading,button.bt.is-loading,nav button.is-loading{pointer-events:none!important;color:transparent!important;text-shadow:none!important;cursor:wait!important}
 button.is-loading *{opacity:0!important}
 button.is-loading::after{content:"";position:absolute;left:50%;top:50%;width:15px;height:15px;margin:-8px 0 0 -8px;border:2px solid #ffffff55;border-top-color:var(--gold-hi);border-right-color:var(--gold-hi);border-radius:50%;animation:buttonSpin .68s linear infinite;z-index:10}
 @keyframes buttonSpin{to{transform:rotate(360deg)}}
@@ -251,6 +251,11 @@ details summary{padding:9px 11px;border-radius:8px;background:#143431;font-size:
 nav button b{font-family:Georgia,serif}
 .nav-sticker{width:25px;height:25px;display:block;margin:0 auto 3px;overflow:visible;filter:drop-shadow(0 1px 1px #0006)}.nav-sticker .st{stroke:#d9c99e;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;fill:#274b47}.nav-sticker .gold{stroke:#f0c96d;stroke-width:1.65;stroke-linejoin:round;fill:#c89436}.nav-sticker .light{stroke:#e7e0ce;stroke-width:1.65;stroke-linejoin:round;fill:#9eaaa0}nav button.on .nav-sticker{filter:drop-shadow(0 0 4px #e9bd5a55)}.avatar-options{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.avatar-choice{height:58px;display:grid;place-items:center;padding:5px}.avatar-choice svg{width:38px;height:42px;display:block;filter:drop-shadow(0 2px 1px #0005)}.avatar-current{width:46px;height:46px}.avatar-current svg{width:34px;height:38px}.player-sticker{width:34px;height:38px;vertical-align:middle;margin-right:6px;filter:drop-shadow(0 2px 1px #0005)}.hero .player-sticker{width:43px;height:47px;margin-right:7px}
 .nav-sticker .st{stroke-width:1.05;stroke-linecap:round;stroke-linejoin:round;fill:none}.nav-sticker .gold{stroke:#e5c77f;stroke-width:1.05;stroke-linejoin:round;fill:#c69a4b}.nav-sticker .light{stroke:#c8d0c3;stroke-width:1.05;stroke-linejoin:round;fill:#78938a}.nav-sticker{filter:drop-shadow(0 1px 1px #0003)}.avatar-choice svg{filter:none}.player-sticker{filter:none}.avatar-current svg{filter:none}.avatar-choice{border-width:1px}.avatar-choice.selected{box-shadow:inset 0 0 0 1px #d9ad5022}
+/* Natija ovozlari — aniq, premium va bir-biridan farqli */
+.btns.vote-actions .bt.vote-win{background:linear-gradient(145deg,#234b3c,#183b32)!important;color:#bce8c7!important;border:1px solid #78b98a99!important;box-shadow:inset 0 1px 0 #ffffff12,0 2px 7px #0002!important}
+.btns.vote-actions .bt.vote-draw{background:linear-gradient(145deg,#39443e,#263632)!important;color:#e8dfc8!important;border:1px solid #b4a47a77!important;box-shadow:inset 0 1px 0 #ffffff12,0 2px 7px #0002!important}
+.btns.vote-actions .bt.vote-loss{background:linear-gradient(145deg,#593832,#402b29)!important;color:#f0c0b7!important;border:1px solid #cf817599!important;box-shadow:inset 0 1px 0 #ffffff12,0 2px 7px #0002!important}
+.btns.vote-actions .bt.vote-win.on,.btns.vote-actions .bt.vote-draw.on,.btns.vote-actions .bt.vote-loss.on{border-color:var(--gold-hi)!important;box-shadow:inset 0 0 0 1px #e8c77f33,0 0 0 1px #d9ad5033!important}
 </style>
 </head>
 <body>
@@ -326,7 +331,7 @@ window.addEventListener('offline', updateOnlineStatus);
 setTimeout(updateOnlineStatus, 100);
 
 function dbWarn(t) { $('#dbwarn').innerHTML = t ? `<div style="background:#e57f6e22;color:var(--lose);padding:10px 14px;font-size:13px;text-align:center">${esc(t)}</div>` : ''; }
-function busy() { const a = document.activeElement; return !!a && (a.tagName === 'INPUT' || a.tagName === 'SELECT'); }
+function busy() { const a = document.activeElement; return !!a && (a.tagName === 'INPUT' || a.tagName === 'SELECT' || a.tagName === 'TEXTAREA'); }
 let lastClickedButton = null;
 const heldLoadingButtons = new WeakSet();
 function holdButtonLoading(button) {
