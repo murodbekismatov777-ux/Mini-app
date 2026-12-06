@@ -308,6 +308,39 @@ nav button{flex:1 1 25%;min-width:0;max-width:140px;font-size:11px}
 nav button .nav-sticker{width:24px;height:24px;display:block;margin:0 auto 3px;overflow:visible}
 nav button.on{transform:translateY(-2px)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Player profile: compact, modern layout */
+.profile-page{display:flex;flex-direction:column;gap:8px}
+.profile-page>.card{padding:10px 11px;margin:0;border-radius:11px}
+.profile-page>h2{font-size:14px;margin:7px 2px 0;letter-spacing:-.15px}
+.profile-page .hero{padding:11px 12px}
+.profile-page .hero>div:nth-child(2){font-size:18px!important}
+.profile-page .hero .crown{font-size:21px!important;margin-top:2px!important}
+.profile-page .forma-track{gap:5px;margin-top:7px}
+.profile-page .forma-item{padding:7px 2px 6px}
+.profile-page .forma-card .row{font-size:12px}
+.profile-page .card .mute{line-height:1.35}
+.profile-page .avatar-card{padding:9px 10px!important}
+.profile-page .avatar-heading{margin-bottom:7px}
+.profile-page .avatar-current{width:32px;height:32px;font-size:21px}
+.profile-page .avatar-options{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.profile-page .avatar-choice{height:38px;font-size:22px;border-radius:8px}
+.profile-page .avatar-save{min-height:32px;margin-top:7px;padding:6px 10px!important;font-size:12px}
+.profile-page .predict-box{padding:10px}
+.profile-page .predict-box h3{font-size:13px;margin-bottom:5px}
+.profile-page input,.profile-page select,.profile-page textarea{min-height:35px;padding:7px 9px;font-size:13px}
+.profile-page .bt{min-height:34px;padding:7px 10px;font-size:12px}
+.profile-page .btns{gap:6px;margin-top:6px}
+.profile-page .toj-banner{padding:10px;margin:0}
+.profile-page .toj-banner h3{font-size:14px}
+.profile-page .chart{height:82px}
+@media(max-width:420px){
+ .profile-page{gap:7px}
+ .profile-page>.card{padding:9px 10px}
+ .profile-page .avatar-choice{height:35px;font-size:20px}
+ .profile-page .forma-item{padding:6px 1px}
+}
+
 </style>
 </head>
 <body>
@@ -1169,7 +1202,7 @@ function vCabinet() {
   if (!mine) return `<h2>Kabinetga kirish</h2><div class="card"><div class="mute">Admin bergan 4 xonali shaxsiy kodni kiriting.</div><input id="pc" type="tel" inputmode="numeric" autocomplete="one-time-code" maxlength="4" placeholder="Shaxsiy kod" onkeydown="if(event.key==='Enter')linkCode(document.getElementById('pc-login-button'))"><div id="login-status" class="mute" role="status" aria-live="polite" style="min-height:18px;text-align:center;font-size:12px"></div><button id="pc-login-button" type="button" class="bt" style="width:100%" onclick="linkCode(this)">Kirish</button></div>`;
   const rows = standings(), pos = rows.findIndex(r => r.id === mine.id), r = rows[pos], w = S.week, stats = playerStats(mine.id);
   const total = stats.wins + stats.draws + stats.losses;
-  let h = `<div class="card hero"><div class="mute">Salom,</div><div style="font-size:24px;font-weight:800">${nm(mine.id)}</div><div class="crown" style="font-size:28px;margin-top:6px">${crownBadge(mine.id)}</div><div class="mute">Jami tojlar: ${crowns(mine.id)}</div></div>`;
+  let h = `<div class="profile-page"><div class="card hero"><div class="mute">Salom,</div><div style="font-size:24px;font-weight:800">${nm(mine.id)}</div><div class="crown" style="font-size:28px;margin-top:6px">${crownBadge(mine.id)}</div><div class="mute">Jami tojlar: ${crowns(mine.id)}</div></div>`;
   const recentForma = playedMatches().filter(m => m.a === mine.id || m.b === mine.id).slice(-5).reverse();
   const formaItems = recentForma.map(m => {
     const isA = m.a === mine.id;
@@ -1208,7 +1241,7 @@ function vCabinet() {
   h += `<h2>Ball grafigi</h2><div class="card">${pointsChart(mine.id)}</div>`;
   h += `<div class="card"><b style="color:var(--gold)">Tezkor bo‘limlar</b><div class="btns"><button class="bt g" onclick="openFeed()">🔔 Bildirishnomalar</button><button class="bt g" onclick="openContact()">✉️ Admin bilan bog‘lanish</button></div></div>`;
   h += `<div class="card" style="margin-top:18px;border:1px solid var(--line)"><div class="row"><div><b>Kabinet sozlamalari</b><div class="mute" style="font-size:11px;margin-top:4px">Profilingizdan xavfsiz chiqish</div></div><span class="sp"></span><button class="bt r" onclick="playerLogout()">Kabinetdan chiqish</button></div></div>`;
-  return h;
+  return h + '</div>';
 }
 
 function vContact() {
