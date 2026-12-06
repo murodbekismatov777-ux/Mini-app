@@ -343,14 +343,15 @@ nav button.on{transform:translateY(-2px)}
 
 
 /* Compact profile refinements */
-.profile-page .profile-hero{padding:10px 12px!important;text-align:left;display:flex;flex-direction:column;gap:7px}
-.profile-page .profile-greeting{display:flex;align-items:baseline;gap:5px;min-width:0;flex-wrap:wrap}
-.profile-page .profile-greeting b{font-size:16px;line-height:1.2;overflow-wrap:anywhere}
-.profile-page .profile-hero-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
-.profile-page .profile-crown{display:flex;align-items:center;gap:6px;color:var(--gold);font-size:19px;min-width:0}
-.profile-page .profile-crown small{font-size:10px;color:var(--mute);font-weight:500;white-space:nowrap}
-.profile-page .profile-forma{display:flex;align-items:center;gap:5px;flex-shrink:0}
-.profile-page .forma-chip{width:23px;height:23px;border-radius:50%;display:inline-grid;place-items:center;font-size:10px;font-weight:800;border:1px solid transparent;box-shadow:inset 0 1px 0 #ffffff16}
+.profile-page .profile-hero{padding:6px 9px!important;text-align:left;display:flex;flex-direction:column;gap:3px;min-height:0!important;border-radius:10px!important}
+.profile-page .profile-greeting{display:flex;align-items:center;gap:4px;min-width:0;flex-wrap:wrap;line-height:1.1}
+.profile-page .profile-greeting .mute{font-size:10px!important;line-height:1.1}
+.profile-page .profile-greeting b{font-size:12px!important;line-height:1.1;overflow-wrap:anywhere}
+.profile-page .profile-hero-bottom{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;line-height:1}
+.profile-page .profile-crown{display:flex;align-items:center;gap:4px;color:var(--gold);font-size:14px!important;min-width:0}
+.profile-page .profile-crown small{font-size:9px;color:var(--mute);font-weight:500;white-space:nowrap}
+.profile-page .profile-forma{display:flex;align-items:center;gap:3px;flex-shrink:0}
+.profile-page .forma-chip{width:17px;height:17px;border-radius:50%;display:inline-grid;place-items:center;font-size:8px;font-weight:800;border:1px solid transparent;box-shadow:inset 0 1px 0 #ffffff16}
 .profile-page .forma-chip.win{background:#173f30;color:#8fe0a5;border-color:#55bd7a99}
 .profile-page .forma-chip.loss{background:#482b2b;color:#f0a09a;border-color:#d56b6b99}
 .profile-page .forma-chip.draw{background:#3d3829;color:#e8d39a;border-color:#bba05c99}
@@ -363,11 +364,12 @@ nav button.on{transform:translateY(-2px)}
 .profile-page h2 + .card .bt{min-height:30px;padding:5px 8px;font-size:11px}
 .profile-page .predict-box .mute{font-size:10px;line-height:1.4}
 @media(max-width:380px){
- .profile-page .profile-greeting b{font-size:15px}
- .profile-page .profile-crown{font-size:16px}
- .profile-page .profile-crown small{font-size:9px}
- .profile-page .profile-forma{gap:3px}
- .profile-page .forma-chip{width:21px;height:21px}
+ .profile-page .profile-hero{padding:5px 8px!important}
+ .profile-page .profile-greeting b{font-size:11px!important}
+ .profile-page .profile-crown{font-size:13px!important}
+ .profile-page .profile-crown small{font-size:8px}
+ .profile-page .profile-forma{gap:2px}
+ .profile-page .forma-chip{width:16px;height:16px;font-size:7px}
  .profile-page .avatar-options{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 
