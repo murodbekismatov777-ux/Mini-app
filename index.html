@@ -637,9 +637,13 @@ function challenge(oppId) {
 
 /* ---------- Admin amallari ---------- */
 function resolveDispute(matchId, result) {
+  if (!isRealAdmin() || !adminMode) return alert("Bu amal faqat admin uchun.");
+  if (!['a','b','d'].includes(result)) return alert("Natija noto‘g‘ri.");
   mutate(() => { const w = S.week, m = w && w.matches.find(x => x.id === matchId); if (!m) return false; m.r = result; m.disputeResolved = true; if (w.final) w.final = null; }).then(ok => { if (ok) maybeStartFinal(); });
 }
 function setRes(id, k) {
+  if (!isRealAdmin() || !adminMode) return alert("Bu amal faqat admin uchun.");
+  if (!['a','b','d'].includes(k)) return alert("Natija noto‘g‘ri.");
   mutate(() => {
     const m = S.week && S.week.matches.find(x => x.id === id); if (!m) return false;
     m.r = m.r === k ? null : k;
@@ -648,6 +652,7 @@ function setRes(id, k) {
   }).then(ok => { if (ok) maybeStartFinal(); });
 }
 function setFinalRes(k) {
+  if (!isRealAdmin() || !adminMode) return alert("Bu amal faqat admin uchun.");
   if (!['a','b'].includes(k)) return alert("Finalda faqat g'olib belgilanadi. Durang mumkin emas.");
   mutate(() => { const f = S.week && S.week.final; if (!f || S.week.done) return false; f.r = f.r === k ? null : k; if (!f.r) f.votes = {}; });
 }
@@ -705,6 +710,7 @@ function adminLogin() {
   render();
 }
 function addPlayer() {
+  if (!isRealAdmin() || !adminMode) return alert("Bu amal faqat admin uchun.");
   const name = $('#pn').value.trim(); if (!name) return;
   mutate(() => {
     if (S.players.length >= MAX_PLAYERS) throw new Error("Maksimum " + MAX_PLAYERS + " ta o'yinchi");
@@ -713,13 +719,15 @@ function addPlayer() {
   });
 }
 function delPlayer(id) {
+  if (!isRealAdmin() || !adminMode) return alert("Bu amal faqat admin uchun.");
   if (S.week && !S.week.done && S.week.matches.some(m => m.a === id || m.b === id)) return alert("Faol haftada o'yinchini o'chirib bo'lmaydi. Avval haftani yakunlang.");
   if (S.week && !S.week.done && S.week.final && (S.week.final.a === id || S.week.final.b === id)) return alert("Final ishtirokchisini faol final vaqtida o'chirib bo'lmaydi.");
   if (!confirm("O'yinchi o'chirilsinmi?")) return;
   mutate(() => { S.players = S.players.filter(p => p.id !== id); });
 }
-function unlink(id) { mutate(() => { const p = P(id); if (!p) return false; p.tg = null; p.un = null; }); }
+function unlink(id) { if (!isRealAdmin() || !adminMode) return alert("Bu amal faqat admin uchun."); mutate(() => { const p = P(id); if (!p) return false; p.tg = null; p.un = null; }); }
 function newWeek() {
+  if (!isRealAdmin() || !adminMode) return alert("Bu amal faqat admin uchun.");
   if (S.players.length !== MAX_PLAYERS) return alert("Liga haftasini boshlash uchun aynan 8 ta o'yinchi kerak.");
   if (S.week && !S.week.done) return alert("Joriy hafta yakunlanmaguncha yangi hafta boshlanmaydi.");
   mutate(() => {
@@ -729,6 +737,7 @@ function newWeek() {
   });
 }
 function finishWeek() {
+  if (!isRealAdmin() || !adminMode) return alert("Bu amal faqat admin uchun.");
   mutate(() => {
     const w = S.week; if (!w || w.done) return false;
     if (!w.final || !['a','b'].includes(w.final.r)) throw new Error("Haftani yopish uchun final g'olibi aniqlanishi shart.");
@@ -741,6 +750,7 @@ function finishWeek() {
   }).then(ok => { if (ok) { confettiWeek = S.week && S.week.n; confetti(); } });
 }
 function resetAll() {
+  if (!isRealAdmin() || !adminMode) return alert("Bu amal faqat admin uchun.");
   if (!confirm("DIQQAT! Barcha haftalar, o‘yinlar, natijalar, finallar, tarix, bashoratlar, e’lonlar va murojaatlar tozalanadi. O‘yinchilar ro‘yxati va ularning akkauntlari saqlanib qoladi. Davom etilsinmi?")) return;
   if ((prompt("Tasdiqlash uchun OCHIR so‘zini yozing") || '').trim().toUpperCase() !== 'OCHIR') return alert("Bekor qilindi");
   mutate(() => {
@@ -1260,6 +1270,7 @@ function vAdmin() {
 }
 
 function setMaintenance(enable) {
+  if (!isRealAdmin() || !adminMode) return alert("Bu amal faqat admin uchun.");
   const next = !!enable;
   const message = next
     ? 'Texnik rejim yoqilsinmi? Oddiy foydalanuvchilar Mini App ichiga kira olmaydi.'
