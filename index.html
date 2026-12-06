@@ -423,6 +423,62 @@ nav button.on{transform:translateY(-2px)}
 .quick-modal ul{padding-left:19px;margin:6px 0 10px}
 .quick-modal li{padding:2px 0}
 
+
+/* Light theme */
+:root[data-theme="light"]{
+ --bg:#f3f6f2;--bg2:#e7eee8;--card:#ffffff;--ink:#24342d;--mute:#687a70;
+ --gold:#ad7b20;--gold-hi:#946719;--gold-deep:#805914;--line:#d4dfd6;
+ --win:#32834d;--lose:#bd5148;--warn:#a76b28;
+ color-scheme:light;
+}
+:root[data-theme="light"] body{background:var(--bg);color:var(--ink)}
+:root[data-theme="light"] header{background:linear-gradient(115deg,#edf4ee,#e4eee6);border-bottom-color:#d2dfd5}
+:root[data-theme="light"] .card,:root[data-theme="light"] .feed-card{background:#fff;border-color:#d7e1d9;box-shadow:0 2px 8px #203b2b0b}
+:root[data-theme="light"] nav{background:#edf3ee;border-top-color:#d3dfd5}
+:root[data-theme="light"] nav button{color:#718078}
+:root[data-theme="light"] nav button.on{background:#b58a3714;border-color:#b58a3735;color:#886018}
+:root[data-theme="light"] .bt.g{background:#edf3ee;color:#30443a;border-color:#ccd9cf}
+:root[data-theme="light"] .bt.g:hover{background:#e3ece5;color:#765719;border-color:#b9a16d}
+:root[data-theme="light"] input,:root[data-theme="light"] select,:root[data-theme="light"] textarea{background:#fff;color:#263a30;border-color:#ccd9cf}
+:root[data-theme="light"] details summary{background:#edf3ee;color:#886018}
+:root[data-theme="light"] .quick-modal{background:#f8fbf8;color:#263a30;border-color:#d7c28f}
+:root[data-theme="light"] .quick-modal p,:root[data-theme="light"] .quick-modal li{color:#34483d}
+:root[data-theme="light"] .quick-modal .rules-note{background:#edf3ee;color:#617269}
+:root[data-theme="light"] .forma-card,:root[data-theme="light"] .profile-page .forma-card{background:#f7faf7;border-color:#d8c99f}
+:root[data-theme="light"] .forma-item,:root[data-theme="light"] .profile-page .forma-item{background:#edf3ee}
+:root[data-theme="light"] .forma-item.win{background:#e8f5eb;color:#287b43}
+:root[data-theme="light"] .forma-item.draw{background:#fbf4df;color:#946719}
+:root[data-theme="light"] .forma-item.loss{background:#faecea;color:#ad4c43}
+:root[data-theme="light"] .forma-item.empty{background:#f0f3f0;color:#718078}
+:root[data-theme="light"] .predict-box{background:#f1f6f2;color:#263a30;border-color:#ccd9cf}
+:root[data-theme="light"] .predict-box h3{color:#886018}
+:root[data-theme="light"] .predict-box select{background:#fff;color:#263a30;border-color:#ccd9cf}
+:root[data-theme="light"] .toj-banner{background:#f8f0dc;color:#6e531d;border-color:#ddc88e}
+:root[data-theme="light"] .badge{background:#f6eedb;color:#886018;border-color:#e6d5a8}
+:root[data-theme="light"] .tag{background:#edf1ed;color:#65756b}
+:root[data-theme="light"] .tag.win{background:#e5f3e8;color:#287b43}
+:root[data-theme="light"] .tag.warn{background:#f8efe1;color:#94621d}
+:root[data-theme="light"] .tag.lose{background:#f8e9e7;color:#ad4c43}
+:root[data-theme="light"] .inquiry-card,:root[data-theme="light"] .avatar-card{background:#fff;border-color:#d7e1d9}
+:root[data-theme="light"] .avatar-current,:root[data-theme="light"] .avatar-choice{background:#f0f5f1;color:#34483d;border-color:#d2ded5}
+:root[data-theme="light"] .toolbar-chip{background:#fff;color:#34483d;border-color:#e0d2ac}
+:root[data-theme="light"] .toolbar-chip .chip-icon{color:#946719}
+:root[data-theme="light"] .back-btn{background:#fff!important;color:#34483d!important;border-color:#d2ded5!important}
+:root[data-theme="light"] .back-arrow{background:#f6eedb;color:#946719}
+:root[data-theme="light"] .empty{background:#f8fbf8;border-color:#d5dfd7}
+:root[data-theme="light"] .week-mini{background:#fff;border-color:#e0d2ac}
+:root[data-theme="light"] .week-mini-top{color:#687a70}
+:root[data-theme="light"] .week-mini-top b,:root[data-theme="light"] .week-mini-idle{color:#946719}
+:root[data-theme="light"] .skeleton{background:linear-gradient(90deg,#dfe8e1 25%,#f5f8f5 45%,#dfe8e1 65%);background-size:220% 100%}
+.theme-toggle{width:42px;height:42px;flex:0 0 42px;border-radius:14px;border:1px solid var(--line);background:#ffffff0b;color:var(--ink);display:grid;place-items:center;padding:0;cursor:pointer}
+.theme-toggle svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.theme-toggle:active{transform:scale(.92)}
+::view-transition-old(root){animation:themeOldFade .18s ease both}
+::view-transition-new(root){animation:themeReveal .72s cubic-bezier(.2,.75,.25,1) both}
+@keyframes themeOldFade{to{opacity:0}}
+@keyframes themeReveal{from{clip-path:circle(0 at var(--theme-x,50%) var(--theme-y,50%))}to{clip-path:circle(150vmax at var(--theme-x,50%) var(--theme-y,50%))}}
+@media(prefers-reduced-motion:reduce){::view-transition-new(root){animation:none}}
+
 </style>
 </head>
 <body>
@@ -431,7 +487,7 @@ nav button.on{transform:translateY(-2px)}
   ⚠️ Internet aloqasi yo'q! Iltimos, internetni yoqing.
 </div>
 
-<header><div class="header-top"><div><h1>♟ Shaxmat Liga</h1><div class="sub" id="sub"></div></div><div class="header-actions"><button type="button" id="header-operator" class="header-operator" aria-label="Admin bilan bog‘lanish" title="Admin bilan bog‘lanish" onclick="openOperator()"><svg class="operator-art" viewBox="0 0 48 48" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<header><div class="header-top"><div><h1>♟ Shaxmat Liga</h1><div class="sub" id="sub"></div></div><div class="header-actions"><button type="button" id="theme-toggle" class="theme-toggle" aria-label="Yorug‘ rejimga o‘tish" title="Yorug‘ rejimga o‘tish" onclick="toggleTheme(event)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.64 5.64l1.42 1.42m9.88 9.88 1.42 1.42m0-12.72-1.42 1.42m-9.88 9.88-1.42 1.42M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/></svg></button><button type="button" id="header-operator" class="header-operator" aria-label="Admin bilan bog‘lanish" title="Admin bilan bog‘lanish" onclick="openOperator()"><svg class="operator-art" viewBox="0 0 48 48" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
 <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
 <rect x="9" y="10" width="30" height="22" rx="2.5"/>
 <path d="M13 14h22v14H13z"/>
@@ -1511,6 +1567,37 @@ const PLAYER_TABS = [['table','cup','Bosh sahifa'],['games','pawn',"O'yinlar"],[
 const ADMIN_TABS = [['admin','lock','Boshqaruv'],['admin-games','pawn','O‘yinlar'],['admin-disputes','shield','Nizolar'],['admin-final','crown','Final'],['admin-players','users','O‘yinchilar'],['admin-inquiries','message','Murojaatlar'],['admin-announcements','news','E’lonlar']];
 function openContact() { tab = 'contact'; render(); }
 function openOperator() { const url = 'https://t.me/' + ADMIN_USERNAME; if (tg && typeof tg.openTelegramLink === 'function') tg.openTelegramLink(url); else window.open(url, '_blank', 'noopener'); }
+const THEME_KEY='shaxmatLigaTheme';
+function applyTheme(theme){
+  document.documentElement.setAttribute('data-theme',theme);
+  try{localStorage.setItem(THEME_KEY,theme)}catch(e){}
+  const btn=document.getElementById('theme-toggle');
+  if(btn){
+    const light=theme==='light';
+    btn.setAttribute('aria-label',light?'Tun rejimiga o‘tish':'Yorug‘ rejimga o‘tish');
+    btn.title=light?'Tun rejimiga o‘tish':'Yorug‘ rejimga o‘tish';
+    btn.innerHTML=light
+      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.7 8.7 0 1 0 20.5 15.5Z"/></svg>'
+      : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.64 5.64l1.42 1.42m9.88 9.88 1.42 1.42m0-12.72-1.42 1.42m-9.88 9.88-1.42 1.42M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/></svg>';
+  }
+}
+function toggleTheme(event){
+  const next=document.documentElement.getAttribute('data-theme')==='light'?'dark':'light';
+  const x=event&&event.clientX!=null?event.clientX:window.innerWidth-40;
+  const y=event&&event.clientY!=null?event.clientY:40;
+  document.documentElement.style.setProperty('--theme-x',x+'px');
+  document.documentElement.style.setProperty('--theme-y',y+'px');
+  if(document.startViewTransition){
+    document.startViewTransition(()=>applyTheme(next));
+  }else{
+    applyTheme(next);
+    document.body.classList.remove('theme-fallback');
+    void document.body.offsetWidth;
+    document.body.classList.add('theme-fallback');
+  }
+}
+try{applyTheme(localStorage.getItem(THEME_KEY)==='light'?'light':'dark')}catch(e){applyTheme('dark')}
+
 
 function openQuickInfo(kind){
  const mine=me();
