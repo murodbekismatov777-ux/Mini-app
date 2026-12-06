@@ -257,6 +257,10 @@ nav button b{font-family:Georgia,serif}
 .btns.vote-actions .bt.vote-loss{background:linear-gradient(145deg,#593832,#402b29)!important;color:#f0c0b7!important;border:1px solid #cf817599!important;box-shadow:inset 0 1px 0 #ffffff12,0 2px 7px #0002!important}
 .btns.vote-actions .bt.vote-win.on,.btns.vote-actions .bt.vote-draw.on,.btns.vote-actions .bt.vote-loss.on{border-color:var(--gold-hi)!important;box-shadow:inset 0 0 0 1px #e8c77f33,0 0 0 1px #d9ad5033!important}
 
+.skeleton-wrap{padding:18px 16px;max-width:560px;margin:auto}
+.skeleton{height:18px;border-radius:8px;background:linear-gradient(90deg,#ffffff0a 25%,#ffffff1c 45%,#ffffff0a 65%);background-size:220% 100%;animation:shimmer 1.25s ease-in-out infinite;margin:10px 0}
+.skeleton.card-skel{height:104px;border:1px solid #ffffff10;border-radius:14px;margin:14px 0}
+@keyframes shimmer{to{background-position:-220% 0}}
 .header-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .header-bell{width:42px;height:42px;flex:0 0 42px;border-radius:14px;border:1px solid #f0bd4a44;background:#f0bd4a12;color:var(--gold-hi);font-size:23px;display:grid;place-items:center;box-shadow:inset 0 1px 0 #ffffff10;cursor:pointer;position:relative}
 .header-bell .nav-badge{top:-4px;right:-4px}
@@ -331,6 +335,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp
 const DEF = () => ({ players:[], week:null, history:[], predictions:{}, bonus:{}, posts:[], inquiries:[], maintenance:false });
 
 let S = DEF();
+let dataReady = false;
 const adminSessionKey = 'shaxmat_admin_ok_' + MY_TG;
 function isRealAdminSafe() { return MY_TG === String(ADMIN_TG_ID); }
 let tab = 'table', isAdmin = false, showLogin = true, adminMode = false, gate = false, adminGate = false, logoutLock = false;
@@ -383,6 +388,7 @@ if (typeof firebase !== 'undefined' && FIREBASE_CONFIG.projectId) {
     doc = db.collection('chess').doc('state');
     let knownPostIds = null;
     doc.onSnapshot(d => {
+      dataReady = true;
       dbWarn('');
       S = Object.assign(DEF(), d.exists ? d.data() : {});
       // Old releases marked the reigning champion's league matches as friendly. Correct those active fixtures once.
@@ -408,11 +414,11 @@ if (typeof firebase !== 'undefined' && FIREBASE_CONFIG.projectId) {
       }
       knownPostIds = currentIds;
       if (!busy()) render();
-    }, err => { dbWarn("Bazaga ulanib bo'lmadi (" + (err.code || 'xato') + "). Internet va Firestore qoidalarini tekshiring."); });
-  } catch (e) { doc = null; db = null; dbWarn("Firebase ishga tushmadi. Ma'lumot faqat shu qurilmada saqlanadi."); S = localLoad(); }
+    }, err => { dataReady = true; dbWarn("Bazaga ulanib bo'lmadi (" + (err.code || 'xato') + "). Internet va Firestore qoidalarini tekshiring."); render(); });
+  } catch (e) { doc = null; db = null; dataReady = true; dbWarn("Firebase ishga tushmadi. Ma'lumot faqat shu qurilmada saqlanadi."); S = localLoad(); }
 } else {
   dbWarn("Firebase yuklanmadi. Ma'lumot faqat shu qurilmada saqlanadi.");
-  S = localLoad();
+  S = localLoad(); dataReady = true;
 }
 
 /* Har bir o'zgartirish bazadagi eng yangi holat ustida, tranzaksiya bilan bajariladi.
@@ -1349,6 +1355,11 @@ function pageBack() {
   render();
 }
 function render() {
+  if (!dataReady) {
+    $('#sub').textContent = 'Yuklanmoqda…'; $('#nav').innerHTML = '';
+    $('#app').innerHTML = '<div class="skeleton-wrap" aria-label="Ma’lumotlar yuklanmoqda"><div class="skeleton" style="width:42%"></div><div class="skeleton" style="width:68%"></div><div class="skeleton card-skel"></div><div class="skeleton" style="width:54%"></div><div class="skeleton card-skel" style="height:150px"></div></div>';
+    return;
+  }
   if (S.maintenance && !isRealAdmin()) {
     $('#sub').textContent = 'Texnik ishlar'; $('#nav').innerHTML = '';
     $('#app').innerHTML = `<div class="card" style="margin-top:24px;text-align:center;padding:28px 18px;border:1px solid var(--gold);background:linear-gradient(145deg,#f0bd4a16,#1a4141)"><div style="font-size:48px;margin-bottom:12px">🛠️</div><h2 style="color:var(--gold);margin-bottom:10px">Texnik ishlar olib borilmoqda</h2><div class="mute" style="line-height:1.6">Shaxmat Liga vaqtincha xizmat ko‘rsatish rejimida. Birozdan so‘ng qayta urinib ko‘ring.</div><div style="margin-top:18px;color:var(--gold);font-size:12px;font-weight:800;letter-spacing:1px">♟ SHAXMAT LIGA</div></div>`;
