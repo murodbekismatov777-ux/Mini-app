@@ -760,6 +760,22 @@ function newWeek() {
     S.week = makeWeek(prev ? prev.n : 0, prev && prev.done ? prev.champion : null);
   });
 }
+function restartCurrentWeek() {
+  if (!isRealAdmin() || !adminMode) return alert("Bu amal faqat admin uchun.");
+  const w = S.week;
+  if (!w || w.done) return alert("Qayta tuziladigan faol hafta topilmadi.");
+  if (w.matches.some(m => m.r) || (w.final && w.final.r)) {
+    return alert("Natija kiritilgan. Natijalarni yo'qotmaslik uchun haftani qayta tuzib bo'lmaydi.");
+  }
+  if (!confirm("Joriy haftaning natijasiz jadvali bekor qilinib, yangi adolatli jadval tuziladi. O'yinchilar va akkauntlar saqlanadi. Davom etilsinmi?")) return;
+  mutate(() => {
+    const current = S.week;
+    if (!current || current.done || current.matches.some(m => m.r) || (current.final && current.final.r)) {
+      throw new Error("Hafta holati o'zgargan yoki natija kiritilgan. Qayta yuklab tekshiring.");
+    }
+    S.week = makeWeek(current.n - 1, current.holder || null);
+  });
+}
 function finishWeek() {
   if (!isRealAdmin() || !adminMode) return alert("Bu amal faqat admin uchun.");
   mutate(() => {
@@ -1259,7 +1275,7 @@ function vAdmin() {
   if(section==='admin'){
     body=panel('Boshqaruv',card(`<div class="row"><b>Shaxmat Liga boshqaruvi</b><span class="sp"></span><span class="tag win">ADMIN</span></div><div class="mute" style="margin-top:8px">Quyidagi bo‘limlardan keraklisini tanlang. O‘yinchilar bu boshqaruv menyusini ko‘rmaydi.</div>`));
     body+=panel('Texnik rejim',card(`<div class="row"><b>${maintenanceOn?'Yoqilgan':'O‘chiq'}</b><span class="sp"></span><span class="tag ${maintenanceOn?'warn':'win'}">${maintenanceOn?'YOQILGAN':'ODATIY'}</span></div><button class="bt" style="width:100%;margin-top:9px" onclick="setMaintenance(${!maintenanceOn})">${maintenanceOn?'Texnik rejimni o‘chirish':'Texnik rejimni yoqish'}</button>`));
-    body+=panel('Haftalik holat',card(!w?`<div class="mute">Hali hafta boshlanmagan.</div><button class="bt" style="width:100%;margin-top:8px" onclick="newWeek()">1-haftani boshlash</button>`:w.done?`<div class="mute">${w.n}-hafta yakunlangan. Chempion: <b>${nm(w.champion)}</b></div><button class="bt" style="width:100%;margin-top:8px" onclick="newWeek()">${w.n+1}-haftani boshlash</button>`:`<div class="mute">${w.n}-hafta davom etmoqda.</div><div class="mute" style="margin-top:6px">Qolgan rasmiy o‘yinlar: ${w.matches.filter(m=>!m.f&&!m.r).length}</div>${w.final&&w.final.r?'<button class="bt" style="width:100%;margin-top:9px" onclick="finishWeek()">Haftani yakunlash va chempionni tasdiqlash</button>':''}`));
+    body+=panel('Haftalik holat',card(!w?`<div class="mute">Hali hafta boshlanmagan.</div><button class="bt" style="width:100%;margin-top:8px" onclick="newWeek()">1-haftani boshlash</button>`:w.done?`<div class="mute">${w.n}-hafta yakunlangan. Chempion: <b>${nm(w.champion)}</b></div><button class="bt" style="width:100%;margin-top:8px" onclick="newWeek()">${w.n+1}-haftani boshlash</button>`:`<div class="mute">${w.n}-hafta davom etmoqda.</div><div class="mute" style="margin-top:6px">Qolgan rasmiy o‘yinlar: ${w.matches.filter(m=>!m.f&&!m.r).length}</div>${w.matches.every(m=>!m.r)&&!(w.final&&w.final.r)?'<button class="bt" style="width:100%;margin-top:9px" onclick="restartCurrentWeek()">Jadvalni qayta tuzish</button>':''}${w.final&&w.final.r?'<button class="bt" style="width:100%;margin-top:9px" onclick="finishWeek()">Haftani yakunlash va chempionni tasdiqlash</button>':''}`));
      body+=panel('Qo‘shimcha boshqaruv',`<div class="grid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
        <button class="bt g" style="width:100%;min-height:64px" onclick="tab='admin-system';render()"><span style="font-size:18px">◉</span><br>Tizim holati</button>
        <button class="bt g" style="width:100%;min-height:64px" onclick="tab='admin-stats';render()"><span style="font-size:18px">▥</span><br>Liga statistikasi</button>
