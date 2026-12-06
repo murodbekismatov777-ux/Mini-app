@@ -341,6 +341,36 @@ nav button.on{transform:translateY(-2px)}
  .profile-page .forma-item{padding:6px 1px}
 }
 
+
+/* Compact profile refinements */
+.profile-page .profile-hero{padding:10px 12px!important;text-align:left;display:flex;flex-direction:column;gap:7px}
+.profile-page .profile-greeting{display:flex;align-items:baseline;gap:5px;min-width:0;flex-wrap:wrap}
+.profile-page .profile-greeting b{font-size:16px;line-height:1.2;overflow-wrap:anywhere}
+.profile-page .profile-hero-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.profile-page .profile-crown{display:flex;align-items:center;gap:6px;color:var(--gold);font-size:19px;min-width:0}
+.profile-page .profile-crown small{font-size:10px;color:var(--mute);font-weight:500;white-space:nowrap}
+.profile-page .profile-forma{display:flex;align-items:center;gap:5px;flex-shrink:0}
+.profile-page .forma-chip{width:23px;height:23px;border-radius:50%;display:inline-grid;place-items:center;font-size:10px;font-weight:800;border:1px solid transparent;box-shadow:inset 0 1px 0 #ffffff16}
+.profile-page .forma-chip.win{background:#173f30;color:#8fe0a5;border-color:#55bd7a99}
+.profile-page .forma-chip.loss{background:#482b2b;color:#f0a09a;border-color:#d56b6b99}
+.profile-page .forma-chip.draw{background:#3d3829;color:#e8d39a;border-color:#bba05c99}
+.profile-page .forma-chip.empty{background:#253b37;color:#91a49c;border-color:#52665d}
+.profile-page .avatar-options{overflow:visible}
+.profile-page .avatar-choice{box-sizing:border-box;min-width:0;overflow:hidden;padding:2px;height:40px}
+.profile-page .avatar-choice svg{width:100%;height:100%;max-width:32px;max-height:34px;object-fit:contain;overflow:visible}
+.profile-page h2{font-size:13px;margin:6px 2px 0}
+.profile-page h2 + .card{padding:8px 9px!important;margin-bottom:5px}
+.profile-page h2 + .card .bt{min-height:30px;padding:5px 8px;font-size:11px}
+.profile-page .predict-box .mute{font-size:10px;line-height:1.4}
+@media(max-width:380px){
+ .profile-page .profile-greeting b{font-size:15px}
+ .profile-page .profile-crown{font-size:16px}
+ .profile-page .profile-crown small{font-size:9px}
+ .profile-page .profile-forma{gap:3px}
+ .profile-page .forma-chip{width:21px;height:21px}
+ .profile-page .avatar-options{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+
 </style>
 </head>
 <body>
@@ -1202,17 +1232,16 @@ function vCabinet() {
   if (!mine) return `<h2>Kabinetga kirish</h2><div class="card"><div class="mute">Admin bergan 4 xonali shaxsiy kodni kiriting.</div><input id="pc" type="tel" inputmode="numeric" autocomplete="one-time-code" maxlength="4" placeholder="Shaxsiy kod" onkeydown="if(event.key==='Enter')linkCode(document.getElementById('pc-login-button'))"><div id="login-status" class="mute" role="status" aria-live="polite" style="min-height:18px;text-align:center;font-size:12px"></div><button id="pc-login-button" type="button" class="bt" style="width:100%" onclick="linkCode(this)">Kirish</button></div>`;
   const rows = standings(), pos = rows.findIndex(r => r.id === mine.id), r = rows[pos], w = S.week, stats = playerStats(mine.id);
   const total = stats.wins + stats.draws + stats.losses;
-  let h = `<div class="profile-page"><div class="card hero"><div class="mute">Salom,</div><div style="font-size:24px;font-weight:800">${nm(mine.id)}</div><div class="crown" style="font-size:28px;margin-top:6px">${crownBadge(mine.id)}</div><div class="mute">Jami tojlar: ${crowns(mine.id)}</div></div>`;
   const recentForma = playedMatches().filter(m => m.a === mine.id || m.b === mine.id).slice(-5).reverse();
   const formaItems = recentForma.map(m => {
     const isA = m.a === mine.id;
     const result = m.r === 'd' ? 'draw' : (((m.r === 'a') === isA) ? 'win' : 'loss');
-    const label = result === 'win' ? 'G‘ALABA' : result === 'draw' ? 'DURANG' : 'MAG‘LUB';
-    const mark = result === 'win' ? 'W' : result === 'draw' ? 'D' : 'L';
-    return `<div class="forma-item ${result}"><div class="forma-dot"></div><div class="forma-label">${mark}</div><div style="font-size:9px;margin-top:4px;opacity:.75">${label}</div></div>`;
+    const label = result === 'win' ? 'W' : result === 'loss' ? 'L' : 'D';
+    const title = result === 'win' ? 'G‘alaba' : result === 'loss' ? 'Mag‘lubiyat' : 'Durang';
+    return `<span class="forma-chip ${result}" title="${title}" aria-label="${title}">${label}</span>`;
   });
-  while (formaItems.length < 5) formaItems.unshift('<div class="forma-item empty"><div class="forma-dot"></div><div class="forma-label">—</div><div style="font-size:9px;margin-top:4px;opacity:.65">O‘YIN YO‘Q</div></div>');
-  h += `<div class="card forma-card"><div class="row"><b style="color:var(--gold)">♟ So‘nggi forma</b><span class="sp"></span><span class="mute">Oxirgi 5 natija</span></div><div class="forma-track">${formaItems.join('')}</div></div>`;
+  while (formaItems.length < 5) formaItems.unshift('<span class="forma-chip empty" aria-label="O‘yin yo‘q">·</span>');
+  let h = `<div class="profile-page"><div class="card hero profile-hero"><div class="profile-greeting"><span class="mute">Salom,</span><b>${nm(mine.id)}</b></div><div class="profile-hero-bottom"><span class="profile-crown">${crownBadge(mine.id)} <small>Jami tojlar: ${crowns(mine.id)}</small></span><span class="profile-forma" aria-label="So‘nggi 5 natija">${formaItems.join('')}</span></div></div>`;
   const freq = Object.entries(stats.opponents).map(([id, o]) => [id, o.w + o.l + o.d]).sort((a, b) => b[1] - a[1])[0];
   h += `<div class="card"><div class="mute" style="margin-bottom:10px;font-weight:600;color:var(--gold)">📊 Butun tarixdagi statistikam</div><div class="row" style="justify-content:space-between;text-align:center;margin-bottom:12px"><div><div style="font-size:20px;font-weight:800">${total}</div><div class="mute" style="font-size:11px">Jami</div></div><div><div style="font-size:20px;font-weight:800;color:var(--win)">${stats.wins}</div><div class="mute" style="font-size:11px">G'alaba</div></div><div><div style="font-size:20px;font-weight:800;color:var(--gold)">${stats.draws}</div><div class="mute" style="font-size:11px">Durang</div></div><div><div style="font-size:20px;font-weight:800;color:var(--lose)">${stats.losses}</div><div class="mute" style="font-size:11px">Mag'lubiyat</div></div></div><div class="row" style="border-top:1px solid var(--line);padding-top:10px"><span class="sp mute">G'alaba foizi:</span><b>${total ? Math.round(stats.wins / total * 100) : 0}%</b></div>${freq ? `<div class="row" style="margin-top:6px"><span class="sp mute">Eng ko'p raqib:</span><b>${nm(freq[0])} (${freq[1]})</b></div>` : ''}${stats.worstOpp ? `<div class="row" style="margin-top:6px"><span class="sp mute">Eng og'ir raqib:</span><b>${nm(stats.worstOpp)}</b></div>` : ''}${stats.bestOpp ? `<div class="row" style="margin-top:6px"><span class="sp mute">Eng ko'p yutgan raqib:</span><b>${nm(stats.bestOpp)}</b></div>` : ''}</div>`;
   const selectedAvatar=AVATAR_IDS.includes(mine.avatar)?mine.avatar:'knight';
@@ -1226,7 +1255,7 @@ function vCabinet() {
     if (ex) {
       h += `<div class="predict-box"><h3>🔮 Bashoratingiz qabul qilindi</h3><div style="font-weight:800;font-size:18px;margin:10px 0">${nm(ex)}</div><div class="mute">🔒 Bashorat haftaning yakunigacha o'zgartirilmaydi.</div></div>`;
     } else {
-      h += `<div class="predict-box"><h3>🔮 Hafta chempioni?</h3><select id="pred"><option value="">Tanlang...</option>${standings().map(x => `<option value="${x.id}">${nm(x.id)}</option>`).join('')}</select><button class="bt" style="width:100%;background:#fff;color:#2575fc" onclick="submitPrediction()">Bashorat qilish</button><div class="mute" style="margin-top:8px">Diqqat: bashorat bir marta beriladi va hafta oxirigacha o'zgarmaydi.</div></div>`;
+      h += `<div class="predict-box"><h3>🔮 Hafta chempioni?</h3><select id="pred"><option value="">Tanlang...</option>${standings().filter(x => x.id !== mine.id).map(x => `<option value="${x.id}">${nm(x.id)}</option>`).join('')}</select><button class="bt" style="width:100%;background:#fff;color:#2575fc" onclick="submitPrediction()">Bashorat qilish</button><div class="mute" style="margin-top:8px">Diqqat: bashorat bir marta beriladi va hafta oxirigacha o'zgarmaydi.</div></div>`;
     }
   }
   if (w) {
