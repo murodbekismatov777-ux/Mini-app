@@ -148,6 +148,23 @@ button.is-loading::after{content:"";position:absolute;left:50%;top:50%;width:15p
 
 
 
+
+.toolbar-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex:1;min-width:0;flex-wrap:wrap}
+.toolbar-chip{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:6px 10px;border:1px solid #f0bd4a35;border-radius:999px;background:linear-gradient(135deg,#f0bd4a12,#ffffff06);color:var(--ink);font:700 11px inherit;white-space:nowrap;cursor:pointer;transition:transform .18s ease,background .18s ease,border-color .18s ease}
+.toolbar-chip:active{transform:scale(.95);background:#f0bd4a24}
+.toolbar-chip .chip-icon{font-size:13px;color:var(--gold-hi)}
+.toolbar-chip.progress-chip{color:var(--gold-hi);border-color:#f0bd4a66}
+.quick-modal-backdrop{position:fixed;inset:0;z-index:9999;background:#0009;display:flex;align-items:center;justify-content:center;padding:18px;animation:pageEnter .18s ease both}
+.quick-modal{width:min(440px,100%);max-height:min(78vh,680px);overflow:auto;background:var(--bg2);border:1px solid #f0bd4a55;border-radius:20px;padding:20px;box-shadow:0 18px 60px #0009;color:var(--ink)}
+.quick-modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.quick-modal-head h2{margin:0;color:var(--gold-hi);font-size:19px}
+.quick-modal-close{width:32px;height:32px;border:1px solid var(--line);border-radius:50%;background:#ffffff10;color:var(--ink);font-size:20px;cursor:pointer}
+.quick-modal p,.quick-modal li{font-size:13px;line-height:1.65;color:var(--ink)}
+.quick-modal ul{padding-left:20px;margin:8px 0}
+.quick-badge-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.quick-badge{padding:10px;border:1px solid var(--line);border-radius:12px;background:#ffffff08;font-size:12px}
+@media(max-width:560px){.page-toolbar{align-items:flex-start}.toolbar-actions{gap:5px}.toolbar-chip{min-height:31px;padding:5px 8px;font-size:10px}.page-toolbar .back-btn{min-height:34px}}
+
 .page-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;min-height:42px}
 .page-toolbar .back-btn{margin:0!important;flex:0 0 auto}
 .week-mini{min-width:112px;max-width:180px;flex:0 1 180px;padding:6px 10px;border:1px solid #f0bd4a35;border-radius:12px;background:linear-gradient(135deg,#f0bd4a12,#ffffff05);box-shadow:inset 0 1px 0 #ffffff0a}
@@ -1361,6 +1378,32 @@ function setMaintenance(enable) {
 const PLAYER_TABS = [['table','cup','Bosh sahifa'],['games','pawn',"O'yinlar"],['rating','crown','Reyting'],['me','user','Profil']];
 const ADMIN_TABS = [['admin','lock','Boshqaruv'],['admin-games','pawn','O‘yinlar'],['admin-disputes','shield','Nizolar'],['admin-final','crown','Final'],['admin-players','users','O‘yinchilar'],['admin-inquiries','message','Murojaatlar'],['admin-announcements','news','E’lonlar']];
 function openContact() { tab = 'contact'; render(); }
+
+function openQuickInfo(kind){
+ const mine=me();
+ let title='',body='';
+ if(kind==='rules'){
+  title='📖 Liga qoidalari';
+  body='<ul><li>Ligada 8 nafar o‘yinchi qatnashadi.</li><li>Har bir o‘yinchi qolgan 7 nafar ishtirokchi bilan bir martadan o‘ynaydi.</li><li>Haftasiga jami 28 ta liga o‘yini o‘tkaziladi.</li><li>O‘yinlar dushanbadan shanbagacha, yakshanba dam olish kuni.</li><li>Birinchi haftada jadvalning 1- va 2-o‘rin egalari final o‘ynaydi.</li><li>Keyingi haftalarda 1-o‘rin egasi amaldagi chempion bilan final o‘ynaydi.</li><li>Final g‘olibi chempion bo‘ladi.</li></ul>';
+ }else if(kind==='achievements'){
+  title='🏅 Yutuqlarim';
+  if(!mine) body='<p>Yutuqlaringizni ko‘rish uchun avval shaxsiy kodingiz bilan profilingizga kiring.</p>';
+  else{
+   const earned=playerStats(mine.id).badges||[];
+   const all=[{t:"Birinchi g‘alaba",i:'🥇',d:'Kamida 1 ta g‘alaba'},{t:'3 ta ketma-ket',i:'🔥',d:'Ketma-ket 3 ta g‘alaba'},{t:'Toj ovchisi',i:'🎯',d:'Amaldagi yoki oldingi chempionni yutish'},{t:'Durangchi',i:'🤝',d:'Kamida 3 ta durang'},{t:'Toj egasi',i:'👑',d:'Chempion bo‘lish'},{t:'Afsona',i:'🏆',d:'Kamida 3 marta chempion bo‘lish'},{t:'Bashoratchi',i:'🔮',d:'Kamida 1 ta chempionni to‘g‘ri bashorat qilish'}];
+   body='<p>Qo‘lga kiritilgan: <b style="color:var(--gold-hi)">'+earned.length+' / '+all.length+'</b></p><div class="quick-badge-list">'+all.map(x=>{const got=earned.some(b=>b.t===x.t);return '<div class="quick-badge" style="opacity:'+(got?'1':'.48')+';border-color:'+(got?'#f0bd4a77':'var(--line)')+'">'+x.i+' <b>'+x.t+'</b><div class="mute" style="font-size:10px;margin-top:4px">'+(got?'Qo‘lga kiritilgan':x.d)+'</div></div>';}).join('')+'</div>';
+  }
+ }else if(kind==='about'){
+  title='♟ Liga haqida';
+  body='<p><b>Shaxmat Liga</b> — ishtirokchilar o‘zaro shaxmat partiyalarida kuch sinashadigan haftalik musobaqa.</p><p>Har hafta o‘yinchilar natijalari asosida reyting shakllanadi. Final orqali chempion aniqlanadi va toj uchun kurash davom etadi.</p><p style="color:var(--gold-hi);font-weight:800;letter-spacing:.08em">♛ SHAXMAT LIGA</p>';
+ }
+ const overlay=document.createElement('div');overlay.className='quick-modal-backdrop';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');
+ overlay.innerHTML='<div class="quick-modal"><div class="quick-modal-head"><h2>'+title+'</h2><button class="quick-modal-close" type="button" aria-label="Yopish" onclick="this.closest(\'.quick-modal-backdrop\').remove()">×</button></div>'+body+'</div>';
+ overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.remove();});
+ document.body.appendChild(overlay);
+}
+function openWeekProgress(){tab='games';render();}
+
 function pageBack() {
   if (isRealAdmin() && adminMode) {
     if (tab === 'admin') {
@@ -1409,8 +1452,8 @@ function render() {
   const weekTotal = S.week && Array.isArray(S.week.matches) ? S.week.matches.filter(m => !m.f).length : 0;
   const weekDone = S.week && Array.isArray(S.week.matches) ? S.week.matches.filter(m => !m.f && m.r).length : 0;
   const weekPct = weekTotal ? Math.round(weekDone / weekTotal * 100) : 0;
-  const weekMini = S.week ? '<div class="week-mini" aria-label="' + S.week.n + '-hafta: ' + weekDone + ' / ' + weekTotal + ' o‘yin yakunlangan"><div class="week-mini-top"><span class="week-mini-crown">♛</span><span>' + S.week.n + '-HAFTA</span><b>' + weekDone + '/' + weekTotal + '</b></div><div class="week-mini-track"><i style="width:' + weekPct + '%"></i></div></div>' : '<div class="week-mini week-mini-idle"><span class="week-mini-crown">♛</span><span>LIGA</span></div>';
-  $('#app').innerHTML = '<div class="page-toolbar"><button type="button" class="bt g back-btn" onclick="pageBack()" aria-label="' + backLabel + '"><span class="back-arrow" aria-hidden="true">‹</span><span>' + backLabel + '</span></button>' + weekMini + '</div>' + pageBody;
+  const quickActions = !canAdmin ? '<div class="toolbar-actions"><button type="button" class="toolbar-chip" onclick="openQuickInfo(\'rules\')"><span class="chip-icon">📖</span>Qoidalar</button><button type="button" class="toolbar-chip" onclick="openQuickInfo(\'achievements\')"><span class="chip-icon">🏅</span>Yutuqlar</button><button type="button" class="toolbar-chip progress-chip" onclick="openWeekProgress()"><span class="chip-icon">♛</span>' + weekDone + '/' + weekTotal + '</button><button type="button" class="toolbar-chip" onclick="openQuickInfo(\'about\')"><span class="chip-icon">ℹ️</span>Biz haqimizda</button></div>' : '';
+  $('#app').innerHTML = '<div class="page-toolbar"><button type="button" class="bt g back-btn" onclick="pageBack()" aria-label="' + backLabel + '"><span class="back-arrow" aria-hidden="true">‹</span><span>' + backLabel + '</span></button>' + quickActions + '</div>' + pageBody;
   if (tab === 'admin-system') setTimeout(checkSystemStatus, 80);
   if (tab === 'table' && S.week && S.week.done && confettiWeek !== S.week.n) { confettiWeek = S.week.n; confetti(); }
 }
