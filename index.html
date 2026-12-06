@@ -256,6 +256,20 @@ nav button b{font-family:Georgia,serif}
 .btns.vote-actions .bt.vote-draw{background:linear-gradient(145deg,#39443e,#263632)!important;color:#e8dfc8!important;border:1px solid #b4a47a77!important;box-shadow:inset 0 1px 0 #ffffff12,0 2px 7px #0002!important}
 .btns.vote-actions .bt.vote-loss{background:linear-gradient(145deg,#593832,#402b29)!important;color:#f0c0b7!important;border:1px solid #cf817599!important;box-shadow:inset 0 1px 0 #ffffff12,0 2px 7px #0002!important}
 .btns.vote-actions .bt.vote-win.on,.btns.vote-actions .bt.vote-draw.on,.btns.vote-actions .bt.vote-loss.on{border-color:var(--gold-hi)!important;box-shadow:inset 0 0 0 1px #e8c77f33,0 0 0 1px #d9ad5033!important}
+
+.header-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.header-bell{width:42px;height:42px;flex:0 0 42px;border-radius:14px;border:1px solid #f0bd4a44;background:#f0bd4a12;color:var(--gold-hi);font-size:23px;display:grid;place-items:center;box-shadow:inset 0 1px 0 #ffffff10;cursor:pointer;position:relative}
+.header-bell .nav-badge{top:-4px;right:-4px}
+.header-bell:active{transform:scale(.92)}
+#app{animation:pageEnter .28s cubic-bezier(.2,.75,.25,1) both}
+@keyframes pageEnter{from{opacity:.55;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:150px;border:1px dashed #ffffff1c;border-radius:14px;background:#ffffff05;line-height:1.5}
+.empty:before{content:'♙';font-size:34px;color:var(--gold);opacity:.85}
+nav{justify-content:space-around;overflow:visible;padding-left:10px;padding-right:10px}
+nav button{flex:1 1 25%;min-width:0;max-width:140px;font-size:11px}
+nav button .nav-sticker{width:24px;height:24px;display:block;margin:0 auto 3px;overflow:visible}
+nav button.on{transform:translateY(-2px)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
@@ -264,7 +278,7 @@ nav button b{font-family:Georgia,serif}
   ⚠️ Internet aloqasi yo'q! Iltimos, internetni yoqing.
 </div>
 
-<header><h1>♟ Shaxmat Liga</h1><div class="sub" id="sub"></div></header>
+<header><div class="header-top"><div><h1>♟ Shaxmat Liga</h1><div class="sub" id="sub"></div></div><button type="button" id="header-notifications" class="header-bell" aria-label="Bildirishnomalar" onclick="openFeed()"><span aria-hidden="true">♧</span><i id="header-notification-badge" class="nav-badge" style="display:none"></i></button></div></header>
 <div id="dbwarn"></div>
 <main id="app"></main>
 <nav id="nav"></nav>
@@ -1152,6 +1166,7 @@ function vCabinet() {
   }
   h += `<h2>Mening o'yinlarim</h2>` + vGames(true);
   h += `<h2>Ball grafigi</h2><div class="card">${pointsChart(mine.id)}</div>`;
+  h += `<div class="card"><b style="color:var(--gold)">Tezkor bo‘limlar</b><div class="btns"><button class="bt g" onclick="openFeed()">🔔 Bildirishnomalar</button><button class="bt g" onclick="openContact()">✉️ Admin bilan bog‘lanish</button></div></div>`;
   h += `<div class="card" style="margin-top:18px;border:1px solid var(--line)"><div class="row"><div><b>Kabinet sozlamalari</b><div class="mute" style="font-size:11px;margin-top:4px">Profilingizdan xavfsiz chiqish</div></div><span class="sp"></span><button class="bt r" onclick="playerLogout()">Kabinetdan chiqish</button></div></div>`;
   return h;
 }
@@ -1320,8 +1335,9 @@ function setMaintenance(enable) {
 }
 
 /* ---------- Render ---------- */
-const PLAYER_TABS = [['table','cup','Jadval'],['games','pawn',"O'yinlar"],['rating','crown','Tojlar'],['me','user','Kabinet'],['feed','news','Yangilik'],['contact','message','Murojaat']];
+const PLAYER_TABS = [['table','cup','Bosh sahifa'],['games','pawn',"O'yinlar"],['rating','crown','Reyting'],['me','user','Profil']];
 const ADMIN_TABS = [['admin','lock','Boshqaruv'],['admin-games','pawn','O‘yinlar'],['admin-disputes','shield','Nizolar'],['admin-final','crown','Final'],['admin-players','users','O‘yinchilar'],['admin-inquiries','message','Murojaatlar'],['admin-announcements','news','E’lonlar']];
+function openContact() { tab = 'contact'; render(); }
 function pageBack() {
   if (isRealAdmin() && adminMode) {
     if (tab === 'admin') {
@@ -1352,6 +1368,8 @@ function render() {
   const tabs = canAdmin ? ADMIN_TABS : PLAYER_TABS;
   if (canAdmin && !ADMIN_TABS.some(x=>x[0]===tab) && !['admin-system','admin-stats'].includes(tab)) tab = 'admin';
   if (!canAdmin && (tab === 'admin' || tab.startsWith('admin-'))) tab = 'table';
+  const bell = document.getElementById('header-notifications');
+  if (bell) { bell.style.display = canAdmin ? 'none' : 'grid'; const count = unreadPostCount(); const badgeEl = document.getElementById('header-notification-badge'); if (badgeEl) { badgeEl.textContent = Math.min(count,99); badgeEl.style.display = count ? 'block' : 'none'; } }
   $('#nav').innerHTML = tabs.map(([k, i, t]) => {
     const action = k === 'feed' ? 'openFeed()' : "tab='" + k + "';render()";
     const unreadInquiries = (S.inquiries||[]).filter(q=>!String(q.reply||'').trim()).length;
