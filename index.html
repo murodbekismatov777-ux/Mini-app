@@ -146,6 +146,11 @@ button.is-loading::after{content:"";position:absolute;left:50%;top:50%;width:15p
 @keyframes buttonSpin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 
+
+.back-btn{display:inline-flex;align-items:center;gap:7px;width:auto!important;min-height:36px;margin:0 0 12px!important;padding:6px 13px 6px 8px!important;border:1px solid var(--line)!important;border-radius:999px!important;background:#ffffff0b!important;color:var(--ink)!important;font-size:12px!important;font-weight:700;box-shadow:0 2px 8px #0002;transition:transform .18s ease,background .18s ease,border-color .18s ease}
+.back-btn:active{transform:scale(.95)}
+.back-arrow{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#f0bd4a20;color:var(--gold-hi);font-size:21px;line-height:1;font-weight:500}
+
 /* ===== Shaxmat Liga: refined competition UI ===== */
 :root{
   --bg:#0b2221;--bg2:#123331;--card:#173b39;--ink:#eee8d8;
@@ -1389,7 +1394,7 @@ function render() {
   }).join('');
   const pageBody = { table:vTable, games:() => vGames(false), rating:vRating, me:vCabinet, feed:vFeed, contact:vContact, admin:vAdmin,'admin-games':vAdmin,'admin-disputes':vAdmin,'admin-final':vAdmin,'admin-players':vAdmin,'admin-announcements':vAdmin,'admin-inquiries':vAdmin,'admin-system':vAdmin,'admin-stats':vAdmin }[tab]();
   const backLabel = (canAdmin && tab === 'admin') || (!canAdmin && tab === 'table') ? 'Bosh sahifaga qaytish' : 'Orqaga';
-  $('#app').innerHTML = '<button type="button" class="bt g" style="width:100%;margin:0 0 12px;text-align:left;display:flex;align-items:center;gap:8px" onclick="pageBack()"><span style="font-size:18px;line-height:1">‹</span> ' + backLabel + '</button>' + pageBody;
+  $('#app').innerHTML = '<button type="button" class="bt g back-btn" onclick="pageBack()" aria-label="' + backLabel + '"><span class="back-arrow" aria-hidden="true">‹</span><span>' + backLabel + '</span></button>' + pageBody;
   if (tab === 'admin-system') setTimeout(checkSystemStatus, 80);
   if (tab === 'table' && S.week && S.week.done && confettiWeek !== S.week.n) { confettiWeek = S.week.n; confetti(); }
 }
