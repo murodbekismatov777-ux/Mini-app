@@ -139,6 +139,11 @@ button:focus-visible{outline:2px solid var(--gold-hi);outline-offset:3px}
 .forma-item.loss{color:var(--lose);border-color:#e57f6e55;background:#e57f6e0d}
 .forma-item.empty{color:var(--mute);border-style:dashed}
 .forma-label{font-size:11px;font-weight:800;letter-spacing:.04em}
+button{position:relative}
+button.is-loading{pointer-events:none!important;color:transparent!important;text-shadow:none!important;cursor:wait!important}
+button.is-loading *{opacity:0!important}
+button.is-loading::after{content:"";position:absolute;left:50%;top:50%;width:15px;height:15px;margin:-8px 0 0 -8px;border:2px solid #ffffff55;border-top-color:var(--gold-hi);border-right-color:var(--gold-hi);border-radius:50%;animation:buttonSpin .68s linear infinite;z-index:10}
+@keyframes buttonSpin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 
 /* ===== Shaxmat Liga: refined competition UI ===== */
@@ -304,7 +309,7 @@ function openFeed() {
 const DAYS = ["Dushanba","Seshanba","Chorshanba","Payshanba","Juma","Shanba","Yakshanba"];
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const DEF = () => ({ players:[], week:null, history:[], predictions:{}, bonus:{}, posts:[], maintenance:false });
+const DEF = () => ({ players:[], week:null, history:[], predictions:{}, bonus:{}, posts:[], inquiries:[], maintenance:false });
 
 let S = DEF();
 const adminSessionKey = 'shaxmat_admin_ok_' + MY_TG;
@@ -322,6 +327,25 @@ setTimeout(updateOnlineStatus, 100);
 
 function dbWarn(t) { $('#dbwarn').innerHTML = t ? `<div style="background:#e57f6e22;color:var(--lose);padding:10px 14px;font-size:13px;text-align:center">${esc(t)}</div>` : ''; }
 function busy() { const a = document.activeElement; return !!a && (a.tagName === 'INPUT' || a.tagName === 'SELECT'); }
+let lastClickedButton = null;
+const heldLoadingButtons = new WeakSet();
+function holdButtonLoading(button) {
+  if (!button) return () => {};
+  heldLoadingButtons.add(button);
+  button.classList.add('is-loading');
+  button.setAttribute('aria-busy','true');
+  return () => { heldLoadingButtons.delete(button); button.classList.remove('is-loading'); button.removeAttribute('aria-busy'); };
+}
+document.addEventListener('click', event => {
+  const button = event.target && event.target.closest ? event.target.closest('button') : null;
+  if (!button || button.disabled) return;
+  lastClickedButton = button;
+  button.classList.add('is-loading');
+  button.setAttribute('aria-busy','true');
+  setTimeout(() => { if (!heldLoadingButtons.has(button)) { button.classList.remove('is-loading'); button.removeAttribute('aria-busy'); } }, 700);
+  setTimeout(() => { if (lastClickedButton === button) lastClickedButton = null; }, 0);
+}, true);
+
 function toast(msg) {
   const t = document.createElement('div');
   t.textContent = msg;
@@ -376,7 +400,8 @@ if (typeof firebase !== 'undefined' && FIREBASE_CONFIG.projectId) {
    Shunda ikki odam bir vaqtda yozsa, birining javobi boshqasini o'chirib yubormaydi.
    fn ichida holat S orqali o'zgartiriladi; xato bo'lsa throw new Error(matn); yozmaslik uchun return false. */
 async function mutate(fn) {
-  if (!navigator.onLine) { alert("⚠️ Internet aloqasi yo'q."); return false; }
+  const releaseLoading = holdButtonLoading(lastClickedButton);
+  if (!navigator.onLine) { releaseLoading(); alert("⚠️ Internet aloqasi yo'q."); return false; }
   try {
     if (db) {
       let wrote = false;
@@ -410,7 +435,7 @@ async function mutate(fn) {
   } catch (e) {
     alert(e && e.message && !e.code ? e.message : "⚠️ Serverga ulanib bo'lmadi. Qayta urinib ko'ring.");
     return false;
-  }
+  } finally { releaseLoading(); }
 }
 
 /* ---------- Mantiq ---------- */
@@ -1075,22 +1100,84 @@ function vCabinet() {
 }
 
 function vContact() {
+  const inquiries = Array.isArray(S.inquiries) ? S.inquiries : [];
   if (isRealAdmin() && adminMode) {
-    const items=(S.inquiries||[]).slice().sort((a,b)=>(b.date||0)-(a.date||0));
-    let out='<h2>Kelgan murojaatlar</h2>';
-    if(!items.length) return out+'<div class="card"><div class="mute">Hozircha yangi murojaat yo‘q.</div></div>';
-    return out+items.map(q=>{const d=new Date(q.date||0);const when=isNaN(d)?'Vaqt noma’lum':d.toLocaleDateString('uz-UZ')+' '+d.toLocaleTimeString('uz-UZ',{hour:'2-digit',minute:'2-digit'});return `<div class="card inquiry-card"><div class="row"><b>${esc(q.playerName||'O‘yinchi')}</b><span class="sp"></span><span class="mute">${esc(when)}</span></div><div class="mute" style="font-size:11px;margin:5px 0 9px">Telegram ID: ${esc(q.tg||'—')}</div><div style="white-space:pre-wrap;line-height:1.55">${esc(q.text||'')}</div></div>`;}).join('');
+    const items = inquiries.slice().sort((a,b)=>(b.date||0)-(a.date||0));
+    let out = '<h2>Kelgan murojaatlar</h2>';
+    if (!items.length) return out + '<div class="card"><div class="mute">Hozircha murojaat yo‘q.</div></div>';
+    return out + items.map(q => {
+      const d = new Date(q.date || 0);
+      const when = isNaN(d) ? 'Vaqt noma’lum' : d.toLocaleDateString('uz-UZ') + ' ' + d.toLocaleTimeString('uz-UZ',{hour:'2-digit',minute:'2-digit'});
+      const answered = !!String(q.reply || '').trim();
+      return `<div class="card inquiry-card">
+        <div class="row"><b>${esc(q.playerName||'O‘yinchi')}</b><span class="sp"></span><span class="tag ${answered?'win':'warn'}">${answered?'Javob berilgan':'Javob kutilmoqda'}</span></div>
+        <div class="mute" style="font-size:11px;margin:5px 0 9px">${esc(when)} · Telegram ID: ${esc(q.tg||'—')}</div>
+        <div style="white-space:pre-wrap;line-height:1.55">${esc(q.text||'')}</div>
+        ${answered ? `<div style="margin-top:10px;padding:10px;border-radius:9px;background:#78b98a12;border:1px solid #78b98a33"><div class="mute" style="margin-bottom:5px">Sizning javobingiz</div><div style="white-space:pre-wrap">${esc(q.reply)}</div></div>` : ''}
+        <textarea id="reply_${esc(q.id)}" rows="3" maxlength="1000" placeholder="O‘yinchiga javob yozing...">${answered?esc(q.reply):''}</textarea>
+        <button class="bt" style="width:100%;margin-top:8px" onclick="replyInquiry('${esc(q.id)}')">${answered?'Javobni yangilash':'Javob yuborish'}</button>
+      </div>`;
+    }).join('');
   }
-  return `<h2>Adminga murojaat</h2><div class="card inquiry-card"><div class="inquiry-head"><span class="inquiry-mark">✉</span><div><b>Yangi murojaat</b><div class="mute">Xabaringiz to‘g‘ridan-to‘g‘ri Shaxmat Liga botiga yuboriladi.</div></div></div><textarea id="inquiryText" maxlength="1000" rows="4" placeholder="Savolingiz yoki muammoingizni yozing..."></textarea><div class="row inquiry-foot"><span class="mute">Maksimum 1000 belgi</span><span class="sp"></span><button class="bt" onclick="sendInquiry()">Yuborish</button></div></div>`;
+  const mine = me();
+  const mineItems = mine ? inquiries.filter(q => q.playerId === mine.id).sort((a,b)=>(b.date||0)-(a.date||0)) : [];
+  let history = '';
+  if (mineItems.length) {
+    history = '<h2>Murojaatlarim</h2>' + mineItems.map(q => {
+      const d = new Date(q.date || 0);
+      const when = isNaN(d) ? '' : d.toLocaleDateString('uz-UZ') + ' ' + d.toLocaleTimeString('uz-UZ',{hour:'2-digit',minute:'2-digit'});
+      return `<div class="card inquiry-card"><div class="row"><b class="mute">${esc(when)}</b><span class="sp"></span><span class="tag ${q.reply?'win':'warn'}">${q.reply?'Javob keldi':'Kutilmoqda'}</span></div><div style="white-space:pre-wrap;line-height:1.5;margin-top:7px">${esc(q.text||'')}</div>${q.reply?`<div style="margin-top:10px;padding:11px;border-radius:9px;background:#78b98a12;border:1px solid #78b98a33"><b style="color:var(--win);font-size:12px">✉ Admin javobi</b><div style="white-space:pre-wrap;line-height:1.5;margin-top:5px">${esc(q.reply)}</div></div>`:'<div class="mute" style="margin-top:8px">Admin javobi kelishi bilan shu yerda ko‘rinadi.</div>'}</div>`;
+    }).join('');
+  }
+  return history + `<h2>Adminga murojaat</h2><div class="card inquiry-card"><div class="inquiry-head"><span class="inquiry-mark">✉</span><div><b>Yangi murojaat</b><div class="mute">Xabaringiz admin paneliga yuboriladi.</div></div></div><textarea id="inquiryText" maxlength="1000" rows="4" placeholder="Savolingiz yoki muammoingizni yozing..."></textarea><div class="row inquiry-foot"><span class="mute">Maksimum 1000 belgi</span><span class="sp"></span><button class="bt" onclick="sendInquiry()">Yuborish</button></div></div>`;
 }
 async function sendInquiry() {
-  const field = document.getElementById('inquiryText'); const message = field ? field.value.trim() : '';
+  const field = document.getElementById('inquiryText');
+  const message = field ? field.value.trim() : '';
   if (!message) return alert("Iltimos, murojaat matnini yozing.");
   if (message.length > 1000) return alert("Murojaat 1000 belgidan oshmasin.");
-  const player = me(); if (!player) return alert("Murojaat yuborish uchun avval o‘yinchi sifatida kiring.");
+  const player = me();
+  if (!player) return alert("Murojaat yuborish uchun avval o‘yinchi sifatida kiring.");
+  if (!db || !doc) return alert("Serverga ulanish yo‘q. Internetni tekshirib qayta urinib ko‘ring.");
+  const releaseLoading = holdButtonLoading(lastClickedButton);
   const inquiry = { id:'inq_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7), playerId:player.id, playerName:player.name, tg:MY_TG, text:message, date:Date.now() };
-  const ok = await mutate(() => { S.inquiries = Array.isArray(S.inquiries) ? S.inquiries : []; S.inquiries.push(inquiry); if (S.inquiries.length > 100) S.inquiries = S.inquiries.slice(-100); });
-  if (ok) toast('Murojaat botga yuborildi');
+  try {
+    await doc.set({ inquiries: firebase.firestore.FieldValue.arrayUnion(inquiry) }, { merge:true });
+    S.inquiries = Array.isArray(S.inquiries) ? S.inquiries : [];
+    if (!S.inquiries.some(q => q.id === inquiry.id)) S.inquiries.push(inquiry);
+    field.value = '';
+    render();
+    toast('Murojaat yuborildi');
+  } catch (e) { alert("Murojaat yuborilmadi. Internetni tekshirib, qayta urinib ko‘ring."); }
+  finally { releaseLoading(); }
+}
+async function replyInquiry(id) {
+  if (!isRealAdmin() || !adminMode) return alert("Bu amal faqat admin uchun.");
+  const field = document.getElementById('reply_' + id);
+  const reply = field ? field.value.trim() : '';
+  if (!reply) return alert("Javob matnini kiriting.");
+  if (reply.length > 1000) return alert("Javob 1000 belgidan oshmasin.");
+  if (!db || !doc) return alert("Firebase bazasiga ulanish yo‘q.");
+  const releaseLoading = holdButtonLoading(lastClickedButton);
+  try {
+    let updated = [];
+    await db.runTransaction(async tx => {
+      const snap = await tx.get(doc);
+      if (!snap.exists) throw new Error("Liga bazasi topilmadi.");
+      const data = snap.data() || {};
+      updated = Array.isArray(data.inquiries) ? data.inquiries.map(q => ({...q})) : [];
+      const item = updated.find(q => q.id === id);
+      if (!item) throw new Error("Murojaat topilmadi. Sahifani yangilang.");
+      item.reply = reply;
+      item.replyDate = Date.now();
+      item.repliedBy = 'admin';
+      tx.set(doc, { inquiries: updated }, { merge:true });
+    });
+    S.inquiries = updated;
+    render();
+    toast('Javob yuborildi');
+  } catch (e) { alert(e && e.message ? e.message : "Javob yuborilmadi. Qayta urinib ko‘ring."); }
+  finally { releaseLoading(); }
 }
 
 function leagueStatsHTML() {
@@ -1174,7 +1261,7 @@ function setMaintenance(enable) {
 
 /* ---------- Render ---------- */
 const PLAYER_TABS = [['table','cup','Jadval'],['games','pawn',"O'yinlar"],['rating','crown','Tojlar'],['me','user','Kabinet'],['feed','news','Yangilik'],['contact','message','Murojaat']];
-const ADMIN_TABS = [['admin','lock','Boshqaruv'],['admin-games','pawn','O‘yinlar'],['admin-disputes','shield','Nizolar'],['admin-final','crown','Final'],['admin-players','users','O‘yinchilar'],['admin-announcements','news','E’lonlar']];
+const ADMIN_TABS = [['admin','lock','Boshqaruv'],['admin-games','pawn','O‘yinlar'],['admin-disputes','shield','Nizolar'],['admin-final','crown','Final'],['admin-players','users','O‘yinchilar'],['admin-inquiries','message','Murojaatlar'],['admin-announcements','news','E’lonlar']];
 function pageBack() {
   if (isRealAdmin() && adminMode) {
     if (tab === 'admin') {
@@ -1207,10 +1294,11 @@ function render() {
   if (!canAdmin && (tab === 'admin' || tab.startsWith('admin-'))) tab = 'table';
   $('#nav').innerHTML = tabs.map(([k, i, t]) => {
     const action = k === 'feed' ? 'openFeed()' : "tab='" + k + "';render()";
-    const badge = k === 'feed' && unreadPostCount() ? '<span class="nav-badge">' + Math.min(unreadPostCount(),99) + '</span>' : '';
+    const unreadInquiries = (S.inquiries||[]).filter(q=>!String(q.reply||'').trim()).length;
+    const badge = k === 'feed' && unreadPostCount() ? '<span class="nav-badge">' + Math.min(unreadPostCount(),99) + '</span>' : (k === 'admin-inquiries' && unreadInquiries ? '<span class="nav-badge">' + Math.min(unreadInquiries,99) + '</span>' : '');
     return '<button class="' + (tab===k?'on':'') + '" onclick="' + action + '"><b>' + navSticker(k) + badge + '</b>' + t + '</button>';
   }).join('');
-  const pageBody = { table:vTable, games:() => vGames(false), rating:vRating, me:vCabinet, feed:vFeed, contact:vContact, admin:vAdmin,'admin-games':vAdmin,'admin-disputes':vAdmin,'admin-final':vAdmin,'admin-players':vAdmin,'admin-announcements':vAdmin,'admin-system':vAdmin,'admin-stats':vAdmin }[tab]();
+  const pageBody = { table:vTable, games:() => vGames(false), rating:vRating, me:vCabinet, feed:vFeed, contact:vContact, admin:vAdmin,'admin-games':vAdmin,'admin-disputes':vAdmin,'admin-final':vAdmin,'admin-players':vAdmin,'admin-announcements':vAdmin,'admin-inquiries':vAdmin,'admin-system':vAdmin,'admin-stats':vAdmin }[tab]();
   const backLabel = (canAdmin && tab === 'admin') || (!canAdmin && tab === 'table') ? 'Bosh sahifaga qaytish' : 'Orqaga';
   $('#app').innerHTML = '<button type="button" class="bt g" style="width:100%;margin:0 0 12px;text-align:left;display:flex;align-items:center;gap:8px" onclick="pageBack()"><span style="font-size:18px;line-height:1">‹</span> ' + backLabel + '</button>' + pageBody;
   if (tab === 'admin-system') setTimeout(checkSystemStatus, 80);
