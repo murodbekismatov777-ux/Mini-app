@@ -484,6 +484,8 @@ nav button.on{transform:translateY(-2px)}
 @keyframes themeOldFade{to{opacity:0}}
 @keyframes themeReveal{from{clip-path:circle(0 at var(--theme-x,50%) var(--theme-y,50%))}to{clip-path:circle(150vmax at var(--theme-x,50%) var(--theme-y,50%))}}
 .theme-toggle.is-turning svg{animation:themeIconSpin .72s cubic-bezier(.2,.7,.25,1) both;transform-origin:50% 50%;transform-box:fill-box}
+:root:not([data-theme="light"]) .theme-toggle:hover svg{animation:themeIconSpin .72s cubic-bezier(.2,.7,.25,1) both;transform-origin:50% 50%;transform-box:fill-box}
+
 @keyframes themeIconSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 :root[data-theme="light"] .player-sticker path,:root[data-theme="light"] .avatar-choice svg path,:root[data-theme="light"] .avatar-current svg path{fill:#e8efe7!important;fill-opacity:1!important;stroke:#8d6a2c!important}
 :root[data-theme="light"] .player-sticker text,:root[data-theme="light"] .avatar-choice svg text,:root[data-theme="light"] .avatar-current svg text{fill:#315844!important}
@@ -508,7 +510,7 @@ nav button.on{transform:translateY(-2px)}
 :root[data-theme="light"] .quick-modal .rules-intro{background:#f6f2e7;border-color:#e6d8b8}
 :root[data-theme="light"] .feed-actions{border-top-color:#e5ebe5}
 :root[data-theme="light"] .chart{border-bottom-color:#d8e1d8}
-@media(prefers-reduced-motion:reduce){::view-transition-new(root){animation:none}.theme-toggle.is-turning svg{animation:none}}
+@media(prefers-reduced-motion:reduce){::view-transition-new(root){animation:none}.theme-toggle.is-turning svg,:root:not([data-theme="light"]) .theme-toggle:hover svg{animation:none}}
 
 </style>
 </head>
