@@ -397,6 +397,17 @@ nav button.on{transform:translateY(-2px)}
 .profile-page .profile-forma .forma-chip.loss{background:#dc5b58!important;border:1px solid #dc5b58!important}
 .profile-page .profile-forma .forma-chip.draw{background:#e3b94f!important;border:1px solid #e3b94f!important}
 
+
+/* Natijalar bo‘limida umumiy .empty piyoda belgisini bekor qilish */
+.profile-page .profile-forma .forma-chip.empty:before{content:none!important;display:none!important}
+.profile-page .profile-forma-wrap{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:0 0 auto}
+.profile-page .forma-legend{display:flex;align-items:center;gap:5px;font-size:8px;line-height:1;color:var(--mute);white-space:nowrap}
+.profile-page .forma-legend i{font-style:normal;display:inline-flex;align-items:center;gap:2px}
+.profile-page .forma-legend i:before{content:'';display:inline-block;width:5px;height:5px;border-radius:50%}
+.profile-page .forma-legend .legend-win:before{background:#38b86b}
+.profile-page .forma-legend .legend-loss:before{background:#dc5b58}
+.profile-page .forma-legend .legend-draw:before{background:#e3b94f}
+
 </style>
 </head>
 <body>
@@ -1266,7 +1277,7 @@ function vCabinet() {
     return `<span class="forma-chip ${result}" title="${title}" aria-label="${title}"></span>`;
   });
   while (formaItems.length < 5) formaItems.unshift('<span class="forma-chip empty" aria-label="Hali o‘yin yo‘q" title="Hali o‘yin yo‘q"></span>');
-  let h = `<div class="profile-page"><div class="card hero profile-hero"><div class="profile-greeting"><span class="mute">Salom,</span><b>${nm(mine.id)}</b></div><div class="profile-hero-bottom"><span class="profile-crown">${crownBadge(mine.id)} <small>Jami tojlar: ${crowns(mine.id)}</small></span><span class="profile-forma" aria-label="So‘nggi 5 natija">${formaItems.join('')}</span></div></div>`;
+  let h = `<div class="profile-page"><div class="card hero profile-hero"><div class="profile-greeting"><span class="mute">Salom,</span><b>${nm(mine.id)}</b></div><div class="profile-hero-bottom"><span class="profile-crown">${crownBadge(mine.id)} <small>Jami tojlar: ${crowns(mine.id)}</small></span><span class="profile-forma-wrap"><span class="profile-forma" aria-label="So‘nggi 5 natija">${formaItems.join('')}</span><span class="forma-legend"><i class="legend-win">Win</i><i class="legend-loss">Lose</i><i class="legend-draw">Durang</i></span></span></div></div>`;
   const freq = Object.entries(stats.opponents).map(([id, o]) => [id, o.w + o.l + o.d]).sort((a, b) => b[1] - a[1])[0];
   h += `<div class="card"><div class="mute" style="margin-bottom:10px;font-weight:600;color:var(--gold)">📊 Butun tarixdagi statistikam</div><div class="row" style="justify-content:space-between;text-align:center;margin-bottom:12px"><div><div style="font-size:20px;font-weight:800">${total}</div><div class="mute" style="font-size:11px">Jami</div></div><div><div style="font-size:20px;font-weight:800;color:var(--win)">${stats.wins}</div><div class="mute" style="font-size:11px">G'alaba</div></div><div><div style="font-size:20px;font-weight:800;color:var(--gold)">${stats.draws}</div><div class="mute" style="font-size:11px">Durang</div></div><div><div style="font-size:20px;font-weight:800;color:var(--lose)">${stats.losses}</div><div class="mute" style="font-size:11px">Mag'lubiyat</div></div></div><div class="row" style="border-top:1px solid var(--line);padding-top:10px"><span class="sp mute">G'alaba foizi:</span><b>${total ? Math.round(stats.wins / total * 100) : 0}%</b></div>${freq ? `<div class="row" style="margin-top:6px"><span class="sp mute">Eng ko'p raqib:</span><b>${nm(freq[0])} (${freq[1]})</b></div>` : ''}${stats.worstOpp ? `<div class="row" style="margin-top:6px"><span class="sp mute">Eng og'ir raqib:</span><b>${nm(stats.worstOpp)}</b></div>` : ''}${stats.bestOpp ? `<div class="row" style="margin-top:6px"><span class="sp mute">Eng ko'p yutgan raqib:</span><b>${nm(stats.bestOpp)}</b></div>` : ''}</div>`;
   const selectedAvatar=AVATAR_IDS.includes(mine.avatar)?mine.avatar:'knight';
