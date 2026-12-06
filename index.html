@@ -507,6 +507,26 @@ function makeWeek(prevN, holder) {
     });
   });
 
+  // Jadvalni saqlashdan oldin tekshirish: har kuni barcha 8 o'yinchi qatnashsin.
+  const seenPairs = new Set();
+  for (let day = 0; day < 6; day++) {
+    const daily = matches.filter(m => m.d === day);
+    const appearances = new Map(ids.map(id => [id, 0]));
+    daily.forEach(m => {
+      appearances.set(m.a, (appearances.get(m.a) || 0) + 1);
+      appearances.set(m.b, (appearances.get(m.b) || 0) + 1);
+      const key = [m.a, m.b].sort().join('|');
+      if (seenPairs.has(key)) throw new Error("Jadvalda takroriy raqib aniqlandi.");
+      seenPairs.add(key);
+    });
+    if (daily.length !== (day < 4 ? 5 : 4) || [...appearances.values()].some(n => n < 1)) {
+      throw new Error("Jadval xatosi: barcha o'yinchilar har kuni qatnashishi kerak.");
+    }
+  }
+  if (matches.length !== 28 || seenPairs.size !== 28) {
+    throw new Error("Jadval xatosi: 28 ta noyob partiya yaratilmagan.");
+  }
+
   return { n: prevN+1, holder: holder || null, matches, done:false, final: null };
 }
 
