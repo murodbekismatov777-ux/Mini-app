@@ -741,7 +741,7 @@ function finishWeek() {
   }).then(ok => { if (ok) { confettiWeek = S.week && S.week.n; confetti(); } });
 }
 function resetAll() {
-  if (!confirm("DIQQAT! Barcha haftalar, o‘yinlar, natijalar, finallar va tarix tozalanadi. O‘yinchilar ro‘yxati va ularning akkauntlari saqlanadi. Davom etilsinmi?")) return;
+  if (!confirm("DIQQAT! Barcha haftalar, o‘yinlar, natijalar, finallar, tarix, bashoratlar, e’lonlar va murojaatlar tozalanadi. O‘yinchilar ro‘yxati va ularning akkauntlari saqlanib qoladi. Davom etilsinmi?")) return;
   if ((prompt("Tasdiqlash uchun OCHIR so‘zini yozing") || '').trim().toUpperCase() !== 'OCHIR') return alert("Bekor qilindi");
   mutate(() => {
     const savedPlayers = JSON.parse(JSON.stringify(S.players || []));
