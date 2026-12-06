@@ -477,8 +477,13 @@ nav button.on{transform:translateY(-2px)}
 ::view-transition-new(root){animation:themeReveal 1.18s cubic-bezier(.18,.72,.2,1) both}
 @keyframes themeOldFade{to{opacity:0}}
 @keyframes themeReveal{from{clip-path:circle(0 at var(--theme-x,50%) var(--theme-y,50%))}to{clip-path:circle(150vmax at var(--theme-x,50%) var(--theme-y,50%))}}
-.theme-toggle.is-turning svg{animation:themeIconSpin .72s cubic-bezier(.2,.7,.25,1) both;transform-origin:50% 50%}
+.theme-toggle.is-turning svg{animation:themeIconSpin .72s cubic-bezier(.2,.7,.25,1) both;transform-origin:50% 50%;transform-box:fill-box}
 @keyframes themeIconSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+:root[data-theme="light"] .player-sticker path,:root[data-theme="light"] .avatar-choice svg path,:root[data-theme="light"] .avatar-current svg path{fill:#e8efe7!important;fill-opacity:1!important;stroke:#8d6a2c!important}
+:root[data-theme="light"] .player-sticker text,:root[data-theme="light"] .avatar-choice svg text,:root[data-theme="light"] .avatar-current svg text{fill:#315844!important}
+:root[data-theme="light"] .avatar-card{background:#f8faf7!important;border-color:#d6e0d7!important}
+:root[data-theme="light"] .avatar-current,:root[data-theme="light"] .avatar-choice{background:#edf3ee!important;color:#315844!important;border-color:#cbd9ce!important}
+:root[data-theme="light"] .avatar-choice.selected{background:#f8f0dd!important;border-color:#b58a37!important;box-shadow:inset 0 0 0 1px #b58a3733!important}
 :root[data-theme="light"] header{background:linear-gradient(115deg,#edf4ee,#e5eee6);border-bottom-color:#d5dfd6}
 :root[data-theme="light"] .bt:not(.g):not(.r){background:linear-gradient(180deg,#2d694d,#23563e);color:#fff;border:1px solid #397457;box-shadow:0 2px 5px #1e49301c}
 :root[data-theme="light"] .bt:not(.g):not(.r):hover{background:linear-gradient(180deg,#347555,#286447)}
@@ -1608,15 +1613,21 @@ function toggleTheme(event){
   document.documentElement.style.setProperty('--theme-x',x+'px');
   document.documentElement.style.setProperty('--theme-y',y+'px');
   const iconButton=document.getElementById('theme-toggle');
-  if(iconButton){
+  const spinIcon=()=>{
+    if(!iconButton)return;
     iconButton.classList.remove('is-turning');
+    const icon=iconButton.querySelector('svg');
+    if(!icon)return;
+    void icon.getBoundingClientRect();
     iconButton.classList.add('is-turning');
-    iconButton.addEventListener('animationend',()=>iconButton.classList.remove('is-turning'),{once:true});
-  }
+    icon.addEventListener('animationend',()=>iconButton.classList.remove('is-turning'),{once:true});
+  };
   if(document.startViewTransition){
-    document.startViewTransition(()=>applyTheme(next));
+    const transition=document.startViewTransition(()=>applyTheme(next));
+    transition.ready.then(()=>spinIcon()).catch(()=>spinIcon());
   }else{
     applyTheme(next);
+    spinIcon();
     document.body.classList.remove('theme-fallback');
     void document.body.offsetWidth;
     document.body.classList.add('theme-fallback');
