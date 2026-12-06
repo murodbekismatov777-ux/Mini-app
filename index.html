@@ -261,7 +261,7 @@ nav button b{font-family:Georgia,serif}
 .skeleton{height:18px;border-radius:8px;background:linear-gradient(90deg,#ffffff0a 25%,#ffffff1c 45%,#ffffff0a 65%);background-size:220% 100%;animation:shimmer 1.25s ease-in-out infinite;margin:10px 0}
 .skeleton.card-skel{height:104px;border:1px solid #ffffff10;border-radius:14px;margin:14px 0}
 @keyframes shimmer{to{background-position:-220% 0}}
-.header-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#header-notifications{display:none}.header-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .header-bell{width:42px;height:42px;flex:0 0 42px;border-radius:14px;border:1px solid #f0bd4a44;background:#f0bd4a12;color:var(--gold-hi);font-size:23px;display:grid;place-items:center;box-shadow:inset 0 1px 0 #ffffff10;cursor:pointer;position:relative}
 .header-bell .nav-badge{top:-4px;right:-4px}
 .header-bell:active{transform:scale(.92)}
@@ -282,7 +282,7 @@ nav button.on{transform:translateY(-2px)}
   ⚠️ Internet aloqasi yo'q! Iltimos, internetni yoqing.
 </div>
 
-<header><div class="header-top"><div><h1>♟ Shaxmat Liga</h1><div class="sub" id="sub"></div></div><button type="button" id="header-notifications" class="header-bell" aria-label="Bildirishnomalar" onclick="openFeed()"><span aria-hidden="true">♧</span><i id="header-notification-badge" class="nav-badge" style="display:none"></i></button></div></header>
+<header><div class="header-top"><div><h1>♟ Shaxmat Liga</h1><div class="sub" id="sub"></div></div><button type="button" id="header-notifications" class="header-bell" aria-label="Bildirishnomalar" onclick="openFeed()"><span aria-hidden="true">🔔</span><i id="header-notification-badge" class="nav-badge" style="display:none"></i></button></div></header>
 <div id="dbwarn"></div>
 <main id="app"></main>
 <nav id="nav"></nav>
