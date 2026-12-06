@@ -414,6 +414,12 @@ nav button.on{transform:translateY(-2px)}
 .login-screen .brand-emblem .emblem-orbit{position:absolute;width:82px;height:82px;border:1px dashed #e8c77f30;border-radius:50%}
 .login-screen .brand-emblem svg{position:relative;z-index:1;width:69px;height:69px;filter:drop-shadow(0 4px 5px #0006)}
 .login-screen .brand-emblem + h1{margin-top:2px}
+.login-screen .login-rules-btn{width:100%;max-width:320px;padding:12px 16px;font-size:14px;background:linear-gradient(180deg,#24433f,#183431);border:1px solid #8d7547;color:#ead8ad;box-shadow:inset 0 1px 0 #ffffff0c,0 3px 10px #0003}
+.quick-modal .rules-subtitle{margin:16px 0 7px;color:var(--gold-hi);font-size:14px;font-weight:800}
+.quick-modal .rules-intro{padding:10px 12px;border:1px solid #d9ad5040;border-radius:10px;background:#d9ad500c;font-size:13px;line-height:1.6}
+.quick-modal .rules-note{padding:9px 11px;margin:9px 0;border-left:2px solid var(--gold);background:#ffffff08;border-radius:0 8px 8px 0;color:var(--mute);font-size:12px;line-height:1.55}
+.quick-modal ul{padding-left:19px;margin:6px 0 10px}
+.quick-modal li{padding:2px 0}
 
 </style>
 </head>
@@ -1155,6 +1161,7 @@ function vLogin() {
     ${brandMark()}
     <h1>Shaxmat Liga</h1>
     <button class="bt" onclick="playerEnter()">👤 O'yinchi kabineti</button>
+    ${!isRealAdmin() ? `<button class="bt g login-rules-btn" onclick="openQuickInfo('rules')">📖 Liga qoidalari</button>` : ''}
     ${isRealAdmin() ? `<button class="bt g" onclick="adminEnter()">🔒 Admin</button>` : ''}
     <div class="mute" style="margin-top:20px;font-size:11px;text-align:center">Kabinetga kirish uchun admin bergan 4 xonali kod kerak</div>
   </div>`;
@@ -1500,7 +1507,7 @@ function openQuickInfo(kind){
  let title='',body='';
  if(kind==='rules'){
   title='📖 Liga qoidalari';
-  body='<ul><li>Ligada 8 nafar o‘yinchi qatnashadi.</li><li>Har bir o‘yinchi qolgan 7 nafar ishtirokchi bilan bir martadan o‘ynaydi.</li><li>Haftasiga jami 28 ta liga o‘yini o‘tkaziladi.</li><li>O‘yinlar dushanbadan shanbagacha, yakshanba dam olish kuni.</li><li>Birinchi haftada jadvalning 1- va 2-o‘rin egalari final o‘ynaydi.</li><li>Keyingi haftalarda 1-o‘rin egasi amaldagi chempion bilan final o‘ynaydi.</li><li>Final g‘olibi chempion bo‘ladi.</li></ul>';
+  body='<div class="rules-intro">Shaxmat Liga — 8 nafar o‘yinchi qatnashadigan haftalik davra ligasi. Har hafta barcha ishtirokchilar o‘zaro kuch sinashadi.</div><h3 class="rules-subtitle">♟ Liga bosqichi</h3><ul><li>Ligada jami 8 nafar o‘yinchi qatnashadi.</li><li>Har bir o‘yinchi qolgan 7 nafar raqib bilan bittadan o‘yin o‘tkazadi.</li><li>Bir haftada jami 28 ta liga uchrashuvi bo‘ladi. Har bir o‘yinchi haftasiga 7 ta partiya o‘ynaydi.</li><li>O‘yinlar dushanbadan shanbagacha o‘tkaziladi. Yakshanba — dam olish kuni, liga o‘yinlari bo‘lmaydi.</li></ul><h3 class="rules-subtitle">📅 Haftalik o‘yinlar taqsimoti</h3><ul><li>Dushanba — 5 ta uchrashuv</li><li>Seshanba — 5 ta uchrashuv</li><li>Chorshanba — 5 ta uchrashuv</li><li>Payshanba — 5 ta uchrashuv</li><li>Juma — 4 ta uchrashuv</li><li>Shanba — 4 ta uchrashuv</li><li>Yakshanba — dam olish</li></ul><p class="rules-note">Har bir o‘yinchi dushanbadan shanbagacha har kuni kamida bitta partiyada qatnashadi. Ayrim kunlari ayrim o‘yinchilar ikki martadan o‘ynashi mumkin.</p><h3 class="rules-subtitle">🏆 Ochko va reyting</h3><ul><li>G‘alaba — 1 ochko.</li><li>Durang — har ikki o‘yinchiga 0,5 ochkodan.</li><li>Mag‘lubiyat — 0 ochko.</li><li>Reyting avvalo to‘plangan ochkolar bo‘yicha tuziladi. Ochko teng bo‘lsa, o‘zaro o‘yin natijasi, keyin g‘alabalar soni hisobga olinadi.</li></ul><h3 class="rules-subtitle">👑 Final va chempionlik</h3><ul><li>Birinchi haftada 28 ta liga o‘yini yakunlangach, jadvalning 1- va 2-o‘rin egalari final o‘ynaydi.</li><li>Birinchi final g‘olibi Shaxmat Liganing ilk chempioni bo‘ladi.</li><li>Keyingi haftalarda haftalik jadvalda 1-o‘rinni egallagan o‘yinchi amaldagi chempionga qarshi final o‘ynaydi.</li><li>Final g‘olibi chempionlik unvonini qo‘lga kiritadi yoki saqlab qoladi.</li><li>Final liga bosqichi yakunlangach, shanba kuni o‘tkaziladi. Yakshanba dam olish kuni bo‘lib qoladi.</li></ul><h3 class="rules-subtitle">📝 Natijalar</h3><ul><li>Har bir partiya yakunlangach, uning natijasi Mini App orqali kiritiladi.</li><li>Natija bo‘yicha kelishmovchilik bo‘lsa, admin murojaatni ko‘rib chiqadi va yakuniy qaror chiqaradi.</li></ul>';
  }else if(kind==='achievements'){
   title='🏅 Yutuqlarim';
   if(!mine) body='<p>Yutuqlaringizni ko‘rish uchun avval shaxsiy kodingiz bilan profilingizga kiring.</p>';
