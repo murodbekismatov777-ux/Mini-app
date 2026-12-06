@@ -697,9 +697,13 @@ function finishWeek() {
   }).then(ok => { if (ok) { confettiWeek = S.week && S.week.n; confetti(); } });
 }
 function resetAll() {
-  if (!confirm("DIQQAT! Hamma narsa o'chadi. Rozimisiz?")) return;
-  if ((prompt("Tasdiqlash uchun OCHIR so'zini yozing") || '').trim().toUpperCase() !== 'OCHIR') return alert("Bekor qilindi");
-  mutate(() => { S = DEF(); });
+  if (!confirm("DIQQAT! Barcha haftalar, o‘yinlar, natijalar, finallar va tarix tozalanadi. O‘yinchilar ro‘yxati va ularning akkauntlari saqlanadi. Davom etilsinmi?")) return;
+  if ((prompt("Tasdiqlash uchun OCHIR so‘zini yozing") || '').trim().toUpperCase() !== 'OCHIR') return alert("Bekor qilindi");
+  mutate(() => {
+    const savedPlayers = JSON.parse(JSON.stringify(S.players || []));
+    S = DEF();
+    S.players = savedPlayers;
+  });
 }
 
 /* Final: faqat bitta qurilma yaratadi (tranzaksiya tekshiradi), render ichida to'g'ridan-to'g'ri yozilmaydi */
@@ -1120,6 +1124,11 @@ function vAdmin() {
        <button class="bt g" style="width:100%;min-height:64px" onclick="tab='admin-system';render()"><span style="font-size:18px">◉</span><br>Tizim holati</button>
        <button class="bt g" style="width:100%;min-height:64px" onclick="tab='admin-stats';render()"><span style="font-size:18px">▥</span><br>Liga statistikasi</button>
      </div>`);
+     body+=`<div class="card" style="margin-top:12px;border-color:#a96b60">
+       <b style="color:#e5a39a">Xavfli amal</b>
+       <div class="mute" style="margin:6px 0 10px">Barcha haftalar, o‘yinlar, natijalar, finallar va tarix tozalanadi. O‘yinchilar va akkauntlari saqlanadi.</div>
+       <button class="bt r" style="width:100%" onclick="resetAll()">Hammasini tozalash</button>
+     </div>`;
   } else if(section==='admin-games'){
     body=panel('O‘yinlar ro‘yxati',card(w?`<div class="row"><b>${w.n}-hafta</b><span class="sp"></span><span class="tag">${w.done?'Yakunlangan':'Davom etmoqda'}</span></div><div class="mute" style="margin:7px 0">Juftliklar, o‘yin kunlari va natijalar. Natijalarni tekshirish uchun har bir uchrashuvni ko‘ring.</div>`+vGames(false):'<div class="empty">Hali hafta boshlanmagan.</div>'));
     if(w&&w.final) body+=panel('Chempionlik finali',card(matchHTML(w.final,true)));
@@ -1152,11 +1161,7 @@ function setMaintenance(enable) {
 }
 
 /* ---------- Render ---------- */
-const PLAYER_TABS = [['table','cup','Jadval'],['games','pawn',"O'yinlar"],['online','pawn','Onlayn'],['rating','crown','Tojlar'],['me','user','Kabinet'],['feed','news','Yangilik'],['contact','message','Murojaat']];
-function vOnline() {
-  const initData = tg && tg.initData ? encodeURIComponent(tg.initData) : '';
-  return '<div class="card" style="padding:0;overflow:hidden;background:#0b1412;border:1px solid #2b4039"><iframe title="Shaxmat Liga onlayn shaxmat" src="online-chess.html#initData=' + initData + '" style="display:block;width:100%;height:calc(100vh - 155px);min-height:760px;border:0;background:#0b1412" allow="clipboard-read; clipboard-write"></iframe></div>';
-}
+const PLAYER_TABS = [['table','cup','Jadval'],['games','pawn',"O'yinlar"],['rating','crown','Tojlar'],['me','user','Kabinet'],['feed','news','Yangilik'],['contact','message','Murojaat']];
 const ADMIN_TABS = [['admin','lock','Boshqaruv'],['admin-games','pawn','O‘yinlar'],['admin-disputes','shield','Nizolar'],['admin-final','crown','Final'],['admin-players','users','O‘yinchilar'],['admin-announcements','news','E’lonlar']];
 function pageBack() {
   if (isRealAdmin() && adminMode) {
@@ -1193,7 +1198,7 @@ function render() {
     const badge = k === 'feed' && unreadPostCount() ? '<span class="nav-badge">' + Math.min(unreadPostCount(),99) + '</span>' : '';
     return '<button class="' + (tab===k?'on':'') + '" onclick="' + action + '"><b>' + navSticker(k) + badge + '</b>' + t + '</button>';
   }).join('');
-  const pageBody = { table:vTable, games:() => vGames(false), online:vOnline, rating:vRating, me:vCabinet, feed:vFeed, contact:vContact, admin:vAdmin,'admin-games':vAdmin,'admin-disputes':vAdmin,'admin-final':vAdmin,'admin-players':vAdmin,'admin-announcements':vAdmin,'admin-system':vAdmin,'admin-stats':vAdmin }[tab]();
+  const pageBody = { table:vTable, games:() => vGames(false), rating:vRating, me:vCabinet, feed:vFeed, contact:vContact, admin:vAdmin,'admin-games':vAdmin,'admin-disputes':vAdmin,'admin-final':vAdmin,'admin-players':vAdmin,'admin-announcements':vAdmin,'admin-system':vAdmin,'admin-stats':vAdmin }[tab]();
   const backLabel = (canAdmin && tab === 'admin') || (!canAdmin && tab === 'table') ? 'Bosh sahifaga qaytish' : 'Orqaga';
   $('#app').innerHTML = '<button type="button" class="bt g" style="width:100%;margin:0 0 12px;text-align:left;display:flex;align-items:center;gap:8px" onclick="pageBack()"><span style="font-size:18px;line-height:1">‹</span> ' + backLabel + '</button>' + pageBody;
   if (tab === 'admin-system') setTimeout(checkSystemStatus, 80);
