@@ -297,7 +297,7 @@ nav button b{font-family:Georgia,serif}
 @keyframes shimmer{to{background-position:-220% 0}}
 #header-notifications{display:none}.header-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .header-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}.header-operator{width:42px;height:42px;flex:0 0 42px;border-radius:14px;border:1px solid #8fc8b655;background:#8fc8b612;color:var(--ink);font-size:22px;display:grid;place-items:center;box-shadow:inset 0 1px 0 #ffffff10;cursor:pointer}.header-operator:active{transform:scale(.92)}
-.header-operator{box-sizing:border-box;overflow:hidden;padding:0;display:grid;place-items:center}.header-operator .operator-art{width:28px;height:28px;max-width:100%;max-height:100%;display:block;overflow:hidden;filter:drop-shadow(0 1px 1px #0004)}
+.header-operator{box-sizing:border-box;overflow:hidden;padding:0;display:grid;place-items:center}.header-operator .operator-art{width:26px;height:26px;max-width:100%;max-height:100%;display:block;overflow:hidden;color:currentColor}
 .header-bell{width:42px;height:42px;flex:0 0 42px;border-radius:14px;border:1px solid #f0bd4a44;background:#f0bd4a12;color:var(--gold-hi);font-size:23px;display:grid;place-items:center;box-shadow:inset 0 1px 0 #ffffff10;cursor:pointer;position:relative}
 .header-bell .nav-badge{top:-4px;right:-4px}
 .header-bell:active{transform:scale(.92)}
@@ -432,12 +432,12 @@ nav button.on{transform:translateY(-2px)}
 </div>
 
 <header><div class="header-top"><div><h1>♟ Shaxmat Liga</h1><div class="sub" id="sub"></div></div><div class="header-actions"><button type="button" id="header-operator" class="header-operator" aria-label="Admin bilan bog‘lanish" title="Admin bilan bog‘lanish" onclick="openOperator()"><svg class="operator-art" viewBox="0 0 48 48" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-<rect x="5" y="7" width="38" height="27" rx="4" fill="#183f39" stroke="#9bd8bd" stroke-width="2"/>
-<rect x="9" y="11" width="30" height="19" rx="2" fill="#b9e6d2"/>
-<path d="M12 25l7-7 5 5 5-6 7 8" fill="none" stroke="#398d70" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="31" cy="16" r="2.2" fill="#e9b94f"/>
-<path d="M21 34v5h6v-5M16 40h16" fill="none" stroke="#f0c56b" stroke-width="2.5" stroke-linecap="round"/>
-<path d="M18 44h12" stroke="#9bd8bd" stroke-width="2" stroke-linecap="round"/>
+<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+<rect x="9" y="10" width="30" height="22" rx="2.5"/>
+<path d="M13 14h22v14H13z"/>
+<path d="M21 32v5m6-5v5m-10 2h14"/>
+<path d="M17 24l4-4 3 3 4-5 4 4"/>
+</g>
 </svg></button><button type="button" id="header-notifications" class="header-bell" aria-label="Bildirishnomalar" onclick="openFeed()"><span aria-hidden="true">🔔</span><i id="header-notification-badge" class="nav-badge" style="display:none"></i></button></div></div></header>
 <div id="dbwarn"></div>
 <main id="app"></main>
