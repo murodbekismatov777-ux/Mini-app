@@ -426,9 +426,9 @@ nav button.on{transform:translateY(-2px)}
 
 /* Light theme */
 :root[data-theme="light"]{
- --bg:#f3f6f2;--bg2:#e7eee8;--card:#ffffff;--ink:#24342d;--mute:#687a70;
- --gold:#ad7b20;--gold-hi:#946719;--gold-deep:#805914;--line:#d4dfd6;
- --win:#32834d;--lose:#bd5148;--warn:#a76b28;
+ --bg:#f5f7f3;--bg2:#eaf0e9;--card:#ffffff;--ink:#26382e;--mute:#68796f;
+ --gold:#a87924;--gold-hi:#8d641d;--gold-deep:#765218;--line:#d8e1d8;
+ --win:#287b46;--lose:#b84f46;--warn:#98621f;
  color-scheme:light;
 }
 :root[data-theme="light"] body{background:var(--bg);color:var(--ink)}
@@ -473,11 +473,31 @@ nav button.on{transform:translateY(-2px)}
 .theme-toggle{width:42px;height:42px;flex:0 0 42px;border-radius:14px;border:1px solid var(--line);background:#ffffff0b;color:var(--ink);display:grid;place-items:center;padding:0;cursor:pointer}
 .theme-toggle svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .theme-toggle:active{transform:scale(.92)}
-::view-transition-old(root){animation:themeOldFade .18s ease both}
-::view-transition-new(root){animation:themeReveal .72s cubic-bezier(.2,.75,.25,1) both}
+::view-transition-old(root){animation:themeOldFade .28s ease both}
+::view-transition-new(root){animation:themeReveal 1.18s cubic-bezier(.18,.72,.2,1) both}
 @keyframes themeOldFade{to{opacity:0}}
 @keyframes themeReveal{from{clip-path:circle(0 at var(--theme-x,50%) var(--theme-y,50%))}to{clip-path:circle(150vmax at var(--theme-x,50%) var(--theme-y,50%))}}
-@media(prefers-reduced-motion:reduce){::view-transition-new(root){animation:none}}
+.theme-toggle.is-turning svg{animation:themeIconSpin .72s cubic-bezier(.2,.7,.25,1) both;transform-origin:50% 50%}
+@keyframes themeIconSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+:root[data-theme="light"] header{background:linear-gradient(115deg,#edf4ee,#e5eee6);border-bottom-color:#d5dfd6}
+:root[data-theme="light"] .bt:not(.g):not(.r){background:linear-gradient(180deg,#2d694d,#23563e);color:#fff;border:1px solid #397457;box-shadow:0 2px 5px #1e49301c}
+:root[data-theme="light"] .bt:not(.g):not(.r):hover{background:linear-gradient(180deg,#347555,#286447)}
+:root[data-theme="light"] .bt.g{background:linear-gradient(180deg,#fff,#edf3ee);color:#30443a;border-color:#cbd8ce}
+:root[data-theme="light"] .bt.r{background:#f8e9e7;color:#a7443c;border-color:#e7c5c1}
+:root[data-theme="light"] .theme-toggle{background:#fff;border-color:#d5dfd6;color:#486052;box-shadow:0 2px 7px #203b2b0b}
+:root[data-theme="light"] .theme-toggle:hover{background:#f4f8f4}
+:root[data-theme="light"] .vote-actions .vote-win{background:#e8f5eb;color:#287b43;border-color:#c8e4cf}
+:root[data-theme="light"] .vote-actions .vote-draw{background:#f6f4eb;color:#75602d;border-color:#e5dcc0}
+:root[data-theme="light"] .vote-actions .vote-loss{background:#faecea;color:#ad4c43;border-color:#edcfca}
+:root[data-theme="light"] .vote-actions .vote-win.on,:root[data-theme="light"] .vote-actions .vote-draw.on,:root[data-theme="light"] .vote-actions .vote-loss.on{color:var(--ink);border-color:var(--gold);box-shadow:0 0 0 2px #ad7b2014}
+:root[data-theme="light"] .login-screen .brand-emblem{background:radial-gradient(circle at 34% 25%,#fff 0%,#edf3ed 58%,#dfe9df 100%);box-shadow:0 0 0 6px #ad7b2010,0 8px 24px #203b2b12,inset 0 1px 0 #fff}
+:root[data-theme="light"] .login-screen .brand-emblem:before{border-color:#ad7b2040}
+:root[data-theme="light"] .login-screen .brand-emblem .emblem-orbit{border-color:#ad7b2030}
+:root[data-theme="light"] .login-screen .login-rules-btn{background:linear-gradient(180deg,#fff,#edf3ee);border-color:#d6c69e;color:#765719;box-shadow:0 2px 7px #203b2b0b}
+:root[data-theme="light"] .quick-modal .rules-intro{background:#f6f2e7;border-color:#e6d8b8}
+:root[data-theme="light"] .feed-actions{border-top-color:#e5ebe5}
+:root[data-theme="light"] .chart{border-bottom-color:#d8e1d8}
+@media(prefers-reduced-motion:reduce){::view-transition-new(root){animation:none}.theme-toggle.is-turning svg{animation:none}}
 
 </style>
 </head>
@@ -1587,6 +1607,12 @@ function toggleTheme(event){
   const y=event&&event.clientY!=null?event.clientY:40;
   document.documentElement.style.setProperty('--theme-x',x+'px');
   document.documentElement.style.setProperty('--theme-y',y+'px');
+  const iconButton=document.getElementById('theme-toggle');
+  if(iconButton){
+    iconButton.classList.remove('is-turning');
+    iconButton.classList.add('is-turning');
+    iconButton.addEventListener('animationend',()=>iconButton.classList.remove('is-turning'),{once:true});
+  }
   if(document.startViewTransition){
     document.startViewTransition(()=>applyTheme(next));
   }else{
