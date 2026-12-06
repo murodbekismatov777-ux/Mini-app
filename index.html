@@ -658,6 +658,7 @@ async function sendAdminPost() {
   if (!navigator.onLine) { showStatus("Internet aloqasi yo‘q. E’lon yuborilmadi."); return; }
   if (!db || !doc || typeof firebase === 'undefined') { showStatus("Firebase bazasiga ulanish yo‘q. E’lon yuborilmadi."); return; }
   const btn = document.getElementById('sendAdminPostBtn');
+  const releaseLoading = holdButtonLoading(btn || lastClickedButton);
   if (btn) { btn.disabled = true; btn.textContent = "Yuborilmoqda…"; }
   showStatus("E’lon bazaga saqlanmoqda…");
   const post = { id: 'p' + Date.now() + '_' + Math.random().toString(36).slice(2, 8), text, date: Date.now(), likes: {}, dislikes: {} };
@@ -683,6 +684,7 @@ async function sendAdminPost() {
   } finally {
     const button = document.getElementById('sendAdminPostBtn');
     if (button) { button.disabled = false; button.textContent = "E’lon yuborish"; }
+    releaseLoading();
   }
 }
 function adminLogin() {
@@ -1239,6 +1241,8 @@ function vAdmin() {
     if(w&&w.done) body+=card(`Hafta chempioni: <b>${nm(w.champion)}</b><div class="btns"><button class="bt g" onclick="shareSummary()">Haftalik xulosani ulashish</button></div>`);
   } else if(section==='admin-players'){
     body=panel(`O‘yinchilar (${S.players.length}/${MAX_PLAYERS})`,S.players.map(p=>`<div class="card row"><div class="sp">${nm(p.id)}<div class="mute">Kod: <b>${esc(p.code)}</b> ${p.tg?'· ulangan':''}</div></div>${p.tg?`<button class="bt g s" onclick="unlink('${p.id}')">Uzish</button>`:''}<button class="bt r s" onclick="delPlayer('${p.id}')">O‘chirish</button></div>`).join('')+card('<input id="pn" maxlength="24" placeholder="Yangi o‘yinchi ismi"><button class="bt" style="width:100%" onclick="addPlayer()">O‘yinchi qo‘shish</button>'));
+  } else if(section==='admin-inquiries'){
+    body=vContact();
   } else if(section==='admin-announcements'){
     body=panel('E’lonlar',card('<div class="mute" style="margin-bottom:8px">Barcha o‘yinchilarga ko‘rinadigan xabar.</div><input id="adminPostText" maxlength="300" placeholder="Xabar matni..." onkeydown="if(event.key===\'Enter\')sendAdminPost()"><button id="sendAdminPostBtn" class="bt" style="width:100%" onclick="sendAdminPost()">E’lon yuborish</button><div id="adminPostStatus" role="status" aria-live="polite"></div>'));
   } else if(section==='admin-system'){
