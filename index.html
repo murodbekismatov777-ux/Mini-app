@@ -1344,6 +1344,7 @@ function playerStats(playerId) {
 
 let lastStandingsRanks = null;
 let achievementSnapshotReady = false;
+let achievementSnapshotPlayerId = null;
 let achievementSnapshot = [];
 function checkAchievementUnlock() {
   const player = me();
@@ -1353,10 +1354,11 @@ function checkAchievementUnlock() {
   try {
     const key = 'shaxmatLigaAchievements:' + player.id;
     const stored = localStorage.getItem(key);
-    if (!achievementSnapshotReady) previous = stored ? JSON.parse(stored) : earned.slice();
+    if (!achievementSnapshotReady || achievementSnapshotPlayerId !== player.id) previous = stored ? JSON.parse(stored) : earned.slice();
     const fresh = earned.filter(name => !previous.includes(name));
     localStorage.setItem(key, JSON.stringify(earned));
     achievementSnapshot = earned.slice();
+    achievementSnapshotPlayerId = player.id;
     achievementSnapshotReady = true;
     if (fresh.length) showAchievementToast(fresh[0], fresh.length);
   } catch (e) {
