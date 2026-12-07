@@ -1362,9 +1362,10 @@ function checkAchievementUnlock() {
     achievementSnapshotReady = true;
     if (fresh.length) showAchievementToast(fresh[0], fresh.length);
   } catch (e) {
-    if (!achievementSnapshotReady) previous = earned.slice();
+    if (!achievementSnapshotReady || achievementSnapshotPlayerId !== player.id) previous = earned.slice();
     const fresh = earned.filter(name => !previous.includes(name));
     achievementSnapshot = earned.slice();
+    achievementSnapshotPlayerId = player.id;
     achievementSnapshotReady = true;
     if (fresh.length) showAchievementToast(fresh[0], fresh.length);
   }
