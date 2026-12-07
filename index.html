@@ -689,7 +689,7 @@ async function mutate(fn) {
       await db.runTransaction(async tx => {
         const d = await tx.get(doc);
         const before = d.exists ? d.data() : {};
-        S = Object.assign(DEF(), before);
+        S = Object.assign(DEF(), JSON.parse(JSON.stringify(before)));
         wrote = false;
         if (fn() === false) return;
         const patch = {};
