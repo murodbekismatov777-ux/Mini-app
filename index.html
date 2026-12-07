@@ -1600,43 +1600,62 @@ async function checkSystemStatus() {
   }
 }
 function adminActivityHTML() {
-  const w=S.week;
-  if(!w) return '<div class="card"><div class="mute">Hafta hali boshlanmagan.</div></div>';
-  const pending=(w.matches||[]).filter(m=>!m.f&&!m.r);
-  const playerRows=(S.players||[]).map(p=>{
-    let waiting=0,submitted=0;
-    pending.forEach(m=>{if(m.a===p.id||m.b===p.id){if(m.votes&&m.votes[p.id])submitted++;else waiting++;}});
-    return {p,waiting,submitted};
-  }).sort((a,b)=>b.waiting-a.waiting||a.p.name.localeCompare(b.p.name));
-  const matches=pending.length?pending.map(m=>{
-    const va=m.votes&&m.votes[m.a], vb=m.votes&&m.votes[m.b];
-    const label=v=>v==='win'?'Yutdim':v==='loss'?'Yutqazdim':v==='draw'?'Durang':'Javob yo‘q';
-    return '<div class="card"><div class="row"><b>'+esc(nm(m.a))+' — '+esc(nm(m.b))+'</b><span class="sp"></span><span class="tag warn">Kutilmoqda</span></div><div class="mute" style="margin-top:7px">'+esc(nm(m.a))+': '+label(va)+' · '+esc(nm(m.b))+': '+label(vb)+'</div></div>';
-  }).join(''):'<div class="card"><div class="mute">Barcha liga o‘yinlarida natija kiritilgan.</div></div>';
-  return '<div class="card"><div class="row"><b>'+w.n+'-hafta</b><span class="sp"></span><span class="tag">'+pending.length+' ta natija kutilmoqda</span></div><div class="mute" style="margin-top:6px">Quyida hali yakunlanmagan uchrashuvlar va har bir o‘yinchining javob holati ko‘rsatiladi.</div></div><h2>O‘yinchilar faolligi</h2>'+playerRows.map(x=>'<div class="card row"><div class="sp"><b>'+esc(nm(x.p.id))+'</b><div class="mute">Javob bergan: '+x.submitted+' · Kutilayotgan: '+x.waiting+'</div></div><span class="tag '+(x.waiting?'warn':'win')+'">'+(x.waiting?'Kutilmoqda':'Faol')+'</span></div>').join('')+'<h2>Natijasi kutilayotgan uchrashuvlar</h2>'+matches;
+  try {
+    const players=Array.isArray(S.players)?S.players:[];
+    const w=S.week&&typeof S.week==='object'?S.week:null;
+    const matches=w&&Array.isArray(w.matches)?w.matches:[];
+    const pending=matches.filter(m=>m&&!m.f&&!m.r);
+    const rows=players.map(p=>{
+      let answered=0,waiting=0;
+      matches.filter(m=>m&&!m.f&&(m.a===p.id||m.b===p.id)).forEach(m=>{
+        if(m.r){answered++;return;}
+        const vote=m.votes&&m.votes[p.id];
+        if(vote)answered++;else waiting++;
+      });
+      return {p,answered,waiting};
+    }).sort((a,b)=>b.waiting-a.waiting||String(a.p.name||'').localeCompare(String(b.p.name||'')));
+    const playerHtml=rows.length?rows.map(x=>'<div class="card row"><div class="sp"><b>'+esc(String(x.p.name||'Noma’lum'))+'</b><div class="mute">Javob bergan: '+x.answered+' · Kutilayotgan: '+x.waiting+'</div></div><span class="tag '+(x.waiting?'warn':'win')+'">'+(x.waiting?'Javob kutilmoqda':'Faol')+'</span></div>').join(''):'<div class="card"><div class="mute">O‘yinchilar ro‘yxati bo‘sh.</div></div>';
+    const matchHtml=pending.length?pending.map(m=>{
+      const voteLabel=id=>{const v=m.votes&&m.votes[id];return v==='win'?'Yutdim':v==='loss'?'Yutqazdim':v==='draw'?'Durang':'Javob yo‘q';};
+      return '<div class="card"><div class="row"><b>'+esc(String(P(m.a)?.name||'—'))+' — '+esc(String(P(m.b)?.name||'—'))+'</b><span class="sp"></span><span class="tag warn">'+(matchState(m)==='dispute'?'Nizo':'Kutilmoqda')+'</span></div><div class="mute" style="margin-top:7px">'+esc(String(P(m.a)?.name||'—'))+': '+voteLabel(m.a)+' · '+esc(String(P(m.b)?.name||'—'))+': '+voteLabel(m.b)+'</div></div>';
+    }).join(''):'<div class="card"><div class="mute">'+(w?'Hozircha javobi kutilayotgan uchrashuv yo‘q.':'Hafta hali boshlanmagan. O‘yinchilar ro‘yxati yuqorida ko‘rsatilgan.')+'</div></div>';
+    return '<div class="card"><div class="row"><b>'+(w?String(w.n)+'-hafta':'Hafta boshlanmagan')+'</b><span class="sp"></span><span class="tag">'+pending.length+' ta javob kutilmoqda</span></div><div class="mute" style="margin-top:6px">O‘yinchilar javobi va yakunlanmagan uchrashuvlar holati.</div></div><h2>O‘yinchilar faolligi</h2>'+playerHtml+'<h2>Javobi kutilayotgan uchrashuvlar</h2>'+matchHtml;
+  } catch(e) {
+    return '<div class="card"><b>Faollik ma’lumotini ko‘rsatib bo‘lmadi.</b><div class="mute" style="margin-top:7px">'+esc(e&&e.message?e.message:String(e))+'</div><button class="bt g" style="width:100%;margin-top:9px" onclick="render()">Qayta urinish</button></div>';
+  }
 }
 function downloadLeagueReport() {
   if(!isRealAdmin()||!adminMode){alert('Bu amal faqat admin uchun.');return;}
-  const rows=[['Hafta','Sana','O‘yinchi 1','O‘yinchi 2','Natija','G‘olib']];
-  const add=(m,week)=>{
-    if(!m)return;
-    const winner=m.r==='a'?nm(m.a):m.r==='b'?nm(m.b):m.r==='d'?'Durang':'Kutilmoqda';
-    rows.push([week,m.date?new Date(m.date).toLocaleDateString('uz-UZ'):'',nm(m.a),nm(m.b),m.r==='a'?'1-o‘yinchi g‘alabasi':m.r==='b'?'2-o‘yinchi g‘alabasi':m.r==='d'?'Durang':'Natija yo‘q',winner]);
-  };
-  (S.history||[]).forEach(h=>(h.matches||[]).forEach(m=>add(m,h.n)));
-  if(S.week){(S.week.matches||[]).forEach(m=>add(m,S.week.n));if(S.week.final)add(S.week.final,S.week.n+' final');}
-  rows.push([]);
-  rows.push(['O‘yinchi','O‘yin','G‘alaba','Durang','Mag‘lubiyat','Ball']);
-  (S.players||[]).forEach(p=>{
-    const st=playerStats(p.id);
-    rows.push([p.name,st.wins+st.draws+st.losses,st.wins,st.draws,st.losses,fmt(st.wins+st.draws*.5)]);
-  });
-  const csv='\\uFEFF'+rows.map(row=>row.map(v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"').join(';')).join('\\r\\n');
-  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
-  const url=URL.createObjectURL(blob),a=document.createElement('a');
-  a.href=url;a.download='shaxmat-liga-hisobot-'+(S.week?S.week.n+'-hafta':'umumiy')+'.csv';
-  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
-  toast('Hisobot yuklab olindi');
+  try {
+    const rows=[['Hafta','Sana','O‘yinchi 1','O‘yinchi 2','Natija','G‘olib']];
+    const add=(m,week)=>{
+      if(!m)return;
+      const result=m.r==='a'?'1-o‘yinchi g‘alabasi':m.r==='b'?'2-o‘yinchi g‘alabasi':m.r==='d'?'Durang':'Natija yo‘q';
+      const winner=m.r==='a'?String(P(m.a)?.name||'—'):m.r==='b'?String(P(m.b)?.name||'—'):m.r==='d'?'Durang':'Kutilmoqda';
+      rows.push([week,m.date?new Date(m.date).toLocaleDateString('uz-UZ'):'',String(P(m.a)?.name||'—'),String(P(m.b)?.name||'—'),result,winner]);
+    };
+    (Array.isArray(S.history)?S.history:[]).forEach(h=>(h.matches||[]).forEach(m=>add(m,h.n)));
+    (Array.isArray(S.history)?S.history:[]).forEach(h=>{if(h.final)add(h.final,String(h.n)+' final');});
+    if(S.week){(S.week.matches||[]).forEach(m=>add(m,S.week.n));if(S.week.final)add(S.week.final,String(S.week.n)+' final');}
+    rows.push([]);
+    rows.push(['O‘yinchi','O‘yin','G‘alaba','Durang','Mag‘lubiyat','Ball']);
+    (Array.isArray(S.players)?S.players:[]).forEach(p=>{
+      const st=playerStats(p.id);
+      rows.push([p.name,st.wins+st.draws+st.losses,st.wins,st.draws,st.losses,fmt(st.wins+st.draws*.5)]);
+    });
+    const csv='\uFEFF'+rows.map(row=>row.map(v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"').join(';')).join('\r\n');
+    const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+    if(!blob.size)throw new Error('Hisobot fayli bo‘sh chiqdi.');
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;a.download='shaxmat-liga-hisobot-'+(S.week?S.week.n+'-hafta':'umumiy')+'.csv';
+    a.style.display='none';document.body.appendChild(a);
+    a.click();
+    setTimeout(()=>{a.remove();URL.revokeObjectURL(url);},5000);
+    toast('Hisobot tayyorlandi. Yuklash boshlanishi kerak.');
+  } catch(e) {
+    alert('Hisobot yaratilmadi: '+(e&&e.message?e.message:String(e)));
+  }
 }
 function vAdmin() {
   if (!isAdmin) return `<h2>Admin</h2><div class="card"><input id="ac" type="password" placeholder="Admin kodi"><button class="bt" style="width:100%" onclick="adminLogin()">Kirish</button></div>`;
