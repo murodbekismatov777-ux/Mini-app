@@ -1353,8 +1353,8 @@ function vTable() {
     h += `<tr style="border-top:2px dashed var(--line);background:#00000018"><td class="pos">👑</td><td class="n" colspan="5"><div style="display:flex;align-items:center;gap:6px"><span style="font-weight:800;color:var(--gold)">${nm(w.holder)}</span><span class="tag holder">Amaldagi toj egasi</span></div></td><td><span class="mute" style="font-size:10px">Finalda</span></td></tr>`;
   }
   h += `</table></div><div class="mute">O: o'yin, G: g'alaba, D: durang, M: mag'lubiyat.</div>`;
-  if (w.holder && rows[0]) {
-    const regularDone = w.matches.some(m => !m.f) && w.matches.filter(m => !m.f).every(m => m.r);
+  const regularDone = w.matches.some(m => !m.f) && w.matches.filter(m => !m.f).every(m => m.r);
+  if ((w.holder || w.final || regularDone) && rows[0]) {
     if (!w.final && !w.done && regularDone) setTimeout(maybeStartFinal, 0);
     if (!w.final) h += `<div class="card" style="border:2px dashed var(--mute);margin-top:16px;text-align:center"><div class="mute">🏆 Barcha o'yinlar tugagach, final avtomatik boshlanadi.</div></div>`;
     else h += `<h2>🏆 Toj uchun Final</h2>` + matchHTML(w.final, true);
