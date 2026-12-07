@@ -587,6 +587,32 @@ nav button.on{transform:translateY(-2px)}
 :root[data-theme="neon"] *{scroll-behavior:smooth}
 @media(prefers-reduced-motion:reduce){.neon-toggle,.neon-toggle svg{transition:none!important;animation:none!important}:root[data-theme="neon"]::view-transition-new(root){animation:none!important}}
 
+
+/* Competition feedback: champion celebration, live rank movement, achievement unlock */
+.champion-celebration{z-index:10001;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#09131b55 0%,#02060c55 58%,transparent 100%)}
+.champion-crown{font-size:clamp(64px,18vw,104px);filter:drop-shadow(0 0 12px #f0bd4a) drop-shadow(0 0 28px #f0bd4a88);animation:championCrownIn .9s cubic-bezier(.18,.9,.25,1.2) both}
+.champion-label{margin-top:8px;padding:7px 15px;border:1px solid #f0bd4a88;border-radius:999px;background:#10201ddd;color:#f6d992;font-size:11px;font-weight:900;letter-spacing:.2em;animation:championLabelIn .55s .25s ease both}
+@keyframes championCrownIn{0%{opacity:0;transform:translateY(24px) scale(.35) rotate(-18deg)}65%{opacity:1;transform:translateY(-5px) scale(1.13) rotate(5deg)}100%{opacity:1;transform:translateY(0) scale(1) rotate(0)}}
+@keyframes championLabelIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+.rank-up{animation:rankRise .72s cubic-bezier(.2,.8,.2,1) both}
+.rank-down{animation:rankDrop .72s cubic-bezier(.2,.8,.2,1) both}
+.rank-up td{background:#62e6a71c!important}
+.rank-down td{background:#ff829d12!important}
+.rank-number{display:inline-block;min-width:12px}
+.rank-arrow{display:inline-block;margin-left:3px;font-size:11px;font-weight:900;color:var(--win);animation:rankArrow .72s ease both}
+.rank-down .rank-arrow{color:var(--lose)}
+@keyframes rankRise{from{opacity:.55;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@keyframes rankDrop{from{opacity:.55;transform:translateY(-9px)}to{opacity:1;transform:translateY(0)}}
+@keyframes rankArrow{0%{opacity:0;transform:translateY(5px)}35%{opacity:1}100%{opacity:1;transform:translateY(0)}}
+.achievement-unlock-toast{position:fixed;z-index:10002;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;align-items:center;gap:11px;width:min(340px,calc(100vw - 30px));padding:12px 15px;border:1px solid #d9ad50aa;border-radius:15px;background:linear-gradient(135deg,#203d38f5,#102b2af5);box-shadow:0 12px 34px #0007,0 0 18px #d9ad5022;color:#f5edda;animation:achievementToastIn .42s cubic-bezier(.2,.8,.2,1) both;backdrop-filter:blur(12px)}
+.achievement-toast-icon{display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border-radius:12px;background:#d9ad5022;font-size:21px;animation:achievementMedal .75s ease both}
+.achievement-unlock-toast b,.achievement-unlock-toast small{display:block}
+.achievement-unlock-toast b{font-size:13px;color:#f6d992}
+.achievement-unlock-toast small{font-size:12px;margin-top:2px;color:#e7e0d1}
+.achievement-unlock-toast.hide{opacity:0;transform:translate(-50%,8px);transition:opacity .3s ease,transform .3s ease}
+@keyframes achievementToastIn{from{opacity:0;transform:translate(-50%,14px) scale(.96)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+@keyframes achievementMedal{0%{transform:scale(.3) rotate(-25deg)}65%{transform:scale(1.18) rotate(8deg)}100%{transform:scale(1) rotate(0)}}
+@media(prefers-reduced-motion:reduce){.champion-crown,.champion-label,.rank-up,.rank-down,.rank-arrow,.achievement-unlock-toast,.achievement-toast-icon{animation:none!important}}
 </style>
 </head>
 <body>
@@ -1316,16 +1342,55 @@ function playerStats(playerId) {
   return { wins, draws, losses, streak, maxStreak, badges, worstOpp, bestOpp, opponents };
 }
 
+let lastStandingsRanks = null;
+let achievementSnapshotReady = false;
+let achievementSnapshot = [];
+function checkAchievementUnlock() {
+  const player = me();
+  if (!player) return;
+  const earned = (playerStats(player.id).badges || []).map(b => b.t);
+  let previous = achievementSnapshot;
+  try {
+    const key = 'shaxmatLigaAchievements:' + player.id;
+    const stored = localStorage.getItem(key);
+    if (!achievementSnapshotReady) previous = stored ? JSON.parse(stored) : earned.slice();
+    const fresh = earned.filter(name => !previous.includes(name));
+    localStorage.setItem(key, JSON.stringify(earned));
+    achievementSnapshot = earned.slice();
+    achievementSnapshotReady = true;
+    if (fresh.length) showAchievementToast(fresh[0], fresh.length);
+  } catch (e) {
+    if (!achievementSnapshotReady) previous = earned.slice();
+    const fresh = earned.filter(name => !previous.includes(name));
+    achievementSnapshot = earned.slice();
+    achievementSnapshotReady = true;
+    if (fresh.length) showAchievementToast(fresh[0], fresh.length);
+  }
+}
+function showAchievementToast(name, count) {
+  const old = document.getElementById('achievement-unlock-toast');
+  if (old) old.remove();
+  const toast = document.createElement('div');
+  toast.id = 'achievement-unlock-toast';
+  toast.className = 'achievement-unlock-toast';
+  toast.innerHTML = '<span class="achievement-toast-icon">🏅</span><span><b>Yangi yutuq!</b><small>' + esc(name) + (count > 1 ? ' · yana ' + (count-1) + ' ta' : '') + '</small></span>';
+  toast.setAttribute('role','status');
+  document.body.appendChild(toast);
+  setTimeout(() => { toast.classList.add('hide'); setTimeout(()=>toast.remove(),350); }, 3600);
+}
 function confetti() {
   const colors = ['#f0bd4a','#7fd18b','#e57f6e','#ffffff','#6a11cb','#2a5298'];
-  const box = document.createElement('div'); box.className = 'confetti';
-  for (let i = 0; i < 80; i++) {
+  const box = document.createElement('div'); box.className = 'confetti champion-celebration';
+  const crown = document.createElement('div'); crown.className = 'champion-crown'; crown.textContent = '👑'; crown.setAttribute('aria-hidden','true'); box.appendChild(crown);
+  const label = document.createElement('div'); label.className = 'champion-label'; label.textContent = 'YANGI CHEMPION'; box.appendChild(label);
+  for (let i = 0; i < 64; i++) {
     const p = document.createElement('i');
     p.style.left = Math.random()*100 + '%';
     p.style.background = colors[Math.floor(Math.random()*colors.length)];
-    p.style.animationDuration = (2 + Math.random()*2) + 's';
-    p.style.animationDelay = (Math.random()*.8) + 's';
-    p.style.borderRadius = Math.random() > .5 ? '50%' : '0';
+    p.style.animationDuration = (2.2 + Math.random()*2) + 's';
+    p.style.animationDelay = (Math.random()*.65) + 's';
+    p.style.borderRadius = Math.random() > .5 ? '50%' : '2px';
+    p.style.transform = 'rotate(' + Math.floor(Math.random()*180) + 'deg)';
     box.appendChild(p);
   }
   document.body.appendChild(box);
@@ -1414,8 +1479,11 @@ function vTable() {
   rows.forEach((r, i) => {
     const st = playerStats(r.id);
     const sb = st.streak >= 2 ? ` <span class="streak">🔥${st.streak}</span>` : '';
-    h += `<tr class="${mine && mine.id === r.id ? 'me' : ''}"><td class="pos">${i+1}</td><td class="n">${nm(r.id)}${sb} <span class="crown">${crownBadge(r.id)}</span></td><td>${r.o}</td><td>${r.g}</td><td>${r.d}</td><td>${r.m}</td><td class="pts">${fmt(r.pts)}</td></tr>`;
+    const previous = lastStandingsRanks && lastStandingsRanks[r.id];
+    const movement = previous == null ? '' : i < previous ? ' rank-up' : i > previous ? ' rank-down' : '';
+    h += `<tr class="${mine && mine.id === r.id ? 'me' : ''}${movement}" data-player-rank="${r.id}"><td class="pos"><span class="rank-number">${i+1}</span>${movement ? '<span class="rank-arrow" aria-hidden="true">'+(i<previous?'↑':'↓')+'</span>' : ''}</td><td class="n">${nm(r.id)}${sb} <span class="crown">${crownBadge(r.id)}</span></td><td>${r.o}</td><td>${r.g}</td><td>${r.d}</td><td>${r.m}</td><td class="pts">${fmt(r.pts)}</td></tr>`;
   });
+  lastStandingsRanks = Object.fromEntries(rows.map((r,i)=>[r.id,i]));
   if (w.holder && P(w.holder)) {
     h += `<tr style="border-top:2px dashed var(--line);background:#00000018"><td class="pos">👑</td><td class="n" colspan="5"><div style="display:flex;align-items:center;gap:6px"><span style="font-weight:800;color:var(--gold)">${nm(w.holder)}</span><span class="tag holder">Amaldagi toj egasi</span></div></td><td><span class="mute" style="font-size:10px">Finalda</span></td></tr>`;
   }
@@ -1857,6 +1925,7 @@ function render() {
     const badge = k === 'feed' && unreadPostCount() ? '<span class="nav-badge">' + Math.min(unreadPostCount(),99) + '</span>' : (k === 'admin-inquiries' && unreadInquiries ? '<span class="nav-badge">' + Math.min(unreadInquiries,99) + '</span>' : '');
     return '<button data-tab="' + k + '" class="' + (tab===k?'on':'') + '" onclick="' + action + '"><b>' + navSticker(k) + badge + '</b>' + t + '</button>';
   }).join('');
+  if (!canAdmin) checkAchievementUnlock();
   const pageBody = { table:vTable, games:() => vGames(false), rating:vRating, me:vCabinet, feed:vFeed, contact:vContact, admin:vAdmin,'admin-games':vAdmin,'admin-disputes':vAdmin,'admin-final':vAdmin,'admin-players':vAdmin,'admin-announcements':vAdmin,'admin-inquiries':vAdmin,'admin-system':vAdmin,'admin-stats':vAdmin }[tab]();
   const backLabel = (canAdmin && tab === 'admin') || (!canAdmin && tab === 'table') ? 'Bosh sahifaga qaytish' : 'Orqaga';
   const weekTotal = S.week && Array.isArray(S.week.matches) ? S.week.matches.filter(m => !m.f).length : 0;
