@@ -523,6 +523,70 @@ nav button.on{transform:translateY(-2px)}
 .header-brand h1 span{color:var(--gold-hi)}
 .header-brand .sub{grid-column:2;grid-row:2;align-self:start;margin-top:3px}
 @media(max-width:360px){.header-brand{grid-template-columns:34px auto;column-gap:8px}.header-brand-mark{width:34px;height:34px}.header-brand-mark svg{width:26px;height:26px}.header-brand h1{font-size:19px}}
+
+/* ===== Premium Neon mode ===== */
+:root[data-theme="neon"]{
+ --bg:#07121f;--bg2:#0b1b2d;--card:#10243a;--ink:#e7f4ff;--mute:#91a9bf;
+ --gold:#54eaff;--gold-hi:#9af4ff;--gold-deep:#168ba7;--line:#24465f;
+ --win:#62e6a7;--lose:#ff829d;--warn:#ffc66d;--neon-accent:#54eaff;
+ color-scheme:dark;
+}
+:root[data-theme="neon"] body{background:radial-gradient(ellipse at 50% -15%,#123452 0%,var(--bg) 58%);color:var(--ink)}
+:root[data-theme="neon"] header{background:linear-gradient(115deg,#102d45,#091b2d 75%);border-bottom-color:color-mix(in srgb,var(--neon-accent) 45%,transparent);box-shadow:0 5px 24px color-mix(in srgb,var(--neon-accent) 9%,transparent)}
+:root[data-theme="neon"] .card,:root[data-theme="neon"] .feed-card{background:linear-gradient(145deg,color-mix(in srgb,var(--card) 96%,white 4%),var(--card));border-color:color-mix(in srgb,var(--neon-accent) 35%,var(--line));box-shadow:0 4px 18px color-mix(in srgb,var(--neon-accent) 7%,transparent),inset 0 1px 0 #ffffff0a}
+:root[data-theme="neon"] nav{background:#091a2b;border-top-color:color-mix(in srgb,var(--neon-accent) 38%,var(--line));box-shadow:0 -5px 22px #02091488}
+:root[data-theme="neon"] nav button{color:#91a9bf}
+:root[data-theme="neon"] nav button.on{color:var(--neon-accent);border-color:color-mix(in srgb,var(--neon-accent) 52%,transparent);background:color-mix(in srgb,var(--neon-accent) 12%,transparent);text-shadow:0 0 12px color-mix(in srgb,var(--neon-accent) 55%,transparent)}
+:root[data-theme="neon"] .bt{background:linear-gradient(180deg,color-mix(in srgb,var(--neon-accent) 88%,white),var(--neon-accent));border-color:color-mix(in srgb,var(--neon-accent) 65%,white);color:#061522;box-shadow:0 3px 13px color-mix(in srgb,var(--neon-accent) 18%,transparent),inset 0 1px 0 #ffffff88}
+:root[data-theme="neon"] .bt:hover{box-shadow:0 5px 19px color-mix(in srgb,var(--neon-accent) 28%,transparent),inset 0 1px 0 #ffffffaa}
+:root[data-theme="neon"] .bt.g{background:#10283d;color:var(--ink);border-color:color-mix(in srgb,var(--neon-accent) 38%,var(--line));box-shadow:inset 0 1px 0 #ffffff0b}
+:root[data-theme="neon"] .bt.g:hover{background:#15334d;border-color:var(--neon-accent);color:#fff;box-shadow:0 0 15px color-mix(in srgb,var(--neon-accent) 16%,transparent)}
+:root[data-theme="neon"] input,:root[data-theme="neon"] select,:root[data-theme="neon"] textarea{background:#091a2b;color:var(--ink);border-color:color-mix(in srgb,var(--neon-accent) 32%,var(--line))}
+:root[data-theme="neon"] .day,:root[data-theme="neon"] .pts,:root[data-theme="neon"] .big{color:var(--neon-accent)}
+:root[data-theme="neon"] .toolbar-chip,:root[data-theme="neon"] .week-mini{border-color:color-mix(in srgb,var(--neon-accent) 42%,var(--line));background:color-mix(in srgb,var(--neon-accent) 8%,var(--bg2))}
+:root[data-theme="neon"] .toolbar-chip .chip-icon,:root[data-theme="neon"] .week-mini-top b{color:var(--neon-accent)}
+:root[data-theme="neon"] .theme-toggle{border-color:#54eaff55;background:#54eaff0d;color:#9af4ff;box-shadow:0 0 13px #54eaff12}
+:root[data-theme="neon"] .header-brand-mark{border-color:#54eaff66;background:linear-gradient(145deg,#54eaff20,#ffffff05);box-shadow:0 0 16px #54eaff18}
+:root[data-theme="neon"] .header-brand-mark svg{filter:drop-shadow(0 0 5px #54eaff66)}
+:root[data-theme="neon"] .toj-banner{background:linear-gradient(135deg,#164f67,#12334e);color:#dffaff;border-color:#54eaff88;box-shadow:0 0 22px #54eaff20}
+:root[data-theme="neon"] .predict-box{background:linear-gradient(135deg,#30215f,#124b78);border-color:#a78bfa88}
+:root[data-theme="neon"] .quick-modal{background:#0b1b2d;border-color:#54eaff66}
+:root[data-theme="neon"] .quick-modal-head h2{color:var(--neon-accent)}
+:root[data-theme="neon"] .forma-card{background:#102b3a;border-color:#54eaff55}
+:root[data-theme="neon"] .forma-item{background:#0a1d2c}
+:root[data-theme="neon"] .nav-badge{background:var(--neon-accent);color:#061522}
+:root[data-theme="neon"] .header-operator,:root[data-theme="neon"] .header-bell{border-color:#54eaff44;color:#a7f5ff}
+:root[data-theme="neon"] .header-actions{gap:7px}
+.neon-toggle{width:42px;height:42px;flex:0 0 42px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:4px 3px;border:1px solid #54eaff48;border-radius:14px;background:#54eaff0a;color:#72efff;cursor:pointer;position:relative;isolation:isolate;transition:transform .55s cubic-bezier(.2,.8,.2,1),background .45s ease,border-color .45s ease,box-shadow .55s ease}
+.neon-toggle svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 3px currentColor);transition:transform .7s cubic-bezier(.2,.8,.2,1),filter .5s ease}
+.neon-toggle small{font:800 7px/1 Inter,system-ui,sans-serif;letter-spacing:.13em;margin-top:1px;color:currentColor}
+.neon-toggle:hover{transform:translateY(-2px) scale(1.045);border-color:#65efff;background:#54eaff18;box-shadow:0 0 8px #54eaff55,0 0 20px #54eaff25,inset 0 0 10px #54eaff12}
+.neon-toggle:hover svg{transform:rotate(-8deg) scale(1.12);filter:drop-shadow(0 0 7px #54eaff)}
+.neon-toggle:active{transform:scale(.94)}
+.neon-toggle.is-active{color:#b8faff;border-color:#65efff;background:#54eaff20;box-shadow:0 0 10px #54eaff66,0 0 24px #54eaff2b,inset 0 0 12px #54eaff18}
+.neon-toggle.is-active svg{animation:neonGemPulse 2.8s ease-in-out infinite}
+.neon-toggle.is-activating svg{animation:neonGemTurn .85s cubic-bezier(.2,.8,.2,1) both}
+@keyframes neonGemPulse{0%,100%{filter:drop-shadow(0 0 3px #54eaff66)}50%{filter:drop-shadow(0 0 8px #54eaffcc)}}
+@keyframes neonGemTurn{0%{transform:scale(.72) rotate(-18deg)}55%{transform:scale(1.2) rotate(8deg)}100%{transform:scale(1) rotate(0)}}
+:root[data-theme="neon"] .neon-toggle{border-color:#6af0ff;background:#54eaff20;box-shadow:0 0 10px #54eaff66,0 0 22px #54eaff24}
+:root[data-theme="neon"]::view-transition-new(root){animation:neonReveal 1.25s cubic-bezier(.16,.78,.18,1) both}
+@keyframes neonReveal{from{clip-path:circle(0 at var(--theme-x,50%) var(--theme-y,50%));filter:brightness(.7) saturate(.7)}to{clip-path:circle(150vmax at var(--theme-x,50%) var(--theme-y,50%));filter:brightness(1) saturate(1)}}
+/* Har bir bo‘limning o‘z neon aksenti */
+:root[data-theme="neon"][data-section="table"]{--neon-accent:#55eaff}
+:root[data-theme="neon"][data-section="games"],:root[data-theme="neon"][data-section="admin-games"]{--neon-accent:#62a9ff}
+:root[data-theme="neon"][data-section="rating"]{--neon-accent:#bd8aff}
+:root[data-theme="neon"][data-section="me"]{--neon-accent:#65e6b0}
+:root[data-theme="neon"][data-section="feed"],:root[data-theme="neon"][data-section="admin-announcements"]{--neon-accent:#ffc66d}
+:root[data-theme="neon"][data-section="contact"],:root[data-theme="neon"][data-section="admin-inquiries"]{--neon-accent:#ff91c8}
+:root[data-theme="neon"][data-section="admin"]{--neon-accent:#65e6b0}
+:root[data-theme="neon"][data-section="admin-disputes"]{--neon-accent:#ff879b}
+:root[data-theme="neon"][data-section="admin-final"]{--neon-accent:#ffd36e}
+:root[data-theme="neon"][data-section="admin-players"]{--neon-accent:#72d8ff}
+:root[data-theme="neon"][data-section="admin-system"],:root[data-theme="neon"][data-section="admin-stats"]{--neon-accent:#a995ff}
+:root[data-theme="neon"] .card,:root[data-theme="neon"] .feed-card,:root[data-theme="neon"] .quick-modal,:root[data-theme="neon"] .toolbar-chip{transition:background .65s cubic-bezier(.2,.75,.2,1),border-color .65s cubic-bezier(.2,.75,.2,1),box-shadow .65s cubic-bezier(.2,.75,.2,1),color .65s ease}
+:root[data-theme="neon"] *{scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){.neon-toggle,.neon-toggle svg{transition:none!important;animation:none!important}:root[data-theme="neon"]::view-transition-new(root){animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -531,7 +595,7 @@ nav button.on{transform:translateY(-2px)}
   ⚠️ Internet aloqasi yo'q! Iltimos, internetni yoqing.
 </div>
 
-<header><div class="header-top"><div class="header-brand"><div class="header-brand-mark" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M30 25h10v11h20V25h10v11h8v13H22V36h8Z" fill="url(#headerQueenGold)" stroke="#ffedb0" stroke-width="1.7" stroke-linejoin="round"/><path d="M29 49h42l5 27H24Z M25 79h50v7H25Z" fill="url(#headerQueenGold)" stroke="#ffedb0" stroke-width="1.7" stroke-linejoin="round"/><path d="M34 57h32M30 68h40M21 89h58" fill="none" stroke="#fff0b7" stroke-width="2.5" stroke-linecap="round"/><defs><linearGradient id="headerQueenGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff4c9"/><stop offset=".45" stop-color="#e9c36d"/><stop offset="1" stop-color="#a87528"/></linearGradient></defs></svg></div><h1>Shaxmat <span>Liga</span></h1><div class="sub" id="sub"></div></div><div class="header-actions"><button type="button" id="theme-toggle" class="theme-toggle" aria-label="Yorug‘ rejimga o‘tish" title="Yorug‘ rejimga o‘tish" onclick="toggleTheme(event)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.64 5.64l1.42 1.42m9.88 9.88 1.42 1.42m0-12.72-1.42 1.42m-9.88 9.88-1.42 1.42M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/></svg></button><button type="button" id="header-operator" class="header-operator" aria-label="Admin bilan bog‘lanish" title="Admin bilan bog‘lanish" onclick="openOperator()"><svg class="operator-art" viewBox="0 0 48 48" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<header><div class="header-top"><div class="header-brand"><div class="header-brand-mark" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M30 25h10v11h20V25h10v11h8v13H22V36h8Z" fill="url(#headerQueenGold)" stroke="#ffedb0" stroke-width="1.7" stroke-linejoin="round"/><path d="M29 49h42l5 27H24Z M25 79h50v7H25Z" fill="url(#headerQueenGold)" stroke="#ffedb0" stroke-width="1.7" stroke-linejoin="round"/><path d="M34 57h32M30 68h40M21 89h58" fill="none" stroke="#fff0b7" stroke-width="2.5" stroke-linecap="round"/><defs><linearGradient id="headerQueenGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff4c9"/><stop offset=".45" stop-color="#e9c36d"/><stop offset="1" stop-color="#a87528"/></linearGradient></defs></svg></div><h1>Shaxmat <span>Liga</span></h1><div class="sub" id="sub"></div></div><div class="header-actions"><button type="button" id="neon-toggle" class="neon-toggle" aria-label="Neon rejimini yoqish" title="Neon rejimi" aria-pressed="false" onclick="toggleNeon(event)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 2.45 5.1 5.6.82-4.05 3.95.96 5.58L12 15.62l-4.96 2.63.96-5.58L3.95 8.72l5.6-.82L12 2.8Z"/><path d="m18.8 2 .45 1.25L20.5 3.7l-1.25.45-.45 1.25-.45-1.25-1.25-.45 1.25-.45L18.8 2Z"/></svg><small>NEON</small></button><button type="button" id="theme-toggle" class="theme-toggle" aria-label="Yorug‘ rejimga o‘tish" title="Yorug‘ rejimga o‘tish" onclick="toggleTheme(event)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.64 5.64l1.42 1.42m9.88 9.88 1.42 1.42m0-12.72-1.42 1.42m-9.88 9.88-1.42 1.42M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/></svg></button><button type="button" id="header-operator" class="header-operator" aria-label="Admin bilan bog‘lanish" title="Admin bilan bog‘lanish" onclick="openOperator()"><svg class="operator-art" viewBox="0 0 48 48" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
 <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
 <rect x="9" y="10" width="30" height="22" rx="2.5"/>
 <path d="M13 14h22v14H13z"/>
@@ -1663,6 +1727,7 @@ function openContact() { tab = 'contact'; render(); }
 function openOperator() { const url = 'https://t.me/' + ADMIN_USERNAME; if (tg && typeof tg.openTelegramLink === 'function') tg.openTelegramLink(url); else window.open(url, '_blank', 'noopener'); }
 const THEME_KEY='shaxmatLigaTheme';
 function applyTheme(theme){
+  if(!['dark','light','neon'].includes(theme)) theme='dark';
   document.documentElement.setAttribute('data-theme',theme);
   try{localStorage.setItem(THEME_KEY,theme)}catch(e){}
   const btn=document.getElementById('theme-toggle');
@@ -1674,33 +1739,49 @@ function applyTheme(theme){
       ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.7 8.7 0 1 0 20.5 15.5Z"/></svg>'
       : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.64 5.64l1.42 1.42m9.88 9.88 1.42 1.42m0-12.72-1.42 1.42m-9.88 9.88-1.42 1.42M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/></svg>';
   }
+  const neonBtn=document.getElementById('neon-toggle');
+  if(neonBtn){
+    const active=theme==='neon';
+    neonBtn.classList.toggle('is-active',active);
+    neonBtn.setAttribute('aria-pressed',String(active));
+    neonBtn.setAttribute('aria-label',active?'Neon rejimini o‘chirish':'Neon rejimini yoqish');
+    neonBtn.title=active?'Neon rejimini o‘chirish':'Neon rejimini yoqish';
+  }
 }
-function toggleTheme(event){
-  const next=document.documentElement.getAttribute('data-theme')==='light'?'dark':'light';
-  const x=event&&event.clientX!=null?event.clientX:window.innerWidth-40;
-  const y=event&&event.clientY!=null?event.clientY:40;
+function runThemeReveal(next,event,button,iconSelector){
+  const x=event&&event.clientX!=null?event.clientX:(button?button.getBoundingClientRect().left+button.offsetWidth/2:window.innerWidth-40);
+  const y=event&&event.clientY!=null?event.clientY:(button?button.getBoundingClientRect().top+button.offsetHeight/2:40);
   document.documentElement.style.setProperty('--theme-x',x+'px');
   document.documentElement.style.setProperty('--theme-y',y+'px');
-  const iconButton=document.getElementById('theme-toggle');
-  const spinIcon=()=>{
-    if(!iconButton)return;
-    iconButton.classList.remove('is-turning');
-    const icon=iconButton.querySelector('svg');
+  const animateIcon=()=>{
+    if(!button)return;
+    button.classList.remove('is-turning','is-activating');
+    const icon=button.querySelector(iconSelector);
     if(!icon)return;
     void icon.getBoundingClientRect();
-    iconButton.classList.add('is-turning');
-    icon.addEventListener('animationend',()=>iconButton.classList.remove('is-turning'),{once:true});
+    button.classList.add(button.id==='neon-toggle'?'is-activating':'is-turning');
+    icon.addEventListener('animationend',()=>button.classList.remove('is-turning','is-activating'),{once:true});
   };
   if(document.startViewTransition){
     const transition=document.startViewTransition(()=>applyTheme(next));
-    transition.ready.then(()=>spinIcon()).catch(()=>spinIcon());
+    transition.ready.then(animateIcon).catch(animateIcon);
   }else{
     applyTheme(next);
-    spinIcon();
+    animateIcon();
     document.body.classList.remove('theme-fallback');
     void document.body.offsetWidth;
     document.body.classList.add('theme-fallback');
   }
+}
+
+function toggleTheme(event){
+  const next=document.documentElement.getAttribute('data-theme')==='light'?'dark':'light';
+  runThemeReveal(next,event,document.getElementById('theme-toggle'),'svg');
+}
+function toggleNeon(event){
+  const current=document.documentElement.getAttribute('data-theme');
+  const next=current==='neon'?'dark':'neon';
+  runThemeReveal(next,event,document.getElementById('neon-toggle'),'svg');
 }
 try{applyTheme(localStorage.getItem(THEME_KEY)==='light'?'light':'dark')}catch(e){applyTheme('dark')}
 
@@ -1763,6 +1844,7 @@ function render() {
     try { localStorage.setItem(playerTabKey, tab); } catch (e) {}
   }
   const canAdmin = isRealAdmin() && adminMode;
+  document.documentElement.setAttribute('data-section',tab);
   if (tab === 'admin' && !canAdmin) tab = 'table';
   const tabs = canAdmin ? ADMIN_TABS : PLAYER_TABS;
   if (canAdmin && !ADMIN_TABS.some(x=>x[0]===tab) && !['admin-system','admin-stats'].includes(tab)) tab = 'admin';
@@ -1773,7 +1855,7 @@ function render() {
     const action = k === 'feed' ? 'openFeed()' : "tab='" + k + "';render()";
     const unreadInquiries = (S.inquiries||[]).filter(q=>!String(q.reply||'').trim()).length;
     const badge = k === 'feed' && unreadPostCount() ? '<span class="nav-badge">' + Math.min(unreadPostCount(),99) + '</span>' : (k === 'admin-inquiries' && unreadInquiries ? '<span class="nav-badge">' + Math.min(unreadInquiries,99) + '</span>' : '');
-    return '<button class="' + (tab===k?'on':'') + '" onclick="' + action + '"><b>' + navSticker(k) + badge + '</b>' + t + '</button>';
+    return '<button data-tab="' + k + '" class="' + (tab===k?'on':'') + '" onclick="' + action + '"><b>' + navSticker(k) + badge + '</b>' + t + '</button>';
   }).join('');
   const pageBody = { table:vTable, games:() => vGames(false), rating:vRating, me:vCabinet, feed:vFeed, contact:vContact, admin:vAdmin,'admin-games':vAdmin,'admin-disputes':vAdmin,'admin-final':vAdmin,'admin-players':vAdmin,'admin-announcements':vAdmin,'admin-inquiries':vAdmin,'admin-system':vAdmin,'admin-stats':vAdmin }[tab]();
   const backLabel = (canAdmin && tab === 'admin') || (!canAdmin && tab === 'table') ? 'Bosh sahifaga qaytish' : 'Orqaga';
