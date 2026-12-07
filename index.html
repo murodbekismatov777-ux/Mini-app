@@ -1675,7 +1675,7 @@ function openQuickInfo(kind){
   else{
    const earned=playerStats(mine.id).badges||[];
    const all=[{t:"Birinchi g‘alaba",i:'🥇',d:'Kamida 1 ta g‘alaba'},{t:'3 ta ketma-ket',i:'🔥',d:'Ketma-ket 3 ta g‘alaba'},{t:'Toj ovchisi',i:'🎯',d:'Amaldagi yoki oldingi chempionni yutish'},{t:'Durangchi',i:'🤝',d:'Kamida 3 ta durang'},{t:'Toj egasi',i:'👑',d:'Chempion bo‘lish'},{t:'Afsona',i:'🏆',d:'Kamida 3 marta chempion bo‘lish'},{t:'Bashoratchi',i:'🔮',d:'Kamida 1 ta chempionni to‘g‘ri bashorat qilish'}];
-   body='<p>Qo‘lga kiritilgan: <b style="color:var(--gold-hi)">'+earned.length+' / '+all.length+'</b></p><div class="quick-badge-list">'+all.map(x=>{const got=earned.some(b=>b.t===x.t);return '<div class="quick-badge" style="opacity:'+(got?'1':'.48')+';border-color:'+(got?'#f0bd4a77':'var(--line)')+'">'+x.i+' <b>'+x.t+'</b><div class="mute" style="font-size:10px;margin-top:4px">'+(got?'Qo‘lga kiritilgan':x.d)+'</div></div>';}).join('')+'</div>';
+   body='<p>Qo‘lga kiritilgan: <b style="color:var(--gold-hi)">'+earned.length+' / '+all.length+'</b></p><div class="quick-badge-list">'+all.map(x=>{const normBadge=t=>String(t||'').replace(/[‘’ʻʼ`]/g,"'").replace(/\s+/g,' ').trim();const got=earned.some(b=>normBadge(b.t)===normBadge(x.t));return '<div class="quick-badge" style="opacity:'+(got?'1':'.48')+';border-color:'+(got?'#f0bd4a77':'var(--line)')+'">'+x.i+' <b>'+x.t+'</b><div class="mute" style="font-size:10px;margin-top:4px">'+(got?'Qo‘lga kiritilgan':x.d)+'</div></div>';}).join('')+'</div>';
   }
  }else if(kind==='about'){
   title='♟ Liga haqida';
