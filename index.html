@@ -1204,6 +1204,24 @@ function playerStats(playerId) {
   if (draws >= 3) badges.push({ t:'Durangchi', i:'🤝' });
   if (crowns(playerId) >= 1) badges.push({ t:'Toj egasi', i:'👑' });
   if (crowns(playerId) >= 3) badges.push({ t:'Afsona', i:'🏆' });
+  if (wins >= 5) badges.push({ t:'G‘alaba mashinasi', i:'⚔️' });
+  if (maxStreak >= 5) badges.push({ t:'Mukammal seriya', i:'💎' });
+  const completedWeeks = (S.history || []).filter(h => {
+    const ms = (h.matches || []).filter(m => !m.f && m.r && (m.a === playerId || m.b === playerId));
+    return ms.length > 0 && ms.every(m => {
+      const isA = m.a === playerId;
+      return m.r === 'd' || ((m.r === 'a') === isA);
+    });
+  });
+  if (completedWeeks.length >= 1) badges.push({ t:'Yengilmas', i:'🛡️' });
+  if (maxStreak >= 7) badges.push({ t:'Afsonaviy seriya', i:'🔥' });
+  const history = S.history || [];
+  const defended = history.some((h, idx) => {
+    if (idx === 0 || !h.final || !h.final.r) return false;
+    const winner = h.final.r === 'a' ? h.final.a : h.final.b;
+    return winner === history[idx - 1].champion && winner === playerId;
+  });
+  if (defended) badges.push({ t:'Toj himoyachisi', i:'👑' });
   let correct = 0;
   (S.history || []).forEach(h => { const pr = S.predictions && S.predictions[h.n]; if (pr && pr[playerId] === h.champion) correct++; });
   if (correct >= 1) badges.push({ t:'Bashoratchi', i:'🔮' });
@@ -1674,7 +1692,7 @@ function openQuickInfo(kind){
   if(!mine) body='<p>Yutuqlaringizni ko‘rish uchun avval shaxsiy kodingiz bilan profilingizga kiring.</p>';
   else{
    const earned=playerStats(mine.id).badges||[];
-   const all=[{t:"Birinchi g‘alaba",i:'🥇',d:'Kamida 1 ta g‘alaba'},{t:'3 ta ketma-ket',i:'🔥',d:'Ketma-ket 3 ta g‘alaba'},{t:'Toj ovchisi',i:'🎯',d:'Amaldagi yoki oldingi chempionni yutish'},{t:'Durangchi',i:'🤝',d:'Kamida 3 ta durang'},{t:'Toj egasi',i:'👑',d:'Chempion bo‘lish'},{t:'Afsona',i:'🏆',d:'Kamida 3 marta chempion bo‘lish'},{t:'Bashoratchi',i:'🔮',d:'Kamida 1 ta chempionni to‘g‘ri bashorat qilish'}];
+   const all=[{t:"Birinchi g‘alaba",i:'🥇',d:'Kamida 1 ta g‘alaba'},{t:'3 ta ketma-ket',i:'🔥',d:'Ketma-ket 3 ta g‘alaba'},{t:'Toj ovchisi',i:'🎯',d:'Amaldagi yoki oldingi chempionni yutish'},{t:'Durangchi',i:'🤝',d:'Kamida 3 ta durang'},{t:'Toj egasi',i:'👑',d:'Chempion bo‘lish'},{t:'Afsona',i:'🏆',d:'Kamida 3 marta chempion bo‘lish'},{t:'Bashoratchi',i:'🔮',d:'Kamida 1 ta chempionni to‘g‘ri bashorat qilish'},{t:'G‘alaba mashinasi',i:'⚔️',d:'Kamida 5 ta g‘alaba'},{t:'Mukammal seriya',i:'💎',d:'Ketma-ket 5 ta g‘alaba'},{t:'Yengilmas',i:'🛡️',d:'Bir haftani mag‘lubiyatsiz yakunlash'},{t:'Afsonaviy seriya',i:'🔥',d:'Ketma-ket 7 ta g‘alaba'},{t:'Toj himoyachisi',i:'👑',d:'Amaldagi chempion sifatida finalda tojni saqlab qolish'}];
    body='<p>Qo‘lga kiritilgan: <b style="color:var(--gold-hi)">'+earned.length+' / '+all.length+'</b></p><div class="quick-badge-list">'+all.map(x=>{const normBadge=t=>String(t||'').replace(/[‘’ʻʼ`]/g,"'").replace(/\s+/g,' ').trim();const got=earned.some(b=>normBadge(b.t)===normBadge(x.t));return '<div class="quick-badge" style="opacity:'+(got?'1':'.48')+';border-color:'+(got?'#f0bd4a77':'var(--line)')+'">'+x.i+' <b>'+x.t+'</b><div class="mute" style="font-size:10px;margin-top:4px">'+(got?'Qo‘lga kiritilgan':x.d)+'</div></div>';}).join('')+'</div>';
   }
  }else if(kind==='about'){
