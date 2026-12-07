@@ -1815,7 +1815,7 @@ function render() {
     const badge = k === 'feed' && unreadPostCount() ? '<span class="nav-badge">' + Math.min(unreadPostCount(),99) + '</span>' : (k === 'admin-inquiries' && unreadInquiries ? '<span class="nav-badge">' + Math.min(unreadInquiries,99) + '</span>' : '');
     return '<button class="' + (tab===k?'on':'') + '" onclick="' + action + '"><b>' + navSticker(k) + badge + '</b>' + t + '</button>';
   }).join('');
-  const pageBody = { table:vTable, games:() => vGames(false), rating:vRating, me:vCabinet, feed:vFeed, contact:vContact, admin:vAdmin,'admin-games':vAdmin,'admin-disputes':vAdmin,'admin-final':vAdmin,'admin-players':vAdmin,'admin-announcements':vAdmin,'admin-inquiries':vAdmin,'admin-system':vAdmin,'admin-stats':vAdmin }[tab]();
+  const pageBody = { table:vTable, games:() => vGames(false), rating:vRating, me:vCabinet, feed:vFeed, contact:vContact, admin:vAdmin,'admin-games':vAdmin,'admin-disputes':vAdmin,'admin-final':vAdmin,'admin-players':vAdmin,'admin-announcements':vAdmin,'admin-inquiries':vAdmin,'admin-system':vAdmin,'admin-stats':vAdmin,'admin-activity':vAdmin }[tab]();
   const backLabel = (canAdmin && tab === 'admin') || (!canAdmin && tab === 'table') ? 'Bosh sahifaga qaytish' : 'Orqaga';
   const weekTotal = S.week && Array.isArray(S.week.matches) ? S.week.matches.filter(m => !m.f).length : 0;
   const weekDone = S.week && Array.isArray(S.week.matches) ? S.week.matches.filter(m => !m.f && m.r).length : 0;
