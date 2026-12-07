@@ -1599,64 +1599,6 @@ async function checkSystemStatus() {
     detail.textContent='Render serveri tekshiruvi muvaffaqiyatsiz: '+(e&&e.message?e.message:'Noma’lum xatolik');
   }
 }
-function adminActivityHTML() {
-  try {
-    const players=Array.isArray(S.players)?S.players:[];
-    const w=S.week&&typeof S.week==='object'?S.week:null;
-    const matches=w&&Array.isArray(w.matches)?w.matches:[];
-    const pending=matches.filter(m=>m&&!m.f&&!m.r);
-    const rows=players.map(p=>{
-      let answered=0,waiting=0;
-      matches.filter(m=>m&&!m.f&&(m.a===p.id||m.b===p.id)).forEach(m=>{
-        if(m.r){answered++;return;}
-        const vote=m.votes&&m.votes[p.id];
-        if(vote)answered++;else waiting++;
-      });
-      return {p,answered,waiting};
-    }).sort((a,b)=>b.waiting-a.waiting||String(a.p.name||'').localeCompare(String(b.p.name||'')));
-    const playerHtml=rows.length?rows.map(x=>'<div class="card row"><div class="sp"><b>'+esc(String(x.p.name||'Noma’lum'))+'</b><div class="mute">Javob bergan: '+x.answered+' · Kutilayotgan: '+x.waiting+'</div></div><span class="tag '+(x.waiting?'warn':'win')+'">'+(x.waiting?'Javob kutilmoqda':'Faol')+'</span></div>').join(''):'<div class="card"><div class="mute">O‘yinchilar ro‘yxati bo‘sh.</div></div>';
-    const matchHtml=pending.length?pending.map(m=>{
-      const voteLabel=id=>{const v=m.votes&&m.votes[id];return v==='win'?'Yutdim':v==='loss'?'Yutqazdim':v==='draw'?'Durang':'Javob yo‘q';};
-      return '<div class="card"><div class="row"><b>'+esc(String(P(m.a)?.name||'—'))+' — '+esc(String(P(m.b)?.name||'—'))+'</b><span class="sp"></span><span class="tag warn">'+(matchState(m)==='dispute'?'Nizo':'Kutilmoqda')+'</span></div><div class="mute" style="margin-top:7px">'+esc(String(P(m.a)?.name||'—'))+': '+voteLabel(m.a)+' · '+esc(String(P(m.b)?.name||'—'))+': '+voteLabel(m.b)+'</div></div>';
-    }).join(''):'<div class="card"><div class="mute">'+(w?'Hozircha javobi kutilayotgan uchrashuv yo‘q.':'Hafta hali boshlanmagan. O‘yinchilar ro‘yxati yuqorida ko‘rsatilgan.')+'</div></div>';
-    return '<div class="card"><div class="row"><b>'+(w?String(w.n)+'-hafta':'Hafta boshlanmagan')+'</b><span class="sp"></span><span class="tag">'+pending.length+' ta javob kutilmoqda</span></div><div class="mute" style="margin-top:6px">O‘yinchilar javobi va yakunlanmagan uchrashuvlar holati.</div></div><h2>O‘yinchilar faolligi</h2>'+playerHtml+'<h2>Javobi kutilayotgan uchrashuvlar</h2>'+matchHtml;
-  } catch(e) {
-    return '<div class="card"><b>Faollik ma’lumotini ko‘rsatib bo‘lmadi.</b><div class="mute" style="margin-top:7px">'+esc(e&&e.message?e.message:String(e))+'</div><button class="bt g" style="width:100%;margin-top:9px" onclick="render()">Qayta urinish</button></div>';
-  }
-}
-function downloadLeagueReport() {
-  if(!isRealAdmin()||!adminMode){alert('Bu amal faqat admin uchun.');return;}
-  try {
-    const rows=[['Hafta','Sana','O‘yinchi 1','O‘yinchi 2','Natija','G‘olib']];
-    const add=(m,week)=>{
-      if(!m)return;
-      const result=m.r==='a'?'1-o‘yinchi g‘alabasi':m.r==='b'?'2-o‘yinchi g‘alabasi':m.r==='d'?'Durang':'Natija yo‘q';
-      const winner=m.r==='a'?String(P(m.a)?.name||'—'):m.r==='b'?String(P(m.b)?.name||'—'):m.r==='d'?'Durang':'Kutilmoqda';
-      rows.push([week,m.date?new Date(m.date).toLocaleDateString('uz-UZ'):'',String(P(m.a)?.name||'—'),String(P(m.b)?.name||'—'),result,winner]);
-    };
-    (Array.isArray(S.history)?S.history:[]).forEach(h=>(h.matches||[]).forEach(m=>add(m,h.n)));
-    (Array.isArray(S.history)?S.history:[]).forEach(h=>{if(h.final)add(h.final,String(h.n)+' final');});
-    if(S.week){(S.week.matches||[]).forEach(m=>add(m,S.week.n));if(S.week.final)add(S.week.final,String(S.week.n)+' final');}
-    rows.push([]);
-    rows.push(['O‘yinchi','O‘yin','G‘alaba','Durang','Mag‘lubiyat','Ball']);
-    (Array.isArray(S.players)?S.players:[]).forEach(p=>{
-      const st=playerStats(p.id);
-      rows.push([p.name,st.wins+st.draws+st.losses,st.wins,st.draws,st.losses,fmt(st.wins+st.draws*.5)]);
-    });
-    const csv='\uFEFF'+rows.map(row=>row.map(v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"').join(';')).join('\r\n');
-    const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
-    if(!blob.size)throw new Error('Hisobot fayli bo‘sh chiqdi.');
-    const url=URL.createObjectURL(blob);
-    const a=document.createElement('a');
-    a.href=url;a.download='shaxmat-liga-hisobot-'+(S.week?S.week.n+'-hafta':'umumiy')+'.csv';
-    a.style.display='none';document.body.appendChild(a);
-    a.click();
-    setTimeout(()=>{a.remove();URL.revokeObjectURL(url);},5000);
-    toast('Hisobot tayyorlandi. Yuklash boshlanishi kerak.');
-  } catch(e) {
-    alert('Hisobot yaratilmadi: '+(e&&e.message?e.message:String(e)));
-  }
-}
 function vAdmin() {
   if (!isAdmin) return `<h2>Admin</h2><div class="card"><input id="ac" type="password" placeholder="Admin kodi"><button class="bt" style="width:100%" onclick="adminLogin()">Kirish</button></div>`;
   const w=S.week, maintenanceOn=!!S.maintenance;
@@ -1671,8 +1613,6 @@ function vAdmin() {
      body+=panel('Qo‘shimcha boshqaruv',`<div class="grid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
        <button class="bt g" style="width:100%;min-height:64px" onclick="tab='admin-system';render()"><span style="font-size:18px">◉</span><br>Tizim holati</button>
        <button class="bt g" style="width:100%;min-height:64px" onclick="tab='admin-stats';render()"><span style="font-size:18px">▥</span><br>Liga statistikasi</button>
-       <button class="bt g" style="width:100%;min-height:64px" onclick="tab='admin-activity';render()"><span style="font-size:18px">◷</span><br>Faollik nazorati</button>
-       <button class="bt g" style="width:100%;min-height:64px" onclick="downloadLeagueReport()"><span style="font-size:18px">⇩</span><br>Hisobotni yuklab olish</button>
      </div>`);
      body+=`<div class="card" style="margin-top:12px;border-color:#a96b60">
        <b style="color:#e5a39a">Xavfli amal</b>
@@ -1698,9 +1638,7 @@ function vAdmin() {
     body=panel('Tizim va bot holati',card(`<div class="row"><b>Render / bot serveri</b><span class="sp"></span><span id="bot-health-state" class="tag">Tekshirilmagan</span></div><div id="bot-health-detail" class="mute" style="margin:7px 0">Server bilan aloqa tekshirilmagan.</div><div class="row"><b>Firebase</b><span class="sp"></span><span class="tag ${db?'win':'warn'}">${db?'SDK tayyor':'SDK yuklanmagan'}</span></div><div class="mute" style="margin:7px 0">${db?'Firebase mijoz kutubxonasi ishga tushgan; serverdagi Firestore listener holati yuqorida tekshiriladi.':'Firebase mijoz kutubxonasi ishga tushmagan.'}</div><button class="bt" style="width:100%;margin-top:8px" onclick="checkSystemStatus()">Holatni qayta tekshirish</button>`));
   } else if(section==='admin-stats'){
     body=panel('Liga statistikasi',leagueStatsHTML());
-  } else if(section==='admin-activity'){
-    body=panel('Faollik nazorati',adminActivityHTML());
-  }
+   }
   body+=`<button class="bt g" style="width:100%;margin:12px 0" onclick="isAdmin=false;adminMode=false;adminGate=false;showLogin=true;tab='table';render()">Admindan chiqish</button>`;
   return body;
 }
@@ -1824,7 +1762,7 @@ function render() {
   const canAdmin = isRealAdmin() && adminMode;
   if (tab === 'admin' && !canAdmin) tab = 'table';
   const tabs = canAdmin ? ADMIN_TABS : PLAYER_TABS;
-  if (canAdmin && !ADMIN_TABS.some(x=>x[0]===tab) && !['admin-system','admin-stats','admin-activity'].includes(tab)) tab = 'admin';
+  if (canAdmin && !ADMIN_TABS.some(x=>x[0]===tab) && !['admin-system','admin-stats'].includes(tab)) tab = 'admin';
   if (!canAdmin && (tab === 'admin' || tab.startsWith('admin-'))) tab = 'table';
   const bell = document.getElementById('header-notifications');
   if (bell) { bell.style.display = canAdmin ? 'none' : 'grid'; const count = unreadPostCount(); const badgeEl = document.getElementById('header-notification-badge'); if (badgeEl) { badgeEl.textContent = Math.min(count,99); badgeEl.style.display = count ? 'block' : 'none'; } }
@@ -1834,7 +1772,7 @@ function render() {
     const badge = k === 'feed' && unreadPostCount() ? '<span class="nav-badge">' + Math.min(unreadPostCount(),99) + '</span>' : (k === 'admin-inquiries' && unreadInquiries ? '<span class="nav-badge">' + Math.min(unreadInquiries,99) + '</span>' : '');
     return '<button class="' + (tab===k?'on':'') + '" onclick="' + action + '"><b>' + navSticker(k) + badge + '</b>' + t + '</button>';
   }).join('');
-  const pageBody = { table:vTable, games:() => vGames(false), rating:vRating, me:vCabinet, feed:vFeed, contact:vContact, admin:vAdmin,'admin-games':vAdmin,'admin-disputes':vAdmin,'admin-final':vAdmin,'admin-players':vAdmin,'admin-announcements':vAdmin,'admin-inquiries':vAdmin,'admin-system':vAdmin,'admin-stats':vAdmin,'admin-activity':vAdmin }[tab]();
+  const pageBody = { table:vTable, games:() => vGames(false), rating:vRating, me:vCabinet, feed:vFeed, contact:vContact, admin:vAdmin,'admin-games':vAdmin,'admin-disputes':vAdmin,'admin-final':vAdmin,'admin-players':vAdmin,'admin-announcements':vAdmin,'admin-inquiries':vAdmin,'admin-system':vAdmin,'admin-stats':vAdmin:vAdmin }[tab]();
   const backLabel = (canAdmin && tab === 'admin') || (!canAdmin && tab === 'table') ? 'Bosh sahifaga qaytish' : 'Orqaga';
   const weekTotal = S.week && Array.isArray(S.week.matches) ? S.week.matches.filter(m => !m.f).length : 0;
   const weekDone = S.week && Array.isArray(S.week.matches) ? S.week.matches.filter(m => !m.f && m.r).length : 0;
