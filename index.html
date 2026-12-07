@@ -894,9 +894,12 @@ function vote(matchId, v, isFinal) {
     if (m.f) throw new Error("Do'stona o'yin, jadvalga kirmaydi");
     if (isFinal && v === 'draw') throw new Error("Finalda durang qayd etilmaydi. G'olib aniqlanguncha o'yin davom etadi.");
     if (m.r && !isAdmin) throw new Error("Natija allaqachon tasdiqlangan");
+    if (!['win','loss','draw'].includes(v)) throw new Error("Javob turi noto‘g‘ri.");
+    if (isFinal && v === 'draw') throw new Error("Finalda durang qayd etilmaydi.");
     if (!isFinal && !isMatchToday(m)) throw new Error("Bu o'yin uchun hali vaqt kelmagan!");
     m.votes = m.votes || {};
-    if (m.votes[mineId] === v) delete m.votes[mineId]; else m.votes[mineId] = v;
+    // Takroriy bosish ovozni bekor qilmasin; boshqa tanlov oldingi ovozni almashtiradi.
+    m.votes[mineId] = v;
     if (matchState(m) === 'auto') {
       const ids = Object.keys(m.votes);
       m.r = voteToResult(m, m.votes[ids[0]], ids[0]);
