@@ -643,6 +643,7 @@ if (typeof firebase !== 'undefined' && FIREBASE_CONFIG.projectId) {
     db = firebase.firestore();
     doc = db.collection('chess').doc('state');
     let knownPostIds = null;
+    let knownResultIds = null;
     doc.onSnapshot(d => {
       dataReady = true;
       dbWarn('');
@@ -669,6 +670,26 @@ if (typeof firebase !== 'undefined' && FIREBASE_CONFIG.projectId) {
         if (fresh.length) toast('📢 Yangi e’lon: ' + String(fresh[fresh.length - 1].text || '').slice(0, 64));
       }
       knownPostIds = currentIds;
+      // Natija o‘zgarsa, Telegram xabari o‘rniga Mini App ichida qisqa bildirishnoma ko‘rsatamiz.
+      const resultRows = [];
+      const addResultRows = (week, matches, suffix='') => (matches || []).forEach(m => {
+        if (!m.f && m.r) resultRows.push({ key:String(week) + ':' + String(m.id) + ':' + String(m.r), a:m.a, b:m.b, r:m.r, suffix });
+      });
+      if (S.week) {
+        addResultRows(S.week.n, S.week.matches);
+        if (S.week.final) addResultRows(S.week.n, [S.week.final], 'final');
+      }
+      const currentResultIds = new Set(resultRows.map(x => x.key));
+      if (knownResultIds !== null) {
+        const freshResults = resultRows.filter(x => !knownResultIds.has(x.key));
+        if (freshResults.length) {
+          const x = freshResults[freshResults.length - 1];
+          const name = id => (S.players.find(p => String(p.id) === String(id)) || {}).name || 'O‘yinchi';
+          const label = x.r === 'd' ? 'durang' : name(x.r === 'a' ? x.a : x.b) + ' g‘alaba qozondi';
+          toast('🏁 Yangi natija' + (x.suffix ? ' (final)' : '') + ': ' + name(x.a) + ' — ' + name(x.b) + ' · ' + label);
+        }
+      }
+      knownResultIds = currentResultIds;
       if (!busy()) render();
     }, err => { dataReady = true; dbWarn("Bazaga ulanib bo'lmadi (" + (err.code || 'xato') + "). Internet va Firestore qoidalarini tekshiring."); render(); });
   } catch (e) { doc = null; db = null; dataReady = true; dbWarn("Firebase ishga tushmadi. Ma'lumot faqat shu qurilmada saqlanadi."); S = localLoad(); }
