@@ -2026,7 +2026,7 @@ async function openLigaAI(){
   try{
     const data=await ligaAIRequest({action:'history'});
     if(Array.isArray(data.history))ligaAIMessages=data.history;
-    if(data.limitReached){ligaAILimitReached=true;ligaAIMessages.push({role:'notice',text:data.message||'Bugungi bepul limit tugadi. Ertaga yana suhbatlashamiz!'});}
+    if(data.limitReached){ligaAILimitReached=true;const chatInput=document.getElementById('liga-ai-input'),chatSend=document.getElementById('liga-ai-send');if(chatInput)chatInput.disabled=true;if(chatSend)chatSend.disabled=true;ligaAIMessages.push({role:'notice',text:data.message||'Bugungi bepul limit tugadi. Ertaga yana suhbatlashamiz!'});}
     if(data.remaining!=null)setLigaAIQuota('Bugun '+data.remaining+' ta savol qoldi');
     else if(data.limit)setLigaAIQuota('Kunlik bepul limit: '+data.limit+' ta');
     if(data.message&&!data.history)ligaAIMessages.push({role:'notice',text:data.message});
