@@ -660,6 +660,73 @@ nav button.on{transform:translateY(-2px)}
 @media(prefers-reduced-motion:reduce){.admin-shortcut{transition:none}}
 
 
+
+/* Premium competition features — shared theme tokens for neon, dark and daylight */
+.feature-panel{margin:12px 0;padding:15px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,var(--card),var(--bg2));box-shadow:0 5px 18px #00000012;animation:surfaceIn .32s ease both}
+.feature-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.feature-head h2{margin:3px 0 0;font-size:17px;color:var(--ink)}
+.feature-kicker{font-size:9px;font-weight:900;letter-spacing:.16em;color:var(--gold);opacity:.9}
+.feature-pill{display:inline-flex;align-items:center;padding:5px 9px;border:1px solid color-mix(in srgb,var(--gold) 40%,var(--line));border-radius:99px;color:var(--gold);font-size:10px;font-weight:800;background:color-mix(in srgb,var(--gold) 9%,transparent);white-space:nowrap}
+.pressure-main{display:flex;align-items:baseline;gap:4px;flex-wrap:wrap}
+.pressure-main strong{font-size:36px;line-height:1;font-weight:900;color:var(--gold)}
+.pressure-main>span{font-size:12px;color:var(--mute)}
+.pressure-main>b{margin-left:auto;font-size:12px;color:var(--gold)}
+.pressure-track{height:7px;border-radius:99px;background:color-mix(in srgb,var(--mute) 18%,transparent);overflow:hidden;margin:10px 0}
+.pressure-track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--win),var(--gold),var(--lose));box-shadow:0 0 12px color-mix(in srgb,var(--gold) 28%,transparent);transition:width .5s ease}
+.pressure-panel p,.feature-description{font-size:12px;line-height:1.55;color:var(--mute);margin:8px 0}
+.feature-stats,.arena-progress{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:12px}
+.feature-stats span,.arena-progress>div{padding:9px 7px;border-radius:10px;background:color-mix(in srgb,var(--bg) 55%,transparent);border:1px solid var(--line);text-align:center;min-width:0}
+.feature-stats b,.arena-progress b{display:block;font-size:16px;color:var(--ink)}
+.feature-stats small,.arena-progress small{display:block;font-size:9px;color:var(--mute);margin-top:3px}
+.feature-note,.feature-foot{display:block;font-size:11px;line-height:1.5;color:var(--mute);margin-top:10px}
+.feature-foot{font-size:9px;opacity:.8}
+.legend-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:16px}
+.legend-card{min-width:0;padding:12px;border-radius:15px;border:1px solid var(--line);background:linear-gradient(145deg,var(--card),var(--bg2));box-shadow:0 4px 14px #00000012;overflow:hidden;position:relative}
+.legend-card-champion{border-color:color-mix(in srgb,var(--gold) 58%,var(--line));background:linear-gradient(145deg,color-mix(in srgb,var(--gold) 13%,var(--card)),var(--card) 65%)}
+.legend-card-top{display:flex;justify-content:space-between;align-items:center;gap:5px}
+.legend-card-rank{font-size:10px;font-weight:900;color:var(--gold)}
+.legend-card-body{display:flex;align-items:center;gap:9px;margin:12px 0}
+.legend-avatar{width:43px;height:46px;flex:0 0 43px;display:grid;place-items:center;border-radius:12px;background:color-mix(in srgb,var(--gold) 10%,var(--bg));border:1px solid var(--line)}
+.legend-avatar svg{width:34px;height:38px}
+.legend-identity{min-width:0}
+.legend-identity b,.legend-identity span,.legend-identity small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.legend-identity b{font-size:13px;color:var(--ink)}
+.legend-identity span{font-size:9px;font-weight:900;letter-spacing:.08em;color:var(--gold);margin-top:3px}
+.legend-identity small{font-size:9px;color:var(--mute);margin-top:3px}
+.legend-card-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;border-top:1px solid var(--line);padding-top:9px}
+.legend-card-stats span{text-align:center;min-width:0}
+.legend-card-stats b{display:block;font-size:13px;color:var(--ink)}
+.legend-card-stats small{display:block;font-size:8px;color:var(--mute);margin-top:2px}
+.legend-card-footer{display:flex;gap:4px;flex-wrap:wrap;margin-top:9px}
+.legend-card-footer span{font-size:8px;color:var(--gold);padding:3px 5px;border-radius:99px;background:color-mix(in srgb,var(--gold) 9%,transparent)}
+.revenge-rival{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:9px 0;border-top:1px solid var(--line)}
+.revenge-rival-info{min-width:0;flex:1}
+.revenge-rival-info b,.revenge-rival-info small{display:block}
+.revenge-rival-info b{font-size:12px}
+.revenge-rival-info small{font-size:10px;color:var(--mute);margin-top:3px}
+.revenge-btn{white-space:nowrap}
+.revenge-history{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.revenge-history> b{font-size:11px;color:var(--gold)}
+.revenge-activity{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line);font-size:10px}
+.revenge-activity>b{color:var(--gold);margin-left:auto}
+.revenge-actions{display:flex;gap:5px;width:100%}
+.arena-subtitle{font-size:12px;color:var(--gold);margin:14px 0 6px}
+.arena-match{display:grid;grid-template-columns:minmax(0,1fr) 25px minmax(0,1fr) auto;gap:5px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:10px}
+.arena-match span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.arena-match span:nth-of-type(2){text-align:right}
+.arena-match>b{text-align:center;color:var(--gold);font-size:9px}
+.arena-match>small{color:var(--mute);font-size:9px}
+.arena-final{margin-top:12px;padding:11px;border:1px solid color-mix(in srgb,var(--gold) 50%,var(--line));border-radius:11px;background:color-mix(in srgb,var(--gold) 8%,transparent)}
+.arena-final span,.arena-final b,.arena-final small{display:block}
+.arena-final span{font-size:9px;letter-spacing:.12em;color:var(--gold);font-weight:900}
+.arena-final b{font-size:11px;margin:6px 0}
+.arena-final i{font-style:normal;color:var(--gold)}
+.arena-final small{font-size:9px;color:var(--mute)}
+:root[data-theme="light"] .feature-panel,:root[data-theme="light"] .legend-card{box-shadow:0 5px 18px #203b2b0b}
+:root[data-theme="neon"] .feature-panel,:root[data-theme="neon"] .legend-card{box-shadow:0 5px 22px color-mix(in srgb,var(--neon-accent) 9%,transparent),inset 0 1px 0 #ffffff0a}
+@media(max-width:390px){.legend-grid{grid-template-columns:1fr}.feature-panel{padding:12px}.arena-match{grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr);}.arena-match>small{grid-column:1/-1;text-align:right}.revenge-rival{align-items:flex-start;flex-direction:column}.revenge-btn{align-self:flex-end}}
+@media(prefers-reduced-motion:reduce){.feature-panel,.legend-card{animation:none}.pressure-track i{transition:none}}
+
 </style>
 </head>
 <body>
@@ -1521,6 +1588,110 @@ function vAdminGate() {
   <button type="button" class="bt g" onclick="adminGate=false;showLogin=true;render()">‹ Orqaga</button></div>`;
 }
 
+
+/* SHAXMAT_LIGA_FEATURES_V1 — yangi raqobat funksiyalari */
+function featurePlayerRank(playerId) {
+  const rows = standings();
+  return { rows, index: rows.findIndex(x => x.id === playerId), row: rows.find(x => x.id === playerId) };
+}
+function renderPressureCard(playerId) {
+  const rows = standings(), who = playerId || (rows[0] && rows[0].id);
+  if (!who || !rows.length || !S.week) return '';
+  const idx = rows.findIndex(x => x.id === who), row = rows[idx];
+  if (!row) return '';
+  const above = idx > 0 ? rows[idx-1] : null;
+  const gap = above ? Math.max(0, above.pts-row.pts) : 0;
+  const remaining = (S.week.matches || []).filter(m => !m.f && !m.r && (m.a === who || m.b === who));
+  const next = remaining[0];
+  const nextId = next ? (next.a === who ? next.b : next.a) : null;
+  const nextRank = nextId ? rows.findIndex(x => x.id === nextId) : -1;
+  let score = idx === 0 ? 38 : idx === 1 ? 62 : idx === 2 ? 50 : 34;
+  if (above && gap <= 0.5) score += 22;
+  else if (above && gap <= 1.5) score += 15;
+  else if (above && gap <= 3) score += 8;
+  if (remaining.length >= 4) score += 9;
+  else if (remaining.length >= 2) score += 5;
+  if (nextRank >= 0 && nextRank <= 1) score += 8;
+  if (!remaining.length) score -= 12;
+  score = Math.max(12, Math.min(96, score));
+  const level = score >= 75 ? 'Yuqori bosim' : score >= 52 ? 'O‘rtacha bosim' : 'Barqaror holat';
+  const detail = idx === 0 ? 'Jadval peshqadami — o‘rinni saqlash muhim.' :
+    above ? (gap === 0 ? 'Yuqoridagi o‘yinchi bilan ochko teng.' : 'Yuqoridagi o‘ringa farq: ' + fmt(gap) + ' ochko.') :
+    'Jadvaldagi holat barqaror.';
+  return `<section class="feature-panel pressure-panel"><div class="feature-head"><div><span class="feature-kicker">CHAMPIONSHIP METER</span><h2>⚡ Jonli bosim</h2></div><span class="feature-pill">${idx+1}-o‘rin</span></div><div class="pressure-main"><strong>${score}</strong><span>/100</span><b>${level}</b></div><div class="pressure-track"><i style="width:${score}%"></i></div><p>${esc(detail)}</p><div class="feature-stats"><span><b>${fmt(row.pts)}</b><small>Joriy ochko</small></span><span><b>${remaining.length}</b><small>Qolgan o‘yin</small></span><span><b>${above ? fmt(gap) : '—'}</b><small>Farq</small></span></div>${next ? '<div class="feature-note">Keyingi raqib: <b>'+nm(nextId)+'</b>'+(nextRank>=0?' · '+(nextRank+1)+'-o‘rin':'')+'</div>' : '<div class="feature-note">Sizning liga uchrashuvlaringiz yakunlangan.</div>'}<small class="feature-foot">Ko‘rsatkich jadval holatidan hisoblanadi; ochko, natija va final qoidalariga ta’sir qilmaydi.</small></section>`;
+}
+function renderPlayerCard(playerId) {
+  const p = P(playerId); if (!p) return '';
+  const stats = playerStats(playerId), total = stats.wins + stats.draws + stats.losses;
+  const pos = featurePlayerRank(playerId).index;
+  const title = crowns(playerId) >= 3 ? 'AFSONA' : crowns(playerId) >= 1 ? 'CHEMPION' : stats.wins >= 5 ? 'TAJRIBALI O‘YINCHI' : 'LIGA ISHTIROKCHISI';
+  const accent = crowns(playerId) >= 1 ? 'legend-card-champion' : 'legend-card-player';
+  return `<article class="legend-card ${accent}"><div class="legend-card-top"><span class="feature-kicker">SHAXMAT LIGA · PLAYER CARD</span><span class="legend-card-rank">${pos>=0?'#'+(pos+1):'—'}</span></div><div class="legend-card-body"><div class="legend-avatar">${avatarArt(AVATAR_IDS.includes(p.avatar)?p.avatar:'knight','')}</div><div class="legend-identity"><b>${esc(p.name)}</b><span>${title}</span><small>${crowns(playerId)} ta chempionlik toji</small></div></div><div class="legend-card-stats"><span><b>${stats.wins}</b><small>G‘alaba</small></span><span><b>${total ? Math.round(stats.wins/total*100) : 0}%</b><small>Win rate</small></span><span><b>${stats.maxStreak}</b><small>Eng uzun seriya</small></span><span><b>${total}</b><small>Partiya</small></span></div><div class="legend-card-footer">${stats.badges.slice(0,3).map(b=>'<span>'+b.i+' '+esc(b.t)+'</span>').join('') || '<span>♟ Liga yo‘li endi boshlanmoqda</span>'}</div></article>`;
+}
+function renderLegendaryCards() {
+  const sorted = S.players.slice().sort((a,b) => crowns(b.id)-crowns(a.id) || playerStats(b.id).wins-playerStats(a.id).wins);
+  return '<h2>🌟 Afsonaviy o‘yinchi kartalari</h2><div class="legend-grid">'+sorted.map(p=>renderPlayerCard(p.id)).join('')+'</div>';
+}
+function rivalryData(playerId) {
+  const map = {};
+  playedMatches().forEach(m => {
+    if (m.a !== playerId && m.b !== playerId) return;
+    const isA = m.a === playerId, opponent = isA ? m.b : m.a;
+    const lost = m.r !== 'd' && ((m.r === 'a') !== isA);
+    if (!lost) return;
+    map[opponent] = (map[opponent] || 0) + 1;
+  });
+  return Object.entries(map).sort((a,b)=>b[1]-a[1]).map(([id,losses])=>({id,losses}));
+}
+function renderRevengePanel(playerId) {
+  if (!playerId) return '';
+  const rivals = rivalryData(playerId);
+  const all = Array.isArray(S.revengeChallenges) ? S.revengeChallenges : [];
+  const mine = all.filter(c => c.from === playerId || c.to === playerId).slice().reverse();
+  const rivalCards = rivals.map(r => {
+    const pending = mine.find(c => c.to === r.id && c.status === 'pending');
+    const accepted = mine.find(c => c.to === r.id && c.status === 'accepted');
+    return '<div class="revenge-rival"><div class="revenge-rival-info"><b>'+nm(r.id)+'</b><small>'+r.losses+' ta mag‘lubiyat · qasos imkoniyati</small></div>' +
+      (pending ? '<span class="feature-pill">Taklif yuborilgan</span>' : accepted ? '<span class="feature-pill">Qabul qilingan</span>' : '<button class="bt s revenge-btn" type="button" onclick="createRevengeChallenge(\''+String(r.id).replace(/'/g,"\\'")+'\')">⚔️ Qasos taklif qilish</button>')+'</div>';
+  }).join('');
+  const activity = mine.map(c => {
+    const incoming = c.to === playerId, other = incoming ? c.from : c.to;
+    const state = c.status === 'accepted' ? 'Qabul qilindi' : c.status === 'declined' ? 'Rad etildi' : 'Kutilmoqda';
+    return '<div class="revenge-activity"><span>'+ (incoming?'📨 Sizga taklif: ':'⚔️ Siz yubordingiz: ') + nm(other)+'</span><b>'+state+'</b>' +
+      (incoming && c.status === 'pending' ? '<span class="revenge-actions"><button class="bt s" onclick="answerRevengeChallenge(\''+c.id+'\',true)">Qabul qilish</button><button class="bt g s" onclick="answerRevengeChallenge(\''+c.id+'\',false)">Rad etish</button></span>' : '')+'</div>';
+  }).join('');
+  return '<section class="feature-panel revenge-panel"><div class="feature-head"><div><span class="feature-kicker">RIVALRY MODE</span><h2>⚔️ Qasos uchrashuvi</h2></div><span class="feature-pill">Raqobat</span></div><p class="feature-description">Sizni yenggan raqibga qayta bellashuv taklif qiling. Qabul qilingan taklifni o‘yinchilar o‘zaro kelishib o‘tkazadi; u rasmiy jadvalga avtomatik qo‘shilmaydi.</p>'+(rivalCards || '<div class="feature-note">Hozircha qasos olish kerak bo‘lgan mag‘lubiyat yo‘q. Yangi raqiblar bilan bellashing!</div>')+(activity?'<div class="revenge-history"><b>Takliflar holati</b>'+activity+'</div>':'')+'</section>';
+}
+async function createRevengeChallenge(opponentId) {
+  const player = me(); if (!player || !P(opponentId)) return;
+  await mutate(() => {
+    S.revengeChallenges = Array.isArray(S.revengeChallenges) ? S.revengeChallenges : [];
+    const exists = S.revengeChallenges.some(c => c.from === player.id && c.to === opponentId && (c.status === 'pending' || c.status === 'accepted'));
+    if (exists) throw new Error('Bu raqibga faol qasos taklifi allaqachon yuborilgan.');
+    S.revengeChallenges.push({id:'rv_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7),from:player.id,to:opponentId,status:'pending',createdAt:Date.now()});
+  });
+}
+async function answerRevengeChallenge(challengeId, accept) {
+  const player = me(); if (!player) return;
+  await mutate(() => {
+    const item = (S.revengeChallenges || []).find(c => c.id === challengeId && c.to === player.id);
+    if (!item || item.status !== 'pending') return false;
+    item.status = accept ? 'accepted' : 'declined';
+    item.updatedAt = Date.now();
+  });
+}
+function renderLiveArena() {
+  const w = S.week;
+  if (!w) return '<section class="feature-panel arena-panel"><div class="feature-head"><div><span class="feature-kicker">LIVE ARENA</span><h2>🏟 Liga markazi</h2></div></div><p class="feature-description">Yangi hafta boshlanishi bilan uchrashuvlar va jonli natijalar shu yerda ko‘rinadi.</p></section>';
+  const matches = (w.matches || []).filter(m=>!m.f), done = matches.filter(m=>!!m.r).length, pending = matches.length-done;
+  const next = matches.filter(m=>!m.r).slice(0,3);
+  const final = w.final;
+  const nextHtml = next.length ? next.map(m=>'<div class="arena-match"><span>'+nm(m.a)+'</span><b>VS</b><span>'+nm(m.b)+'</span><small>'+((DAYS && DAYS[m.d]) || '')+'</small></div>').join('') : '<div class="feature-note">Barcha liga uchrashuvlari yakunlangan.</div>';
+  const finalHtml = final ? '<div class="arena-final"><span>🏆 FINAL</span><b>'+nm(final.a)+' <i>VS</i> '+nm(final.b)+'</b><small>'+(final.r ? 'Final yakunlangan' : 'Chempionlik uchun hal qiluvchi bahs')+'</small></div>' : '';
+  return '<section class="feature-panel arena-panel"><div class="feature-head"><div><span class="feature-kicker">LIVE ARENA · '+w.n+'-HAFTA</span><h2>🏟 Liga markazi</h2></div><span class="feature-pill">'+(w.done?'Yakunlandi':'Jonli holat')+'</span></div><div class="arena-progress"><div><b>'+done+'/'+matches.length+'</b><small>Yakunlangan</small></div><div><b>'+pending+'</b><small>Qolgan</small></div><div><b>'+Math.round(matches.length?done/matches.length*100:0)+'%</b><small>Jarayon</small></div></div><div class="pressure-track"><i style="width:'+(matches.length?done/matches.length*100:100)+'%"></i></div><h3 class="arena-subtitle">Keyingi uchrashuvlar</h3>'+nextHtml+finalHtml+'</section>';
+}
+/* END SHAXMAT_LIGA_FEATURES_V1 */
+
 function vTable() {
   const w = S.week;
   if (!w) return '<div class="empty">Hozircha hafta boshlanmagan.<br>Admin yangi haftani boshlaydi.</div>';
@@ -1545,6 +1716,7 @@ function vTable() {
     else h += `<h2>🏆 Toj uchun Final</h2>` + matchHTML(w.final, true);
   }
   if (w.done) h += `<div class="card hero pop" style="margin-top:12px"><div class="crown">👑</div><div>${w.n}-hafta chempioni</div><div class="big">${nm(w.champion)}</div></div>`;
+  h += renderPressureCard(mine && mine.id) + renderRevengePanel(mine && mine.id) + renderLiveArena();
   return h;
 }
 
@@ -1616,7 +1788,7 @@ function vRating() {
   if (!list.length) return '<div class="empty">O\'yinchilar hali qo\'shilmagan</div>';
   let h = '<h2>Tojlar reytingi</h2><div class="card">';
   list.forEach((r, i) => h += `<div class="row" style="padding:9px 0;${i?'border-top:1px solid var(--line)':''}"><span class="pos">${i+1}</span><span class="sp">${nm(r.p.id)} ${r.c>=3?'<span class="badge">🏆 Afsona</span>':''}</span><span class="crown">${'👑'.repeat(Math.min(r.c, 5))}</span><b class="pts">${r.c}</b></div>`);
-  h += '</div><h2>Haftalar tarixi</h2>';
+  h += '</div>' + renderLegendaryCards() + '<h2>Haftalar tarixi</h2>';
   if (S.history.length) {
     S.history.slice().reverse().forEach(x => {
       h += `<details><summary><span>👑 ${x.n}-hafta — ${nm(x.champion)}</span><span style="font-size:12px;opacity:.7">Batafsil ▼</span></summary><div style="padding:10px;background:var(--card);border:1px solid var(--line);border-top:none;border-bottom-left-radius:10px;border-bottom-right-radius:10px;margin-bottom:8px">`;
@@ -1644,6 +1816,7 @@ function vCabinet() {
   });
   while (formaItems.length < 5) formaItems.unshift('<span class="forma-chip empty" aria-label="Hali o‘yin yo‘q" title="Hali o‘yin yo‘q"></span>');
   let h = `<div class="profile-page"><div class="card hero profile-hero"><div class="profile-greeting"><span class="mute">Salom,</span><b>${nm(mine.id)}</b></div><div class="profile-hero-bottom"><span class="profile-crown">${crownBadge(mine.id)} <small>Jami tojlar: ${crowns(mine.id)}</small></span><span class="profile-forma-wrap"><span class="profile-forma" aria-label="So‘nggi 5 natija">${formaItems.join('')}</span><span class="forma-legend"><i class="legend-win">Win</i><i class="legend-loss">Lose</i><i class="legend-draw">Durang</i></span></span></div></div>`;
+  h += renderPlayerCard(mine.id) + renderPressureCard(mine.id) + renderRevengePanel(mine.id);
   const freq = Object.entries(stats.opponents).map(([id, o]) => [id, o.w + o.l + o.d]).sort((a, b) => b[1] - a[1])[0];
   h += `<div class="card"><div class="mute" style="margin-bottom:10px;font-weight:600;color:var(--gold)">📊 Butun tarixdagi statistikam</div><div class="row" style="justify-content:space-between;text-align:center;margin-bottom:12px"><div><div style="font-size:20px;font-weight:800">${total}</div><div class="mute" style="font-size:11px">Jami</div></div><div><div style="font-size:20px;font-weight:800;color:var(--win)">${stats.wins}</div><div class="mute" style="font-size:11px">G'alaba</div></div><div><div style="font-size:20px;font-weight:800;color:var(--gold)">${stats.draws}</div><div class="mute" style="font-size:11px">Durang</div></div><div><div style="font-size:20px;font-weight:800;color:var(--lose)">${stats.losses}</div><div class="mute" style="font-size:11px">Mag'lubiyat</div></div></div><div class="row" style="border-top:1px solid var(--line);padding-top:10px"><span class="sp mute">G'alaba foizi:</span><b>${total ? Math.round(stats.wins / total * 100) : 0}%</b></div>${freq ? `<div class="row" style="margin-top:6px"><span class="sp mute">Eng ko'p raqib:</span><b>${nm(freq[0])} (${freq[1]})</b></div>` : ''}${stats.worstOpp ? `<div class="row" style="margin-top:6px"><span class="sp mute">Eng og'ir raqib:</span><b>${nm(stats.worstOpp)}</b></div>` : ''}${stats.bestOpp ? `<div class="row" style="margin-top:6px"><span class="sp mute">Eng ko'p yutgan raqib:</span><b>${nm(stats.bestOpp)}</b></div>` : ''}</div>`;
   const selectedAvatar=AVATAR_IDS.includes(mine.avatar)?mine.avatar:'knight';
