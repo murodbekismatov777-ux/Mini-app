@@ -1620,6 +1620,8 @@ function renderPressureCard(playerId) {
     'Jadvaldagi holat barqaror.';
   return `<section class="feature-panel pressure-panel"><div class="feature-head"><div><span class="feature-kicker">CHAMPIONSHIP METER</span><h2>⚡ Jonli bosim</h2></div><span class="feature-pill">${idx+1}-o‘rin</span></div><div class="pressure-main"><strong>${score}</strong><span>/100</span><b>${level}</b></div><div class="pressure-track"><i style="width:${score}%"></i></div><p>${esc(detail)}</p><div class="feature-stats"><span><b>${fmt(row.pts)}</b><small>Joriy ochko</small></span><span><b>${remaining.length}</b><small>Qolgan o‘yin</small></span><span><b>${above ? fmt(gap) : '—'}</b><small>Farq</small></span></div>${next ? '<div class="feature-note">Keyingi raqib: <b>'+nm(nextId)+'</b>'+(nextRank>=0?' · '+(nextRank+1)+'-o‘rin':'')+'</div>' : '<div class="feature-note">Sizning liga uchrashuvlaringiz yakunlangan.</div>'}<small class="feature-foot">Ko‘rsatkich jadval holatidan hisoblanadi; ochko, natija va final qoidalariga ta’sir qilmaydi.</small></section>`;
 }
+let selectedRankPlayerId = null;
+function openRankPlayer(playerId) { selectedRankPlayerId = playerId; render(); }
 function renderPlayerCard(playerId) {
   const p = P(playerId); if (!p) return '';
   const stats = playerStats(playerId), total = stats.wins + stats.draws + stats.losses;
@@ -1672,7 +1674,8 @@ function vTable() {
     const sb = st.streak >= 2 ? ` <span class="streak">🔥${st.streak}</span>` : '';
     const previous = lastStandingsRanks && lastStandingsRanks[r.id];
     const movement = previous == null ? '' : i < previous ? ' rank-up' : i > previous ? ' rank-down' : '';
-    h += `<tr class="${mine && mine.id === r.id ? 'me' : ''}${movement}" data-player-rank="${r.id}"><td class="pos"><span class="rank-number">${i+1}</span>${movement ? '<span class="rank-arrow" aria-hidden="true">'+(i<previous?'↑':'↓')+'</span>' : ''}</td><td class="n">${nm(r.id)}${sb} <span class="crown">${crownBadge(r.id)}</span></td><td>${r.o}</td><td>${r.g}</td><td>${r.d}</td><td>${r.m}</td><td class="pts">${fmt(r.pts)}</td></tr>`;
+    const safeId = String(r.id).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    h += `<tr class="${mine && mine.id === r.id ? 'me' : ''}${movement}" data-player-rank="${r.id}" onclick="openRankPlayer('${safeId}')" style="cursor:pointer" title="O‘yinchi kartasi va jonli bosimni ko‘rish"><td class="pos"><span class="rank-number">${i+1}</span>${movement ? '<span class="rank-arrow" aria-hidden="true">'+(i<previous?'↑':'↓')+'</span>' : ''}</td><td class="n">${nm(r.id)}${sb} <span class="crown">${crownBadge(r.id)}</span></td><td>${r.o}</td><td>${r.g}</td><td>${r.d}</td><td>${r.m}</td><td class="pts">${fmt(r.pts)}</td></tr>`;
   });
   lastStandingsRanks = Object.fromEntries(rows.map((r,i)=>[r.id,i]));
   if (w.holder && P(w.holder)) {
@@ -1686,7 +1689,9 @@ function vTable() {
     else h += `<h2>🏆 Toj uchun Final</h2>` + matchHTML(w.final, true);
   }
   if (w.done) h += `<div class="card hero pop" style="margin-top:12px"><div class="crown">👑</div><div>${w.n}-hafta chempioni</div><div class="big">${nm(w.champion)}</div></div>`;
-  h += renderPressureCard(mine && mine.id) + renderRevengeReminder(mine && mine.id) + renderLiveArena();
+  const selectedPlayerId = selectedRankPlayerId && P(selectedRankPlayerId) ? selectedRankPlayerId : (mine && mine.id);
+  if (selectedPlayerId) h += '<div class="rank-player-detail" id="rank-player-detail"><div class="feature-head"><div><span class="feature-kicker">PLAYER PROFILE</span><h2>♟ O‘yinchi tafsilotlari</h2></div><button class="bt g s" type="button" onclick="selectedRankPlayerId=null;render()">Yopish</button></div>' + renderPlayerCard(selectedPlayerId) + renderPressureCard(selectedPlayerId) + '</div>';
+  h += renderRevengeReminder(mine && mine.id) + renderLiveArena();
   return h;
 }
 
@@ -1765,7 +1770,7 @@ function vRating() {
   if (!list.length) return '<div class="empty">O\'yinchilar hali qo\'shilmagan</div>';
   let h = '<h2>Tojlar reytingi</h2><div class="card">';
   list.forEach((r, i) => h += `<div class="row" style="padding:9px 0;${i?'border-top:1px solid var(--line)':''}"><span class="pos">${i+1}</span><span class="sp">${nm(r.p.id)} ${r.c>=3?'<span class="badge">🏆 Afsona</span>':''}</span><span class="crown">${'👑'.repeat(Math.min(r.c, 5))}</span><b class="pts">${r.c}</b></div>`);
-  h += '</div>' + renderLegendaryCards() + '<h2>Haftalar tarixi</h2>';
+  h += '</div><h2>Haftalar tarixi</h2>';
   if (S.history.length) {
     S.history.slice().reverse().forEach(x => {
       h += `<details><summary><span>👑 ${x.n}-hafta — ${nm(x.champion)}</span><span style="font-size:12px;opacity:.7">Batafsil ▼</span></summary><div style="padding:10px;background:var(--card);border:1px solid var(--line);border-top:none;border-bottom-left-radius:10px;border-bottom-right-radius:10px;margin-bottom:8px">`;
@@ -1793,7 +1798,7 @@ function vCabinet() {
   });
   while (formaItems.length < 5) formaItems.unshift('<span class="forma-chip empty" aria-label="Hali o‘yin yo‘q" title="Hali o‘yin yo‘q"></span>');
   let h = `<div class="profile-page"><div class="card hero profile-hero"><div class="profile-greeting"><span class="mute">Salom,</span><b>${nm(mine.id)}</b></div><div class="profile-hero-bottom"><span class="profile-crown">${crownBadge(mine.id)} <small>Jami tojlar: ${crowns(mine.id)}</small></span><span class="profile-forma-wrap"><span class="profile-forma" aria-label="So‘nggi 5 natija">${formaItems.join('')}</span><span class="forma-legend"><i class="legend-win">Win</i><i class="legend-loss">Lose</i><i class="legend-draw">Durang</i></span></span></div></div>`;
-  h += renderPlayerCard(mine.id) + renderPressureCard(mine.id) + renderRevengeReminder(mine.id);
+  h += renderRevengeReminder(mine.id);
   const freq = Object.entries(stats.opponents).map(([id, o]) => [id, o.w + o.l + o.d]).sort((a, b) => b[1] - a[1])[0];
   h += `<div class="card"><div class="mute" style="margin-bottom:10px;font-weight:600;color:var(--gold)">📊 Butun tarixdagi statistikam</div><div class="row" style="justify-content:space-between;text-align:center;margin-bottom:12px"><div><div style="font-size:20px;font-weight:800">${total}</div><div class="mute" style="font-size:11px">Jami</div></div><div><div style="font-size:20px;font-weight:800;color:var(--win)">${stats.wins}</div><div class="mute" style="font-size:11px">G'alaba</div></div><div><div style="font-size:20px;font-weight:800;color:var(--gold)">${stats.draws}</div><div class="mute" style="font-size:11px">Durang</div></div><div><div style="font-size:20px;font-weight:800;color:var(--lose)">${stats.losses}</div><div class="mute" style="font-size:11px">Mag'lubiyat</div></div></div><div class="row" style="border-top:1px solid var(--line);padding-top:10px"><span class="sp mute">G'alaba foizi:</span><b>${total ? Math.round(stats.wins / total * 100) : 0}%</b></div>${freq ? `<div class="row" style="margin-top:6px"><span class="sp mute">Eng ko'p raqib:</span><b>${nm(freq[0])} (${freq[1]})</b></div>` : ''}${stats.worstOpp ? `<div class="row" style="margin-top:6px"><span class="sp mute">Eng og'ir raqib:</span><b>${nm(stats.worstOpp)}</b></div>` : ''}${stats.bestOpp ? `<div class="row" style="margin-top:6px"><span class="sp mute">Eng ko'p yutgan raqib:</span><b>${nm(stats.bestOpp)}</b></div>` : ''}</div>`;
   const selectedAvatar=AVATAR_IDS.includes(mine.avatar)?mine.avatar:'knight';
