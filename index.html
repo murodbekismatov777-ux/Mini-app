@@ -1696,7 +1696,11 @@ function matchHTML(m, isFinal) {
   let h = `<div class="card" style="${isFinal ? 'border-color:var(--gold);background:#f0bd4a0a' : ''}"><div class="match"><span class="p ${m.r==='a'?'w':m.r==='b'?'l':''}">⚪ ${nm(m.a)}</span><span class="vs ${m.r?'res':''}">${res}</span><span class="p r ${m.r==='b'?'w':m.r==='a'?'l':''}">${nm(m.b)} ⚫</span></div>`;
   if (m.f) h += `<div style="margin-top:8px"><span class="tag f">do'stona, jadvalga kirmaydi</span></div>`;
   const viewer = me();
-  if (!isFinal && viewer && isRevengeMatch(m, viewer.id)) h += `<div style="margin-top:8px"><span class="tag f">⚔️ QASOS UCHRASHUVI</span></div>`;
+  if (!isFinal && viewer && isRevengeMatch(m, viewer.id)) {
+    const revengeWinner = m.r === 'a' ? m.a : m.r === 'b' ? m.b : null;
+    const revengeLabel = !m.r ? '⚔️ QASOS UCHRASHUVI' : m.r === 'd' ? 'QASOS UCHRASHUVI · DURANG' : String(revengeWinner) === String(viewer.id) ? '🏆 QASOS OLINDI!' : 'QASOS AMALGA OSHMADI';
+    h += `<div style="margin-top:8px"><span class="tag f">${revengeLabel}</span></div>`;
+  }
   if (st === 'pending') h += `<div style="margin-top:8px"><span class="tag warn">${nm(Object.keys(m.votes)[0])} javob berdi, raqib kutilmoqda</span></div>`;
   if (st === 'dispute') h += `<div style="margin-top:8px"><span class="tag lose">⚠ Nizo: javoblar mos kelmadi</span></div>`;
   if (st === 'auto') h += `<div style="margin-top:8px"><span class="tag win">✓ Ikkala javob mos keldi</span></div>`;
