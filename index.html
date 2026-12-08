@@ -1744,6 +1744,7 @@ function matchHTML(m, isFinal) {
 function vGames(onlyMine) {
   const w = S.week; if (!w) return '<div class="empty">Hozircha hafta boshlanmagan.</div>';
   const mine = me(); let h = '';
+  h += renderLiveArena();
   if (onlyMine && !mine) return '<div class="empty">Avval kodingiz bilan kiring.</div>';
   const days = [...new Set(w.matches.map(m => m.d))].sort((a,b) => a-b);
   days.forEach(d => {
