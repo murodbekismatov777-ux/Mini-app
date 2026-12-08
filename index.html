@@ -727,6 +727,24 @@ nav button.on{transform:translateY(-2px)}
 @media(max-width:390px){.legend-grid{grid-template-columns:1fr}.feature-panel{padding:12px}.arena-match{grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr);}.arena-match>small{grid-column:1/-1;text-align:right}.revenge-rival{align-items:flex-start;flex-direction:column}.revenge-btn{align-self:flex-end}}
 @media(prefers-reduced-motion:reduce){.feature-panel,.legend-card{animation:none}.pressure-track i{transition:none}}
 
+
+/* Optional modern interface mode */
+html[data-modern="1"]{--bg:#101827;--bg2:#172337;--card:#1d2c42;--ink:#edf4ff;--mute:#9aabc2;--gold:#7dd3fc;--gold-hi:#bae6fd;--gold-deep:#38bdf8;--line:#30435d;--win:#6ee7b7;--lose:#fb7185;--warn:#fbbf24}
+html[data-modern="1"] body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 15% 0%,#1e3a5f 0,transparent 42%),var(--bg);letter-spacing:-.01em}
+html[data-modern="1"] header{background:linear-gradient(120deg,#172b45,#111c2e);border-color:#344b69}
+html[data-modern="1"] .card,html[data-modern="1"] .feed-card{background:linear-gradient(145deg,#22334b,#1a293e);border:1px solid #3b506b;border-radius:17px;box-shadow:0 8px 24px #02081755}
+html[data-modern="1"] .bt{background:linear-gradient(135deg,#7dd3fc,#38bdf8);color:#08243a;border:1px solid #a5e5ff;border-radius:12px;box-shadow:0 5px 16px #38bdf833}
+html[data-modern="1"] .bt.g{background:#263b55;color:#eaf4ff;border:1px solid #49627f;box-shadow:none}
+html[data-modern="1"] .bt.r{background:#542d3d;color:#ffe8ee;border-color:#87445c}
+html[data-modern="1"] input,html[data-modern="1"] select{background:#111f32;border-color:#405775;border-radius:12px;color:#edf4ff}
+html[data-modern="1"] nav{background:#142238;border-color:#344b69;backdrop-filter:blur(16px)}
+html[data-modern="1"] nav button.on{background:#7dd3fc18;border-color:#7dd3fc55;color:#bae6fd}
+html[data-modern="1"] .toolbar-chip,html[data-modern="1"] .week-mini{background:#20334c;border-color:#46617f;color:#eaf4ff;border-radius:13px}
+html[data-modern="1"] .tag{background:#ffffff12;color:#c4d5e9}
+html[data-modern="1"] .modern-mode-control{display:flex;justify-content:center;align-items:center;padding:14px 0 4px}
+.modern-mode-toggle{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;border:1px solid #ffffff24;background:#ffffff0a;color:var(--mute);font-size:15px;line-height:1;cursor:pointer;opacity:.72;transition:transform .25s ease,opacity .25s ease,background .25s ease,border-color .25s ease}
+.modern-mode-toggle:active{transform:scale(.86) rotate(25deg)}
+html[data-modern="1"] .modern-mode-toggle{opacity:1;color:#bae6fd;background:#7dd3fc18;border-color:#7dd3fc66;box-shadow:0 0 16px #38bdf822}
 </style>
 </head>
 <body>
@@ -2048,6 +2066,22 @@ function applyTheme(theme){
     neonBtn.title=active?'Neon rejimini o‘chirish':'Neon rejimini yoqish';
   }
 }
+const MODERN_MODE_KEY='shaxmatLigaModernMode';
+function applyModernMode(enabled){
+  const on=!!enabled;
+  document.documentElement.setAttribute('data-modern',on?'1':'0');
+  try{localStorage.setItem(MODERN_MODE_KEY,on?'1':'0')}catch(e){}
+  const btn=document.getElementById('modern-mode-toggle');
+  if(btn){btn.setAttribute('aria-pressed',String(on));btn.title=on?'Asl dizaynga qaytish':'Zamonaviy dizaynni yoqish';}
+}
+function toggleModernMode(){
+  const on=document.documentElement.getAttribute('data-modern')!=='1';
+  applyModernMode(on);
+  const btn=document.getElementById('modern-mode-toggle');
+  if(btn){btn.animate([{transform:'scale(1) rotate(0deg)'},{transform:'scale(1.25) rotate(24deg)'},{transform:'scale(1) rotate(0deg)'}],{duration:360,easing:'cubic-bezier(.2,.8,.2,1)'});}
+}
+try{applyModernMode(localStorage.getItem(MODERN_MODE_KEY)==='1')}catch(e){applyModernMode(false)}
+
 function runThemeReveal(next,event,button,iconSelector){
   const x=event&&event.clientX!=null?event.clientX:(button?button.getBoundingClientRect().left+button.offsetWidth/2:window.innerWidth-40);
   const y=event&&event.clientY!=null?event.clientY:(button?button.getBoundingClientRect().top+button.offsetHeight/2:40);
@@ -2165,7 +2199,7 @@ function render() {
   const weekDone = S.week && Array.isArray(S.week.matches) ? S.week.matches.filter(m => !m.f && m.r).length : 0;
   const weekPct = weekTotal ? Math.round(weekDone / weekTotal * 100) : 0;
   const quickActions = !canAdmin ? '<div class="toolbar-actions"><button type="button" class="toolbar-chip" onclick="openQuickInfo(\'rules\')"><span class="chip-icon">📖</span>Qoidalar</button><button type="button" class="toolbar-chip" onclick="openQuickInfo(\'achievements\')"><span class="chip-icon">🏅</span>Yutuqlar</button><button type="button" class="toolbar-chip progress-chip" onclick="openWeekProgress()"><span class="chip-icon">♛</span>' + weekDone + '/' + weekTotal + '</button><button type="button" class="toolbar-chip" onclick="openQuickInfo(\'about\')"><span class="chip-icon">ℹ️</span>Biz haqimizda</button></div>' : '';
-  $('#app').innerHTML = '<div class="page-toolbar' + (tab === 'table' ? ' home-toolbar' : '') + '"><button type="button" class="bt g back-btn" onclick="pageBack()" aria-label="' + backLabel + '"><span class="back-arrow" aria-hidden="true">‹</span><span>' + backLabel + '</span></button>' + quickActions + '</div>' + pageBody;
+  const modernControl = !canAdmin && tab === 'table' ? '<div class="modern-mode-control"><button id="modern-mode-toggle" class="modern-mode-toggle" type="button" onclick="toggleModernMode()" aria-label="Zamonaviy dizaynni yoqish" aria-pressed="false" title="Zamonaviy dizaynni yoqish">✦</button></div>' : '';\n  $('#app').innerHTML = '<div class="page-toolbar' + (tab === 'table' ? ' home-toolbar' : '') + '"><button type="button" class="bt g back-btn" onclick="pageBack()" aria-label="' + backLabel + '"><span class="back-arrow" aria-hidden="true">‹</span><span>' + backLabel + '</span></button>' + quickActions + '</div>' + pageBody + modernControl;\n  if(modernControl) applyModernMode(document.documentElement.getAttribute('data-modern')==='1');
   if (tab === 'admin-system') setTimeout(checkSystemStatus, 80);
   if (tab === 'table' && S.week && S.week.done && confettiWeek !== S.week.n) { confettiWeek = S.week.n; confetti(); }
 }
