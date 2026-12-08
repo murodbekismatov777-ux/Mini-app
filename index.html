@@ -1632,53 +1632,23 @@ function renderLegendaryCards() {
   const sorted = S.players.slice().sort((a,b) => crowns(b.id)-crowns(a.id) || playerStats(b.id).wins-playerStats(a.id).wins);
   return '<h2>🌟 Afsonaviy o‘yinchi kartalari</h2><div class="legend-grid">'+sorted.map(p=>renderPlayerCard(p.id)).join('')+'</div>';
 }
-function rivalryData(playerId) {
-  const map = {};
-  playedMatches().forEach(m => {
-    if (m.a !== playerId && m.b !== playerId) return;
-    const isA = m.a === playerId, opponent = isA ? m.b : m.a;
-    const lost = m.r !== 'd' && ((m.r === 'a') !== isA);
-    if (!lost) return;
-    map[opponent] = (map[opponent] || 0) + 1;
-  });
-  return Object.entries(map).sort((a,b)=>b[1]-a[1]).map(([id,losses])=>({id,losses}));
+function isRevengeMatch(match, playerId) {
+  if (!match || !playerId || !S.week) return false;
+  const previousWeek = (S.history || []).find(h => Number(h.n) === Number(S.week.n) - 1);
+  if (!previousWeek) return false;
+  const isA = String(match.a) === String(playerId);
+  if (!isA && String(match.b) !== String(playerId)) return false;
+  const opponentId = isA ? match.b : match.a;
+  const previous = (previousWeek.matches || []).find(old => !old.f && ((String(old.a) === String(playerId) && String(old.b) === String(opponentId)) || (String(old.b) === String(playerId) && String(old.a) === String(opponentId))));
+  if (!previous || !previous.r || previous.r === 'd') return false;
+  const playerWon = (previous.r === 'a') === (String(previous.a) === String(playerId));
+  return !playerWon;
 }
-function renderRevengePanel(playerId) {
-  if (!playerId) return '';
-  const rivals = rivalryData(playerId);
-  const all = Array.isArray(S.revengeChallenges) ? S.revengeChallenges : [];
-  const mine = all.filter(c => c.from === playerId || c.to === playerId).slice().reverse();
-  const rivalCards = rivals.map(r => {
-    const pending = mine.find(c => c.to === r.id && c.status === 'pending');
-    const accepted = mine.find(c => c.to === r.id && c.status === 'accepted');
-    return '<div class="revenge-rival"><div class="revenge-rival-info"><b>'+nm(r.id)+'</b><small>'+r.losses+' ta mag‘lubiyat · qasos imkoniyati</small></div>' +
-      (pending ? '<span class="feature-pill">Taklif yuborilgan</span>' : accepted ? '<span class="feature-pill">Qabul qilingan</span>' : '<button class="bt s revenge-btn" type="button" onclick="createRevengeChallenge(\''+String(r.id).replace(/'/g,"\\'")+'\')">⚔️ Qasos taklif qilish</button>')+'</div>';
-  }).join('');
-  const activity = mine.map(c => {
-    const incoming = c.to === playerId, other = incoming ? c.from : c.to;
-    const state = c.status === 'accepted' ? 'Qabul qilindi' : c.status === 'declined' ? 'Rad etildi' : 'Kutilmoqda';
-    return '<div class="revenge-activity"><span>'+ (incoming?'📨 Sizga taklif: ':'⚔️ Siz yubordingiz: ') + nm(other)+'</span><b>'+state+'</b>' +
-      (incoming && c.status === 'pending' ? '<span class="revenge-actions"><button class="bt s" onclick="answerRevengeChallenge(\''+c.id+'\',true)">Qabul qilish</button><button class="bt g s" onclick="answerRevengeChallenge(\''+c.id+'\',false)">Rad etish</button></span>' : '')+'</div>';
-  }).join('');
-  return '<section class="feature-panel revenge-panel"><div class="feature-head"><div><span class="feature-kicker">RIVALRY MODE</span><h2>⚔️ Qasos uchrashuvi</h2></div><span class="feature-pill">Raqobat</span></div><p class="feature-description">Sizni yenggan raqibga qayta bellashuv taklif qiling. Qabul qilingan taklifni o‘yinchilar o‘zaro kelishib o‘tkazadi; u rasmiy jadvalga avtomatik qo‘shilmaydi.</p>'+(rivalCards || '<div class="feature-note">Hozircha qasos olish kerak bo‘lgan mag‘lubiyat yo‘q. Yangi raqiblar bilan bellashing!</div>')+(activity?'<div class="revenge-history"><b>Takliflar holati</b>'+activity+'</div>':'')+'</section>';
-}
-async function createRevengeChallenge(opponentId) {
-  const player = me(); if (!player || !P(opponentId)) return;
-  await mutate(() => {
-    S.revengeChallenges = Array.isArray(S.revengeChallenges) ? S.revengeChallenges : [];
-    const exists = S.revengeChallenges.some(c => c.from === player.id && c.to === opponentId && (c.status === 'pending' || c.status === 'accepted'));
-    if (exists) throw new Error('Bu raqibga faol qasos taklifi allaqachon yuborilgan.');
-    S.revengeChallenges.push({id:'rv_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7),from:player.id,to:opponentId,status:'pending',createdAt:Date.now()});
-  });
-}
-async function answerRevengeChallenge(challengeId, accept) {
-  const player = me(); if (!player) return;
-  await mutate(() => {
-    const item = (S.revengeChallenges || []).find(c => c.id === challengeId && c.to === player.id);
-    if (!item || item.status !== 'pending') return false;
-    item.status = accept ? 'accepted' : 'declined';
-    item.updatedAt = Date.now();
-  });
+function renderRevengeReminder(playerId) {
+  if (!playerId || !S.week || S.week.done) return '';
+  const matches = (S.week.matches || []).filter(m => !m.f && (String(m.a) === String(playerId) || String(m.b) === String(playerId)) && isRevengeMatch(m, playerId));
+  if (!matches.length) return '';
+  return '<section class="feature-panel revenge-panel"><div class="feature-head"><div><span class="feature-kicker">THIS WEEK · REMATCH</span><h2>⚔️ Qasos vaqti!</h2></div><span class="feature-pill">Bu hafta</span></div><p class="feature-description">O‘tgan hafta sizni yenggan raqib bilan bu haftadagi liga uchrashuvingiz. Endi javob qaytarish imkoniyati!</p>' + matches.map(m => '<div class="revenge-rival"><div class="revenge-rival-info"><b>'+nm(String(m.a) === String(playerId) ? m.b : m.a)+'</b><small>O‘tgan haftadagi mag‘lubiyat uchun javob uchrashuvi</small></div><span class="tag f">⚔️ QASOS</span></div>').join('') + '<small class="feature-foot">Bu odatiy liga uchrashuvi — alohida o‘yin yoki qo‘shimcha ochko yo‘q.</small></section>';
 }
 function renderLiveArena() {
   const w = S.week;
@@ -1716,7 +1686,7 @@ function vTable() {
     else h += `<h2>🏆 Toj uchun Final</h2>` + matchHTML(w.final, true);
   }
   if (w.done) h += `<div class="card hero pop" style="margin-top:12px"><div class="crown">👑</div><div>${w.n}-hafta chempioni</div><div class="big">${nm(w.champion)}</div></div>`;
-  h += renderPressureCard(mine && mine.id) + renderRevengePanel(mine && mine.id) + renderLiveArena();
+  h += renderPressureCard(mine && mine.id) + renderRevengeReminder(mine && mine.id) + renderLiveArena();
   return h;
 }
 
@@ -1725,6 +1695,8 @@ function matchHTML(m, isFinal) {
   const res = m.r === 'a' ? '1 : 0' : m.r === 'b' ? '0 : 1' : m.r === 'd' ? '½ : ½' : 'vs';
   let h = `<div class="card" style="${isFinal ? 'border-color:var(--gold);background:#f0bd4a0a' : ''}"><div class="match"><span class="p ${m.r==='a'?'w':m.r==='b'?'l':''}">⚪ ${nm(m.a)}</span><span class="vs ${m.r?'res':''}">${res}</span><span class="p r ${m.r==='b'?'w':m.r==='a'?'l':''}">${nm(m.b)} ⚫</span></div>`;
   if (m.f) h += `<div style="margin-top:8px"><span class="tag f">do'stona, jadvalga kirmaydi</span></div>`;
+  const viewer = me();
+  if (!isFinal && viewer && isRevengeMatch(m, viewer.id)) h += `<div style="margin-top:8px"><span class="tag f">⚔️ QASOS UCHRASHUVI</span></div>`;
   if (st === 'pending') h += `<div style="margin-top:8px"><span class="tag warn">${nm(Object.keys(m.votes)[0])} javob berdi, raqib kutilmoqda</span></div>`;
   if (st === 'dispute') h += `<div style="margin-top:8px"><span class="tag lose">⚠ Nizo: javoblar mos kelmadi</span></div>`;
   if (st === 'auto') h += `<div style="margin-top:8px"><span class="tag win">✓ Ikkala javob mos keldi</span></div>`;
@@ -1817,7 +1789,7 @@ function vCabinet() {
   });
   while (formaItems.length < 5) formaItems.unshift('<span class="forma-chip empty" aria-label="Hali o‘yin yo‘q" title="Hali o‘yin yo‘q"></span>');
   let h = `<div class="profile-page"><div class="card hero profile-hero"><div class="profile-greeting"><span class="mute">Salom,</span><b>${nm(mine.id)}</b></div><div class="profile-hero-bottom"><span class="profile-crown">${crownBadge(mine.id)} <small>Jami tojlar: ${crowns(mine.id)}</small></span><span class="profile-forma-wrap"><span class="profile-forma" aria-label="So‘nggi 5 natija">${formaItems.join('')}</span><span class="forma-legend"><i class="legend-win">Win</i><i class="legend-loss">Lose</i><i class="legend-draw">Durang</i></span></span></div></div>`;
-  h += renderPlayerCard(mine.id) + renderPressureCard(mine.id) + renderRevengePanel(mine.id);
+  h += renderPlayerCard(mine.id) + renderPressureCard(mine.id) + renderRevengeReminder(mine.id);
   const freq = Object.entries(stats.opponents).map(([id, o]) => [id, o.w + o.l + o.d]).sort((a, b) => b[1] - a[1])[0];
   h += `<div class="card"><div class="mute" style="margin-bottom:10px;font-weight:600;color:var(--gold)">📊 Butun tarixdagi statistikam</div><div class="row" style="justify-content:space-between;text-align:center;margin-bottom:12px"><div><div style="font-size:20px;font-weight:800">${total}</div><div class="mute" style="font-size:11px">Jami</div></div><div><div style="font-size:20px;font-weight:800;color:var(--win)">${stats.wins}</div><div class="mute" style="font-size:11px">G'alaba</div></div><div><div style="font-size:20px;font-weight:800;color:var(--gold)">${stats.draws}</div><div class="mute" style="font-size:11px">Durang</div></div><div><div style="font-size:20px;font-weight:800;color:var(--lose)">${stats.losses}</div><div class="mute" style="font-size:11px">Mag'lubiyat</div></div></div><div class="row" style="border-top:1px solid var(--line);padding-top:10px"><span class="sp mute">G'alaba foizi:</span><b>${total ? Math.round(stats.wins / total * 100) : 0}%</b></div>${freq ? `<div class="row" style="margin-top:6px"><span class="sp mute">Eng ko'p raqib:</span><b>${nm(freq[0])} (${freq[1]})</b></div>` : ''}${stats.worstOpp ? `<div class="row" style="margin-top:6px"><span class="sp mute">Eng og'ir raqib:</span><b>${nm(stats.worstOpp)}</b></div>` : ''}${stats.bestOpp ? `<div class="row" style="margin-top:6px"><span class="sp mute">Eng ko'p yutgan raqib:</span><b>${nm(stats.bestOpp)}</b></div>` : ''}</div>`;
   const selectedAvatar=AVATAR_IDS.includes(mine.avatar)?mine.avatar:'knight';
