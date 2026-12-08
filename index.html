@@ -2021,7 +2021,7 @@ async function ligaAIRequest(payload){
 }
 async function openLigaAI(){
   ligaAIOpen=true;ligaAILimitReached=false;ensureLigaAI();renderLigaAIMessages();
-  const input=document.getElementById('liga-ai-input');if(input)input.focus();
+  const input=document.getElementById('liga-ai-input'),send=document.getElementById('liga-ai-send');if(input){input.disabled=false;input.focus();}if(send)send.disabled=false;
   if(!tg||!tg.initData){ligaAIMessages=[{role:'notice',text:'Liga AI’dan foydalanish uchun Mini App’ni Telegram ichidan oching.'}];renderLigaAIMessages();return;}
   try{
     const data=await ligaAIRequest({action:'history'});
@@ -2040,7 +2040,7 @@ async function sendLigaAI(event){
   ligaAIMessages.push({role:'user',text:question});input.value='';ligaAIBusy=true;input.disabled=true;send.disabled=true;renderLigaAIMessages();setLigaAIQuota('Javob tayyorlanmoqda…');
   try{
     const data=await ligaAIRequest({action:'chat',text:question});
-    if(data.limitReached||data.providerLimit){ligaAILimitReached=!!data.limitReached;ligaAIMessages.push({role:'notice',text:data.message||'Bepul AI limiti tugadi. Limit yangilangach yana suhbatlashamiz.'});if(data.remaining!=null)setLigaAIQuota('Bugungi limit tugadi');}
+    if(data.limitReached||data.providerLimit){ligaAILimitReached=!!data.limitReached;ligaAIMessages.push({role:'notice',text:data.message||'Bepul AI limiti tugadi. Limit yangilangach yana suhbatlashamiz.'});setLigaAIQuota(data.limitReached?'Bugungi limit tugadi':'Google bepul limiti vaqtincha tugadi');}
     else if(data.reply){ligaAIMessages.push({role:'assistant',text:data.reply});if(Array.isArray(data.history))ligaAIMessages=data.history;if(data.remaining!=null)setLigaAIQuota('Bugun '+data.remaining+' ta savol qoldi');}
     else if(data.message)ligaAIMessages.push({role:'notice',text:data.message});
   }catch(e){ligaAIMessages.push({role:'notice',text:e.message||'Hozircha javob olish imkoni bo‘lmadi. Keyinroq urinib ko‘ring.'});}
