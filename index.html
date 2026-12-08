@@ -613,6 +613,52 @@ nav button.on{transform:translateY(-2px)}
 @keyframes achievementToastIn{from{opacity:0;transform:translate(-50%,14px) scale(.96)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
 @keyframes achievementMedal{0%{transform:scale(.3) rotate(-25deg)}65%{transform:scale(1.18) rotate(8deg)}100%{transform:scale(1) rotate(0)}}
 @media(prefers-reduced-motion:reduce){.champion-crown,.champion-label,.rank-up,.rank-down,.rank-arrow,.achievement-unlock-toast,.achievement-toast-icon{animation:none!important}}
+
+/* Premium Admin Command Center */
+.admin-center{display:grid;gap:13px;margin:4px 0 16px}
+.admin-hero{position:relative;overflow:hidden;padding:18px;border:1px solid color-mix(in srgb,var(--gold) 42%,var(--line));border-radius:20px;background:radial-gradient(circle at 92% 8%,color-mix(in srgb,var(--gold) 22%,transparent),transparent 42%),linear-gradient(135deg,var(--card),var(--bg2));box-shadow:0 12px 30px #00000012,inset 0 1px 0 #ffffff12}
+.admin-hero:after{content:"♛";position:absolute;right:13px;bottom:-29px;font-size:116px;line-height:1;color:var(--gold);opacity:.075;pointer-events:none}
+.admin-kicker{font-size:10px;font-weight:900;letter-spacing:.19em;color:var(--gold-hi);text-transform:uppercase}
+.admin-hero h2{font-size:23px;margin:5px 0 4px;letter-spacing:-.6px}
+.admin-hero p{font-size:12px;color:var(--mute);max-width:280px;line-height:1.5}
+.admin-status-pill{display:inline-flex;align-items:center;gap:7px;margin-top:12px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--win) 9%,var(--card));font-size:10px;font-weight:800;color:var(--win)}
+.admin-status-dot{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 9px currentColor}
+.admin-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.admin-metric{min-width:0;padding:13px;border-radius:15px;border:1px solid var(--line);background:var(--card);box-shadow:0 4px 14px #0000000a}
+.admin-metric-top{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--mute);font-size:11px}
+.admin-metric-icon{width:29px;height:29px;display:grid;place-items:center;border-radius:10px;background:color-mix(in srgb,var(--gold) 13%,var(--bg2));color:var(--gold-hi);font-size:15px}
+.admin-metric strong{display:block;margin-top:7px;font-size:27px;line-height:1;font-weight:900;letter-spacing:-1px;color:var(--ink);font-variant-numeric:tabular-nums}
+.admin-metric small{display:block;margin-top:5px;color:var(--mute);font-size:10px}
+.admin-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:5px 1px 9px}
+.admin-section-head b{font-size:14px;letter-spacing:-.2px}
+.admin-section-head span{font-size:10px;color:var(--mute)}
+.admin-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.admin-shortcut{display:flex;align-items:center;gap:10px;min-height:66px;padding:11px;border:1px solid var(--line);border-radius:15px;background:var(--card);color:var(--ink);text-align:left;cursor:pointer;transition:transform .24s cubic-bezier(.2,.8,.2,1),border-color .25s,box-shadow .25s,background .25s}
+.admin-shortcut:active{transform:scale(.97)}
+.admin-shortcut:hover{transform:translateY(-2px);border-color:var(--gold);box-shadow:0 7px 18px #00000012}
+.admin-shortcut-icon{flex:0 0 34px;width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:color-mix(in srgb,var(--gold) 13%,var(--bg2));color:var(--gold-hi);font-size:17px}
+.admin-shortcut b{display:block;font-size:11px;line-height:1.3}
+.admin-shortcut small{display:block;margin-top:3px;color:var(--mute);font-size:9px;line-height:1.3}
+.admin-audit-card{padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.admin-audit-line{display:flex;align-items:flex-start;gap:9px;padding:8px 0;border-bottom:1px solid var(--line);font-size:11px;line-height:1.45}
+.admin-audit-line:last-child{border-bottom:0;padding-bottom:0}
+.admin-audit-icon{flex:0 0 22px;width:22px;height:22px;display:grid;place-items:center;border-radius:8px;background:color-mix(in srgb,var(--win) 12%,var(--bg2));color:var(--win);font-size:11px}
+.admin-audit-line.warn .admin-audit-icon{background:color-mix(in srgb,var(--warn) 13%,var(--bg2));color:var(--warn)}
+.admin-audit-line b{display:block;font-size:11px}
+.admin-audit-line small{display:block;margin-top:2px;color:var(--mute);font-size:10px}
+.admin-danger-zone{padding:13px;border:1px solid color-mix(in srgb,var(--lose) 38%,var(--line));border-radius:15px;background:color-mix(in srgb,var(--lose) 5%,var(--card))}
+.admin-danger-zone summary{cursor:pointer;color:var(--lose);font-size:11px;font-weight:800}
+.admin-danger-zone .mute{margin:9px 0}
+.admin-center .bt{border-radius:12px}
+:root[data-theme="light"] .admin-hero{background:radial-gradient(circle at 92% 8%,#d9b65b2b,transparent 42%),linear-gradient(135deg,#fff,#edf3ec);box-shadow:0 10px 26px #29422d0c}
+:root[data-theme="light"] .admin-metric,:root[data-theme="light"] .admin-shortcut,:root[data-theme="light"] .admin-audit-card{background:#fff;box-shadow:0 4px 14px #29422d0b}
+:root[data-theme="neon"] .admin-hero{border-color:color-mix(in srgb,var(--neon-accent) 58%,var(--line));background:radial-gradient(circle at 92% 8%,color-mix(in srgb,var(--neon-accent) 24%,transparent),transparent 45%),linear-gradient(135deg,#0b2032,#102c42);box-shadow:0 0 26px color-mix(in srgb,var(--neon-accent) 12%,transparent),inset 0 1px 0 #ffffff12}
+:root[data-theme="neon"] .admin-kicker,:root[data-theme="neon"] .admin-metric-icon,:root[data-theme="neon"] .admin-shortcut-icon{color:var(--neon-accent)}
+:root[data-theme="neon"] .admin-metric,:root[data-theme="neon"] .admin-shortcut,:root[data-theme="neon"] .admin-audit-card{background:linear-gradient(145deg,#10283d,#0b1d2e);border-color:color-mix(in srgb,var(--neon-accent) 28%,var(--line));box-shadow:0 0 16px color-mix(in srgb,var(--neon-accent) 7%,transparent)}
+:root[data-theme="neon"] .admin-shortcut:hover{border-color:var(--neon-accent);box-shadow:0 0 18px color-mix(in srgb,var(--neon-accent) 22%,transparent)}
+@media(min-width:560px){.admin-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}.admin-shortcuts{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.admin-shortcut{transition:none}}
+
 </style>
 </head>
 <body>
@@ -1737,6 +1783,45 @@ async function checkSystemStatus() {
     detail.textContent='Render serveri tekshiruvi muvaffaqiyatsiz: '+(e&&e.message?e.message:'Noma’lum xatolik');
   }
 }
+
+function adminCenterHTML(){
+  const w=S.week, matches=w&&Array.isArray(w.matches)?w.matches:[];
+  const pending=matches.filter(m=>!m.f&&!m.r).length;
+  const disputes=matches.filter(m=>!m.f&&matchState(m)==='dispute').length;
+  const inquiries=(S.inquiries||[]).filter(q=>!q.reply).length;
+  const issues=[];
+  if(S.players.length>MAX_PLAYERS) issues.push('O‘yinchilar soni belgilangan limitdan oshgan.');
+  if(w){
+    const seen=new Set();
+    matches.forEach(m=>{
+      const pair=[String(m.a),String(m.b)].sort().join('|');
+      if(seen.has(pair)) issues.push('Takroriy juftlik topildi: '+nm(m.a)+' — '+nm(m.b)+'.');
+      seen.add(pair);
+      if(!S.players.some(p=>String(p.id)===String(m.a))||!S.players.some(p=>String(p.id)===String(m.b))) issues.push('Uchrashuvda ro‘yxatda yo‘q o‘yinchi bor.');
+      if(m.r&&!['a','b','d'].includes(m.r)) issues.push('Noto‘g‘ri natija belgisi topildi.');
+    });
+    if(w.done&&!w.champion) issues.push('Yakunlangan haftada chempion ko‘rsatilmagan.');
+    if(w.done&&matches.some(m=>!m.f&&!m.r)) issues.push('Hafta yakunlangan, lekin natijasiz liga o‘yini mavjud.');
+  }
+  const health=issues.length?'Tekshirish kerak':'Hozircha muammo topilmadi';
+  const weekLabel=!w?'Hafta boshlanmagan':w.done?'Yakunlangan':w.n+'-hafta davom etmoqda';
+  const metric=(icon,label,value,note)=>'<div class="admin-metric"><div class="admin-metric-top"><span>'+label+'</span><span class="admin-metric-icon">'+icon+'</span></div><strong>'+value+'</strong><small>'+note+'</small></div>';
+  const shortcut=(icon,title,desc,target)=>'<button class="admin-shortcut" onclick="tab=\''+target+'\';render()"><span class="admin-shortcut-icon">'+icon+'</span><span><b>'+title+'</b><small>'+desc+'</small></span></button>';
+  return '<div class="admin-center">'+
+    '<section class="admin-hero"><div class="admin-kicker">SHAXMAT LIGA · COMMAND CENTER</div><h2>Admin markazi</h2><p>Liga boshqaruvi, nazorat va muhim vazifalar — barchasi bir joyda.</p><div class="admin-status-pill"><i class="admin-status-dot"></i>'+health+'</div></section>'+
+    '<div class="admin-metrics">'+metric('♟','O‘yinchilar',S.players.length+'/'+MAX_PLAYERS,'Ro‘yxatdan o‘tgan')+metric('◷','Kutilayotgan o‘yin',pending,'Natija kiritilmagan')+metric('⚑','Nizolar',disputes,'Admin qarori kerak')+metric('✉','Murojaatlar',inquiries,'Javob kutilmoqda')+'</div>'+
+    '<section><div class="admin-section-head"><b>Tezkor boshqaruv</b><span>Bir bosishda ochish</span></div><div class="admin-shortcuts">'+shortcut('♟','O‘yinlar','Juftliklar va natijalar','admin-games')+shortcut('⚑','Nizolar','Kelishmovchiliklarni hal qilish','admin-disputes')+shortcut('👑','Final','Chempionlikni boshqarish','admin-final')+shortcut('♙','O‘yinchilar','Ro‘yxat va profillar','admin-players')+shortcut('✉','Murojaatlar','Yangi xabarlar','admin-inquiries')+shortcut('▤','E’lonlar','O‘yinchilarga xabar','admin-announcements')+shortcut('⌁','Tizim holati','Render va Firebase','admin-system')+shortcut('▥','Statistika','Liga ko‘rsatkichlari','admin-stats')+'</div></section>'+
+    '<section><div class="admin-section-head"><b>Avtomatik tekshiruv</b><span>Faqat o‘qish rejimi</span></div><div class="admin-audit-card">'+
+      '<div class="admin-audit-line '+(issues.length?'warn':'')+'"><span class="admin-audit-icon">'+(issues.length?'!':'✓')+'</span><div><b>'+health+'</b><small>'+(issues.length?issues.length+' ta tekshiruv ogohlantirishi':'Mavjud ma’lumotlar tekshirildi. Hech narsa o‘zgartirilmadi.')+'</small></div></div>'+
+      (issues.length?issues.slice(0,5).map(x=>'<div class="admin-audit-line warn"><span class="admin-audit-icon">!</span><div>'+esc(x)+'</div></div>').join(''):'<div class="admin-audit-line"><span class="admin-audit-icon">i</span><div><b>'+weekLabel+'</b><small>'+(w?matches.length+' ta uchrashuv yozuvi ko‘rib chiqildi.':'Liga hali boshlanmagan.')+'</small></div></div>')+
+      '<div class="mute" style="font-size:10px;margin-top:9px">Bu tekshiruv ma’lumotlarni faqat o‘qiydi. Firebase bazasiga yozmaydi va natijalarni o‘zgartirmaydi.</div></div></section>'+
+    '<section><div class="admin-section-head"><b>Haftalik boshqaruv</b><span>'+weekLabel+'</span></div><div class="admin-audit-card">'+
+      (!w?'<div class="mute">Hali hafta boshlanmagan.</div><button class="bt" style="width:100%;margin-top:10px" onclick="newWeek()">1-haftani boshlash</button>':w.done?'<b>'+w.n+'-hafta yakunlangan</b><div class="mute" style="margin-top:5px">Chempion: '+nm(w.champion)+'</div><button class="bt g" style="width:100%;margin-top:10px" onclick="newWeek()">'+(w.n+1)+'-haftani boshlash</button>':'<b>'+w.n+'-hafta davom etmoqda</b><div class="mute" style="margin-top:5px">Qolgan rasmiy o‘yinlar: '+pending+'</div>')+
+    '</div></section>'+
+    '<details class="admin-danger-zone"><summary>⚠ Xavfli amallar — ehtiyotkorlik bilan</summary><div class="mute">Bu amal haftalar, o‘yinlar, natijalar, finallar va tarixni tozalaydi. O‘yinchilar saqlanadi.</div><button class="bt r" style="width:100%" onclick="resetAll()">Hammasini tozalash</button></details>'+
+  '</div>';
+}
+
 function vAdmin() {
   if (!isAdmin) return `<h2>Admin</h2><div class="card"><input id="ac" type="password" placeholder="Admin kodi"><button class="bt" style="width:100%" onclick="adminLogin()">Kirish</button></div>`;
   const w=S.week, maintenanceOn=!!S.maintenance;
@@ -1745,18 +1830,7 @@ function vAdmin() {
   const card=(body)=>`<div class="card">${body}</div>`;
   let body='';
   if(section==='admin'){
-    body=panel('Boshqaruv',card(`<div class="row"><b>Shaxmat Liga boshqaruvi</b><span class="sp"></span><span class="tag win">ADMIN</span></div><div class="mute" style="margin-top:8px">Quyidagi bo‘limlardan keraklisini tanlang. O‘yinchilar bu boshqaruv menyusini ko‘rmaydi.</div>`));
-    body+=panel('Texnik rejim',card(`<div class="row"><b>${maintenanceOn?'Yoqilgan':'O‘chiq'}</b><span class="sp"></span><span class="tag ${maintenanceOn?'warn':'win'}">${maintenanceOn?'YOQILGAN':'ODATIY'}</span></div><button class="bt" style="width:100%;margin-top:9px" onclick="setMaintenance(${!maintenanceOn})">${maintenanceOn?'Texnik rejimni o‘chirish':'Texnik rejimni yoqish'}</button>`));
-    body+=panel('Haftalik holat',card(!w?`<div class="mute">Hali hafta boshlanmagan.</div><button class="bt" style="width:100%;margin-top:8px" onclick="newWeek()">1-haftani boshlash</button>`:w.done?`<div class="mute">${w.n}-hafta yakunlangan. Chempion: <b>${nm(w.champion)}</b></div><button class="bt" style="width:100%;margin-top:8px" onclick="newWeek()">${w.n+1}-haftani boshlash</button>`:`<div class="mute">${w.n}-hafta davom etmoqda.</div><div class="mute" style="margin-top:6px">Qolgan rasmiy o‘yinlar: ${w.matches.filter(m=>!m.f&&!m.r).length}</div>${w.matches.every(m=>!m.r)&&!(w.final&&w.final.r)?'<button class="bt" style="width:100%;margin-top:9px" onclick="restartCurrentWeek()">Jadvalni qayta tuzish</button>':''}${w.final&&w.final.r?'<button class="bt" style="width:100%;margin-top:9px" onclick="finishWeek()">Haftani yakunlash va chempionni tasdiqlash</button>':''}`));
-     body+=panel('Qo‘shimcha boshqaruv',`<div class="grid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-       <button class="bt g" style="width:100%;min-height:64px" onclick="tab='admin-system';render()"><span style="font-size:18px">◉</span><br>Tizim holati</button>
-       <button class="bt g" style="width:100%;min-height:64px" onclick="tab='admin-stats';render()"><span style="font-size:18px">▥</span><br>Liga statistikasi</button>
-     </div>`);
-     body+=`<div class="card" style="margin-top:12px;border-color:#a96b60">
-       <b style="color:#e5a39a">Xavfli amal</b>
-       <div class="mute" style="margin:6px 0 10px">Barcha haftalar, o‘yinlar, natijalar, finallar va tarix tozalanadi. O‘yinchilar va akkauntlari saqlanadi.</div>
-       <button class="bt r" style="width:100%" onclick="resetAll()">Hammasini tozalash</button>
-     </div>`;
+    body=adminCenterHTML();
   } else if(section==='admin-games'){
     body=panel('O‘yinlar ro‘yxati',card(w?`<div class="row"><b>${w.n}-hafta</b><span class="sp"></span><span class="tag">${w.done?'Yakunlangan':'Davom etmoqda'}</span></div><div class="mute" style="margin:7px 0">Juftliklar, o‘yin kunlari va natijalar. Natijalarni tekshirish uchun har bir uchrashuvni ko‘ring.</div>`+vGames(false):'<div class="empty">Hali hafta boshlanmagan.</div>'));
     if(w&&w.final) body+=panel('Chempionlik finali',card(matchHTML(w.final,true)));
