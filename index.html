@@ -659,6 +659,25 @@ nav button.on{transform:translateY(-2px)}
 @media(min-width:560px){.admin-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}.admin-shortcuts{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.admin-shortcut{transition:none}}
 
+
+/* LIGA_AI_WIDGET_V1: compact assistant, theme-aware */
+.liga-ai-fab{position:fixed;right:16px;bottom:calc(82px + env(safe-area-inset-bottom,0px));z-index:9000;display:none;align-items:center;gap:7px;padding:10px 15px;border:1px solid var(--gold);border-radius:999px;background:var(--bg2);color:var(--gold-hi);font:700 12px inherit;box-shadow:0 5px 18px #0005;cursor:pointer}
+.liga-ai-fab .ai-spark{font-size:16px;color:var(--gold)}
+.liga-ai-panel{position:fixed;right:14px;bottom:calc(136px + env(safe-area-inset-bottom,0px));z-index:9001;width:min(390px,calc(100vw - 24px));height:min(540px,66vh);min-height:330px;display:none;flex-direction:column;overflow:hidden;border:1px solid var(--gold);border-radius:18px;background:var(--bg2);color:var(--ink);box-shadow:0 18px 55px #0008}
+.liga-ai-head{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--card)}
+.liga-ai-head strong{font-size:14px;color:var(--gold-hi)}
+.liga-ai-head small{display:block;margin-top:2px;color:var(--mute);font-size:10px}
+.liga-ai-close{margin-left:auto;width:30px;height:30px;border:1px solid var(--line);border-radius:50%;background:transparent;color:var(--ink);font-size:19px;cursor:pointer}
+.liga-ai-messages{flex:1;min-height:0;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:9px}
+.liga-ai-msg{max-width:88%;padding:9px 11px;border-radius:12px;font-size:12px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.liga-ai-msg.ai{align-self:flex-start;background:var(--card);border:1px solid var(--line)}
+.liga-ai-msg.user{align-self:flex-end;background:#d9ad5020;border:1px solid #d9ad5055}
+.liga-ai-msg.notice{align-self:center;max-width:100%;background:#d9ad5018;color:var(--gold-hi);text-align:center;font-size:11px}
+.liga-ai-compose{display:flex;gap:7px;padding:10px;border-top:1px solid var(--line);background:var(--card)}
+.liga-ai-compose input{flex:1;min-width:0;margin:0;min-height:40px;padding:9px 11px;font-size:12px}
+.liga-ai-send{flex:0 0 42px;min-width:42px;padding:0;border-radius:10px;border:1px solid var(--gold);background:var(--gold);color:#1d2119;font-size:17px;font-weight:800;cursor:pointer}
+.liga-ai-send:disabled,.liga-ai-compose input:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:560px){.liga-ai-fab{right:12px;bottom:calc(78px + env(safe-area-inset-bottom,0px))}.liga-ai-panel{right:12px;bottom:calc(128px + env(safe-area-inset-bottom,0px));width:calc(100vw - 24px);height:min(62vh,520px)}}
 </style>
 </head>
 <body>
@@ -1966,7 +1985,70 @@ function pageBack() {
   } else tab='table';
   render();
 }
+
+/* LIGA_AI_WIDGET_V1: no AI key or model code in the client */
+const LIGA_AI_ENDPOINT='https://shaxmat-bot-server.onrender.com/liga-ai';
+let ligaAIMessages=[],ligaAIOpen=false,ligaAIBusy=false,ligaAILimitReached=false;
+function ensureLigaAI(){
+  const allowed=!showLogin&&!S.maintenance&&(!!me()||(isRealAdmin()&&adminMode));
+  let fab=document.getElementById('liga-ai-fab'),panel=document.getElementById('liga-ai-panel');
+  if(!fab){fab=document.createElement('button');fab.id='liga-ai-fab';fab.className='liga-ai-fab';fab.type='button';fab.innerHTML='<span class="ai-spark">✦</span> Liga AI';fab.addEventListener('click',openLigaAI);document.body.appendChild(fab);}
+  if(!panel){
+    panel=document.createElement('section');panel.id='liga-ai-panel';panel.className='liga-ai-panel';panel.setAttribute('aria-label','Liga AI suhbat oynasi');
+    panel.innerHTML='<div class="liga-ai-head"><div style="font-size:22px;color:var(--gold)">✦</div><div><strong>Liga AI</strong><small id="liga-ai-quota">Bepul suhbat</small></div><button type="button" class="liga-ai-close" aria-label="Yopish">×</button></div><div class="liga-ai-messages" id="liga-ai-messages" aria-live="polite"></div><form class="liga-ai-compose" id="liga-ai-form"><input id="liga-ai-input" maxlength="1000" autocomplete="off" placeholder="Savolingizni yozing…" aria-label="Savolingiz"><button class="liga-ai-send" id="liga-ai-send" type="submit" aria-label="Yuborish">➤</button></form>';
+    document.body.appendChild(panel);
+    panel.querySelector('.liga-ai-close').addEventListener('click',closeLigaAI);
+    panel.querySelector('#liga-ai-form').addEventListener('submit',sendLigaAI);
+  }
+  fab.style.display=allowed?'inline-flex':'none';
+  if(!allowed){panel.style.display='none';ligaAIOpen=false;}
+  else panel.style.display=ligaAIOpen?'flex':'none';
+}
+function renderLigaAIMessages(){
+  const box=document.getElementById('liga-ai-messages');if(!box)return;
+  box.replaceChildren();
+  if(!ligaAIMessages.length){const empty=document.createElement('div');empty.className='liga-ai-msg ai';empty.textContent='Salom! Men Liga AI. Liga qoidalari, reyting, o‘yinlar va statistikalar haqida so‘rashingiz mumkin.';box.appendChild(empty);}
+  ligaAIMessages.slice(-18).forEach(m=>{const el=document.createElement('div');el.className='liga-ai-msg '+(m.role==='user'?'user':m.role==='notice'?'notice':'ai');el.textContent=m.text||'';box.appendChild(el);});
+  box.scrollTop=box.scrollHeight;
+}
+function setLigaAIQuota(text){const el=document.getElementById('liga-ai-quota');if(el)el.textContent=text;}
+function closeLigaAI(){ligaAIOpen=false;ensureLigaAI();}
+async function ligaAIRequest(payload){
+  const response=await fetch(LIGA_AI_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...payload,initData:tg&&tg.initData?tg.initData:''}),cache:'no-store'});
+  let data={};try{data=await response.json();}catch(e){}
+  if(!response.ok&&!data.message)throw new Error('Server bilan aloqa xatosi ('+response.status+').');
+  return data;
+}
+async function openLigaAI(){
+  ligaAIOpen=true;ligaAILimitReached=false;ensureLigaAI();renderLigaAIMessages();
+  const input=document.getElementById('liga-ai-input');if(input)input.focus();
+  if(!tg||!tg.initData){ligaAIMessages=[{role:'notice',text:'Liga AI’dan foydalanish uchun Mini App’ni Telegram ichidan oching.'}];renderLigaAIMessages();return;}
+  try{
+    const data=await ligaAIRequest({action:'history'});
+    if(Array.isArray(data.history))ligaAIMessages=data.history;
+    if(data.limitReached){ligaAILimitReached=true;ligaAIMessages.push({role:'notice',text:data.message||'Bugungi bepul limit tugadi. Ertaga yana suhbatlashamiz!'});}
+    if(data.remaining!=null)setLigaAIQuota('Bugun '+data.remaining+' ta savol qoldi');
+    else if(data.limit)setLigaAIQuota('Kunlik bepul limit: '+data.limit+' ta');
+    if(data.message&&!data.history)ligaAIMessages.push({role:'notice',text:data.message});
+    renderLigaAIMessages();
+  }catch(e){ligaAIMessages.push({role:'notice',text:e.message||'AI bilan bog‘lanib bo‘lmadi.'});renderLigaAIMessages();}
+}
+async function sendLigaAI(event){
+  event.preventDefault();if(ligaAIBusy||ligaAILimitReached)return;
+  const input=document.getElementById('liga-ai-input'),send=document.getElementById('liga-ai-send');
+  const question=String(input&&input.value||'').trim();if(!question)return;
+  ligaAIMessages.push({role:'user',text:question});input.value='';ligaAIBusy=true;input.disabled=true;send.disabled=true;renderLigaAIMessages();setLigaAIQuota('Javob tayyorlanmoqda…');
+  try{
+    const data=await ligaAIRequest({action:'chat',text:question});
+    if(data.limitReached||data.providerLimit){ligaAILimitReached=!!data.limitReached;ligaAIMessages.push({role:'notice',text:data.message||'Bepul AI limiti tugadi. Limit yangilangach yana suhbatlashamiz.'});if(data.remaining!=null)setLigaAIQuota('Bugungi limit tugadi');}
+    else if(data.reply){ligaAIMessages.push({role:'assistant',text:data.reply});if(Array.isArray(data.history))ligaAIMessages=data.history;if(data.remaining!=null)setLigaAIQuota('Bugun '+data.remaining+' ta savol qoldi');}
+    else if(data.message)ligaAIMessages.push({role:'notice',text:data.message});
+  }catch(e){ligaAIMessages.push({role:'notice',text:e.message||'Hozircha javob olish imkoni bo‘lmadi. Keyinroq urinib ko‘ring.'});}
+  finally{ligaAIBusy=false;input.disabled=ligaAILimitReached;send.disabled=ligaAILimitReached;renderLigaAIMessages();if(!ligaAILimitReached)input.focus();}
+}
+
 function render() {
+  ensureLigaAI();
   const operatorBtn = document.getElementById('header-operator');
   if (operatorBtn) operatorBtn.style.display = showLogin && !gate && !adminGate ? 'grid' : 'none';
   if (!dataReady) {
