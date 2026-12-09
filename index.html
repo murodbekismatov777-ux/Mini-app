@@ -736,11 +736,13 @@ nav button.on{transform:translateY(-2px)}
 :root[data-theme="neon"] .match .p.l{color:#ff829d;text-shadow:0 0 5px #ff829daa,0 0 13px #ff829d66}
 :root[data-theme="neon"] .match .p.d{color:#ffd66e;text-shadow:0 0 5px #ffd66eaa,0 0 13px #ffd66e66}
 
-/* Subtle chess-piece markers in neon theme */
-.player-mark{display:inline-block;margin:0 3px;font-size:1em;line-height:1;vertical-align:baseline;transition:filter .2s ease}
-:root[data-theme="neon"] .player-mark{font-size:1.08em}
-:root[data-theme="neon"] .player-mark.mark-a{color:#72e6b0;text-shadow:0 0 5px #72e6b055}
-:root[data-theme="neon"] .player-mark.mark-b{color:#70dff0;text-shadow:0 0 5px #70dff055}
+:root[data-theme="neon"] .player-sticker path,:root[data-theme="neon"] .avatar-choice svg path,:root[data-theme="neon"] .avatar-current svg path{fill:#54eaff12!important;stroke:#65eaff!important;filter:drop-shadow(0 0 2px #54eaff55)}
+:root[data-theme="neon"] .player-sticker text,:root[data-theme="neon"] .avatar-choice svg text,:root[data-theme="neon"] .avatar-current svg text{fill:#b8f8ff!important;filter:drop-shadow(0 0 3px #54eaff88)}
+:root[data-theme="neon"] .avatar-choice{background:#0b2032;border-color:#28516a;color:#dffaff;transition:border-color .2s,background .2s,box-shadow .2s,transform .2s}
+:root[data-theme="neon"] .avatar-choice:hover{border-color:#54eaff99;background:#103047;box-shadow:0 0 10px #54eaff20}
+:root[data-theme="neon"] .avatar-choice.selected{border-color:#54eaff;background:#54eaff12;box-shadow:inset 0 0 0 1px #54eaff44,0 0 12px #54eaff22}
+:root[data-theme="neon"] .avatar-current{background:#0b2032;border-color:#54eaff77;box-shadow:0 0 12px #54eaff20}
+
 </style>
 </head>
 <body>
@@ -1712,7 +1714,7 @@ function vTable() {
 function matchHTML(m, isFinal) {
   const st = matchState(m);
   const res = m.r === 'a' ? '1 : 0' : m.r === 'b' ? '0 : 1' : m.r === 'd' ? '½ : ½' : 'vs';
-  let h = `<div class="card" style="${isFinal ? 'border-color:var(--gold);background:#f0bd4a0a' : ''}"><div class="match"><span class="p ${m.r==='a'?'w':m.r==='b'?'l':m.r==='d'?'d':''}"><span class="player-mark mark-a">♙</span> ${nm(m.a)}</span><span class="vs ${m.r?'res':''}">${res}</span><span class="p r ${m.r==='b'?'w':m.r==='a'?'l':m.r==='d'?'d':''}">${nm(m.b)} <span class="player-mark mark-b">♟</span></span></div>`;
+  let h = `<div class="card" style="${isFinal ? 'border-color:var(--gold);background:#f0bd4a0a' : ''}"><div class="match"><span class="p ${m.r==='a'?'w':m.r==='b'?'l':m.r==='d'?'d':''}">⚪ ${nm(m.a)}</span><span class="vs ${m.r?'res':''}">${res}</span><span class="p r ${m.r==='b'?'w':m.r==='a'?'l':m.r==='d'?'d':''}">${nm(m.b)} ⚫</span></div>`;
   if (m.f) h += `<div style="margin-top:8px"><span class="tag f">do'stona, jadvalga kirmaydi</span></div>`;
   const viewer = me();
   if (!isFinal && viewer && isRevengeMatch(m, viewer.id)) {
