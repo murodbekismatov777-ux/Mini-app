@@ -312,6 +312,7 @@ nav button.on{transform:translateY(-2px)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
 /* Player profile: compact, modern layout */
+.player-link{display:inline-flex;align-items:center;gap:4px;cursor:pointer;color:inherit;text-decoration:none;border-radius:6px;transition:opacity .18s,transform .18s}.player-link:hover{opacity:.86;transform:translateY(-1px)}.player-link:focus-visible{outline:2px solid var(--gold);outline-offset:3px}.profile-edit-card h3{margin:0 0 10px}.profile-edit-card label{display:block;font-size:12px;color:var(--mute);margin:8px 0 5px}.profile-edit-card .avatar-options{margin-top:9px}.profile-stats-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;text-align:center}.profile-stats-grid span{display:flex;flex-direction:column;gap:3px}.profile-stats-grid b{font-size:20px}.profile-stats-grid small{font-size:10px;color:var(--mute)}.profile-history-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}.profile-history-row:last-child{border:0}
 .profile-page{display:flex;flex-direction:column;gap:8px}
 .profile-page>.card{padding:10px 11px;margin:0;border-radius:11px}
 .profile-page>h2{font-size:14px;margin:7px 2px 0;letter-spacing:-.15px}
@@ -1146,7 +1147,9 @@ function navSticker(key){
  };
  return '<svg class="nav-sticker" viewBox="0 0 48 48" aria-hidden="true">'+(p[key]||p.table)+'</svg>';
 }
-const nm = id => { const p=P(id); return p ? avatarArt(p.avatar)+' '+esc(p.name) : '—'; };
+function openPlayerProfile(playerId) { if (!P(playerId)) return; profileReturnTab=tab; selectedProfilePlayerId=playerId; render(); }
+let selectedProfilePlayerId=null, profileReturnTab='table';
+const nm = id => { const p=P(id); if(!p)return '—'; const safe=String(id).replace(/\\/g,'\\\\').replace(/'/g,"\\'"); return '<span class="player-link" role="link" tabindex="0" onclick="openPlayerProfile(\\''+safe+'\\')">'+avatarArt(p.avatar)+' '+esc(p.name)+'</span>'; };
 const short = (id, n = 9) => { const p = P(id); return p ? esc([...p.name].slice(0, n).join('')) : '—'; };
 const shuffle = a => { a = a.slice(); for (let i = a.length-1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; };
 const isRealAdmin = () => MY_TG === String(ADMIN_TG_ID);
@@ -1252,9 +1255,7 @@ function championAvatar(id, cls='champion-avatar') {
   const p=P(id); if(!p) return '';
   return '<span class="'+cls+'"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5 54 14v18c0 13-8 21-22 27C18 53 10 45 10 32V14Z" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="1.6"/><path d="m17 23 8 7 7-13 7 13 8-7-3 18H20Z" fill="currentColor"/><circle cx="17" cy="20" r="3" fill="currentColor"/><circle cx="32" cy="13" r="3" fill="currentColor"/><circle cx="47" cy="20" r="3" fill="currentColor"/><path d="M22 45h20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>';
 }
-function championName(id) {
-  return (P(id) ? esc(P(id).name) : '—') + (isCurrentChampion(id) ? ' <span class="champion-title">♛ TOJ EGASI</span>' : '');
-}
+function championName(id) { const p=P(id); if(!p)return '—'; const safe=String(id).replace(/\\/g,'\\\\').replace(/'/g,"\\'"); return '<span class="player-link" role="link" tabindex="0" onclick="openPlayerProfile(\\''+safe+'\\')">'+esc(p.name)+'</span>'+(isCurrentChampion(id)?' <span class="champion-title">♛ TOJ EGASI</span>':''); }
 function championMark(id) {
   return isCurrentChampion(id) ? ' <span class="champion-inline">♛</span>' : '';
 }
@@ -1792,7 +1793,7 @@ function featurePlayerRank(playerId) {
   return { rows, index: rows.findIndex(x => x.id === playerId), row: rows.find(x => x.id === playerId) };
 }
 let selectedRankPlayerId = null;
-function openRankPlayer(playerId) { selectedRankPlayerId = playerId; render(); }
+function openRankPlayer(playerId) { openPlayerProfile(playerId); }
 function renderPlayerCard(playerId) {
   const p = P(playerId); if (!p) return '';
   const stats = playerStats(playerId), total = stats.wins + stats.draws + stats.losses;
@@ -1801,6 +1802,9 @@ function renderPlayerCard(playerId) {
   const accent = isCurrentChampion(playerId) ? 'legend-card-champion' : 'legend-card-player';
   return `<article class="legend-card ${accent}"><div class="legend-card-top"><span class="feature-kicker">SHAXMAT LIGA · PLAYER CARD</span><span class="legend-card-rank">${pos>=0?'#'+(pos+1):'—'}</span></div><div class="legend-card-body"><div class="legend-avatar">${isCurrentChampion(playerId)?championAvatar(playerId):avatarArt(AVATAR_IDS.includes(p.avatar)?p.avatar:'knight','')}</div><div class="legend-identity"><b>${esc(p.name)}</b><span>${title}</span><small>${isCurrentChampion(playerId)?'Amaldagi chempion':crowns(playerId)+' ta chempionlik'}</small></div></div><div class="legend-card-stats"><span><b>${stats.wins}</b><small>G‘alaba</small></span><span><b>${total ? Math.round(stats.wins/total*100) : 0}%</b><small>Win rate</small></span><span><b>${stats.maxStreak}</b><small>Eng uzun seriya</small></span><span><b>${total}</b><small>Partiya</small></span></div><div class="legend-card-footer">${stats.badges.slice(0,3).map(b=>'<span>'+b.i+' '+esc(b.t)+'</span>').join('') || '<span>♟ Liga yo‘li endi boshlanmoqda</span>'}</div></article>`;
 }
+async function savePlayerName() { const id=selectedProfilePlayerId, owner=me(); if(!owner||String(owner.id)!==String(id)) return alert('Faqat o‘z ismingizni o‘zgartira olasiz.'); const el=document.getElementById('profile-name-input'); const name=(el?.value||'').trim().replace(/\\s+/g,' '); if(name.length<2||name.length>24) return alert('Ism 2 dan 24 tagacha belgidan iborat bo‘lsin.'); if(S.players.some(p=>String(p.id)!==String(id)&&String(p.name||'').trim().toLocaleLowerCase()===name.toLocaleLowerCase())) return alert('Bu ism boshqa o‘yinchida bor. Boshqa ism tanlang.'); await mutate(()=>{const p=P(id);if(!p||String(p.id)!==String(me()?.id))return false;p.name=name;}); }
+function closePlayerProfile(){selectedProfilePlayerId=null;tab=profileReturnTab||'table';render();}
+function renderPlayerProfile(id){ const p=P(id); if(!p)return ''; const owner=me(), own=!!owner&&String(owner.id)===String(id), st=playerStats(id), total=st.wins+st.draws+st.losses, rank=featurePlayerRank(id).index, av=AVATAR_IDS.includes(p.avatar)?p.avatar:'knight'; let edit=''; if(own){ edit='<section class="card profile-edit-card"><h3>Profil sozlamalari</h3><label for="profile-name-input">Ismingiz</label><input id="profile-name-input" maxlength="24" value="'+esc(p.name)+'" placeholder="Ismingiz"><button class="bt" style="width:100%;margin-top:8px" onclick="savePlayerName()">Ismni saqlash</button><div style="height:1px;background:var(--line);margin:14px 0"></div><b>Avatarni tanlang</b><input type="hidden" id="av" value="'+av+'"><div class="avatar-options">'+AVATAR_IDS.map((a,i)=>'<button type="button" class="avatar-choice '+(av===a?'selected':'')+'" aria-label="Belgi '+(i+1)+'" onclick="chooseAvatar(\''+a+'\',this)">'+avatarArt(a,'')+'</button>').join('')+'</div><button class="bt g avatar-save" onclick="saveAvatar()">Avatarni saqlash</button></section>'; } const games=playedMatches().filter(m=>String(m.a)===String(id)||String(m.b)===String(id)).slice(-8).reverse(); const hist=games.length?'<section class="card"><h3>So‘nggi uchrashuvlar</h3>'+games.map(m=>{const opp=String(m.a)===String(id)?m.b:m.a;const result=m.r==='d'?'Durang':(((m.r==='a')===(String(m.a)===String(id)))?'G‘alaba':'Mag‘lubiyat');return '<div class="profile-history-row"><span>'+nm(opp)+'</span><b>'+result+'</b></div>';}).join('')+'</section>':''; return '<div class="profile-page"><button class="bt g back-btn" onclick="closePlayerProfile()">‹ Orqaga</button>'+renderPlayerCard(id)+'<section class="card"><div class="profile-stats-grid"><span><b>'+(rank>=0?'#'+(rank+1):'—')+'</b><small>O‘rni</small></span><span><b>'+st.wins+'</b><small>G‘alaba</small></span><span><b>'+st.draws+'</b><small>Durang</small></span><span><b>'+st.losses+'</b><small>Mag‘lubiyat</small></span><span><b>'+total+'</b><small>Jami o‘yin</small></span><span><b>'+(total?Math.round(st.wins/total*100):0)+'%</b><small>G‘alaba foizi</small></span></div></section>'+hist+edit+'</div>'; }
 function renderLegendaryCards() {
   const sorted = S.players.slice().sort((a,b) => crowns(b.id)-crowns(a.id) || playerStats(b.id).wins-playerStats(a.id).wins);
   return '<h2>🌟 Afsonaviy o‘yinchi kartalari</h2><div class="legend-grid">'+sorted.map(p=>renderPlayerCard(p.id)).join('')+'</div>';
@@ -1846,7 +1850,7 @@ function vTable() {
     const previous = lastStandingsRanks && lastStandingsRanks[r.id];
     const movement = previous == null ? '' : i < previous ? ' rank-up' : i > previous ? ' rank-down' : '';
     const safeId = String(r.id).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-    h += `<tr class="${mine && mine.id === r.id ? 'me' : ''}${movement}${isCurrentChampion(r.id)?' champion-row':''}" data-player-rank="${r.id}" onclick="openRankPlayer('${safeId}')" style="cursor:pointer" title="O‘yinchi profilini ko‘rish"><td class="pos"><span class="rank-number">${i+1}</span>${movement ? '<span class="rank-arrow" aria-hidden="true">'+(i<previous?'↑':'↓')+'</span>' : ''}</td><td class="n">${isCurrentChampion(r.id)?championAvatar(r.id,'champion-avatar champion-avatar-small'):avatarArt(P(r.id).avatar)} ${championName(r.id)}${sb}${championMark(r.id)}</td><td>${r.o}</td><td>${r.g}</td><td>${r.d}</td><td>${r.m}</td><td class="pts">${fmt(r.pts)}</td></tr>`;
+    h += `<tr class="${mine && mine.id === r.id ? 'me' : ''}${movement}${isCurrentChampion(r.id)?' champion-row':''}" data-player-rank="${r.id}" onclick="openPlayerProfile('${safeId}')" style="cursor:pointer" title="O‘yinchi profilini ko‘rish"><td class="pos"><span class="rank-number">${i+1}</span>${movement ? '<span class="rank-arrow" aria-hidden="true">'+(i<previous?'↑':'↓')+'</span>' : ''}</td><td class="n">${isCurrentChampion(r.id)?championAvatar(r.id,'champion-avatar champion-avatar-small'):avatarArt(P(r.id).avatar)} ${championName(r.id)}${sb}${championMark(r.id)}</td><td>${r.o}</td><td>${r.g}</td><td>${r.d}</td><td>${r.m}</td><td class="pts">${fmt(r.pts)}</td></tr>`;
   });
   lastStandingsRanks = Object.fromEntries(rows.map((r,i)=>[r.id,i]));
   if (w.holder && P(w.holder)) {
@@ -1867,8 +1871,6 @@ function vTable() {
     }
   }
   if (w.done) h += `<div class="card hero" style="margin-top:12px;border-color:var(--gold)"><div>${championAvatar(w.champion)}</div><div>${w.n}-hafta chempioni</div><div class="big">${championName(w.champion)}</div></div>`;
-  const selectedPlayerId = selectedRankPlayerId && P(selectedRankPlayerId) ? selectedRankPlayerId : (mine && mine.id);
-  if (selectedPlayerId) h += '<div class="rank-player-detail" id="rank-player-detail"><div class="feature-head"><div><span class="feature-kicker">PLAYER PROFILE</span><h2>♟ O‘yinchi tafsilotlari</h2></div><button class="bt g s" type="button" onclick="selectedRankPlayerId=null;render()">Yopish</button></div>' + renderPlayerCard(selectedPlayerId) + '</div>';
   h += renderRevengeReminder(mine && mine.id) + renderLiveArena();
   return h;
 }
@@ -1995,7 +1997,7 @@ function vCabinet() {
     if (ex) {
       h += `<div class="predict-box"><h3>🔮 Bashoratingiz qabul qilindi</h3><div style="font-weight:800;font-size:18px;margin:10px 0">${nm(ex)}</div><div class="mute">🔒 Bashorat haftaning yakunigacha o'zgartirilmaydi.</div></div>`;
     } else {
-      h += `<div class="predict-box"><h3>🔮 Hafta chempioni?</h3><select id="pred"><option value="">Tanlang...</option>${standings().filter(x => x.id !== mine.id).map(x => `<option value="${x.id}">${nm(x.id)}</option>`).join('')}</select><button class="bt" style="width:100%;background:#fff;color:#2575fc" onclick="submitPrediction()">Bashorat qilish</button><div class="mute" style="margin-top:8px">Diqqat: bashorat bir marta beriladi va hafta oxirigacha o'zgarmaydi.</div></div>`;
+      h += `<div class="predict-box"><h3>🔮 Hafta chempioni?</h3><select id="pred"><option value="">Tanlang...</option>${standings().filter(x => x.id !== mine.id).map(x => `<option value="${x.id}">${esc(P(x.id)?.name||'O‘yinchi')}</option>`).join('')}</select><button class="bt" style="width:100%;background:#fff;color:#2575fc" onclick="submitPrediction()">Bashorat qilish</button><div class="mute" style="margin-top:8px">Diqqat: bashorat bir marta beriladi va hafta oxirigacha o'zgarmaydi.</div></div>`;
     }
   }
   if (w) {
@@ -2360,10 +2362,8 @@ function render() {
     return;
   }
   const currentPlayer = !isRealAdmin() ? me() : null;
-  if (currentPlayer && needsMandatoryPrediction(currentPlayer)) {
-    renderMandatoryPrediction(currentPlayer);
-    return;
-  }
+  if (currentPlayer && needsMandatoryPrediction(currentPlayer)) { renderMandatoryPrediction(currentPlayer); return; }
+  if (selectedProfilePlayerId && P(selectedProfilePlayerId)) { $('#sub').textContent='O‘yinchi profili'; $('#nav').innerHTML=''; $('#app').innerHTML=renderPlayerProfile(selectedProfilePlayerId); return; }
   $('#sub').textContent = S.week ? S.week.n + '-hafta' + (S.week.done ? ' · yakunlangan' : '') : 'Haftalik turnir';
   if (!isRealAdmin() && me()) {
     try { localStorage.setItem(playerTabKey, tab); } catch (e) {}
