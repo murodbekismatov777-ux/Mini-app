@@ -844,6 +844,10 @@ nav button .nav-badge{top:-5px;right:-7px}
 @media(max-width:390px){nav{gap:3px;padding-left:6px;padding-right:6px}nav button{flex-basis:57px;min-height:54px;font-size:9px}}
 @media(prefers-reduced-motion:reduce){nav button,.nav-sticker,.app-feedback-toast,.app-feedback-icon{animation:none!important;transition:none!important}}
 
+
+/* Prevent full-page/card entrance effects from replaying on every Firestore refresh or save. */
+#app{animation:none!important;opacity:1!important;transform:none!important}
+#app>.card,#app>.feed-card,#app>h2,#app>.empty,#app .feature-panel{animation:none!important;opacity:1}
 </style>
 </head>
 <body>
