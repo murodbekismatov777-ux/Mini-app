@@ -1149,7 +1149,7 @@ function navSticker(key){
 }
 function openPlayerProfile(playerId) { if (!P(playerId)) return; profileReturnTab=tab; selectedProfilePlayerId=playerId; render(); }
 let selectedProfilePlayerId=null, profileReturnTab='table';
-const nm = id => { const p=P(id); if(!p)return '—'; const safe=String(id).replace(/\\/g,'\\\\').replace(/'/g,"\\'"); return '<span class="player-link" role="link" tabindex="0" onclick="openPlayerProfile(\\''+safe+'\\')">'+avatarArt(p.avatar)+' '+esc(p.name)+'</span>'; };
+const nm = id => { const p=P(id); if(!p)return '—'; const safe=String(id).replace(/"/g,'&quot;'); return '<span class="player-link" role="link" tabindex="0" onclick="openPlayerProfile(&quot;'+safe+'&quot;)">'+avatarArt(p.avatar)+' '+esc(p.name)+'</span>'; };
 const short = (id, n = 9) => { const p = P(id); return p ? esc([...p.name].slice(0, n).join('')) : '—'; };
 const shuffle = a => { a = a.slice(); for (let i = a.length-1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; };
 const isRealAdmin = () => MY_TG === String(ADMIN_TG_ID);
@@ -1255,14 +1255,14 @@ function championAvatar(id, cls='champion-avatar') {
   const p=P(id); if(!p) return '';
   return '<span class="'+cls+'"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5 54 14v18c0 13-8 21-22 27C18 53 10 45 10 32V14Z" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="1.6"/><path d="m17 23 8 7 7-13 7 13 8-7-3 18H20Z" fill="currentColor"/><circle cx="17" cy="20" r="3" fill="currentColor"/><circle cx="32" cy="13" r="3" fill="currentColor"/><circle cx="47" cy="20" r="3" fill="currentColor"/><path d="M22 45h20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>';
 }
-function championName(id) { const p=P(id); if(!p)return '—'; const safe=String(id).replace(/\\/g,'\\\\').replace(/'/g,"\\'"); return '<span class="player-link" role="link" tabindex="0" onclick="openPlayerProfile(\\''+safe+'\\')">'+esc(p.name)+'</span>'+(isCurrentChampion(id)?' <span class="champion-title">♛ TOJ EGASI</span>':''); }
+function championName(id) { const p=P(id); if(!p)return '—'; const safe=String(id).replace(/"/g,'&quot;'); return '<span class="player-link" role="link" tabindex="0" onclick="openPlayerProfile(&quot;'+safe+'&quot;)">'+esc(p.name)+'</span>'+(isCurrentChampion(id)?' <span class="champion-title">♛ TOJ EGASI</span>':''); }
 function championMark(id) {
   return isCurrentChampion(id) ? ' <span class="champion-inline">♛</span>' : '';
 }
 function renderChampionHome() {
   const id=activeChampionId(), p=P(id);
   if(!p) return '';
-  return '<section class="champion-home-card" aria-label="Amaldagi toj egasi"><div class="champion-home-avatar">'+championAvatar(id)+'</div><div class="champion-home-copy"><small>AMALDAGI CHEMPION</small><b>'+esc(p.name)+'</b><span>♛ TOJ EGASI</span></div><i aria-hidden="true">♛</i></section>';
+  return '<section class="champion-home-card" aria-label="Amaldagi toj egasi" role="link" tabindex="0" onclick="openPlayerProfile(&quot;'+String(id).replace(/"/g,'&quot;')+'&quot;)"><div class="champion-home-avatar">'+championAvatar(id)+'</div><div class="champion-home-copy"><small>AMALDAGI CHEMPION</small><b>'+esc(p.name)+'</b><span>♛ TOJ EGASI</span></div><i aria-hidden="true">♛</i></section>';
 }
 
 
