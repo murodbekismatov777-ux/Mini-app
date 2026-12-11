@@ -1791,32 +1791,6 @@ function featurePlayerRank(playerId) {
   const rows = standings();
   return { rows, index: rows.findIndex(x => x.id === playerId), row: rows.find(x => x.id === playerId) };
 }
-function renderPressureCard(playerId) {
-  const rows = standings(), who = playerId || (rows[0] && rows[0].id);
-  if (!who || !rows.length || !S.week) return '';
-  const idx = rows.findIndex(x => x.id === who), row = rows[idx];
-  if (!row) return '';
-  const above = idx > 0 ? rows[idx-1] : null;
-  const gap = above ? Math.max(0, above.pts-row.pts) : 0;
-  const remaining = (S.week.matches || []).filter(m => !m.f && !m.r && (m.a === who || m.b === who));
-  const next = remaining[0];
-  const nextId = next ? (next.a === who ? next.b : next.a) : null;
-  const nextRank = nextId ? rows.findIndex(x => x.id === nextId) : -1;
-  let score = idx === 0 ? 38 : idx === 1 ? 62 : idx === 2 ? 50 : 34;
-  if (above && gap <= 0.5) score += 22;
-  else if (above && gap <= 1.5) score += 15;
-  else if (above && gap <= 3) score += 8;
-  if (remaining.length >= 4) score += 9;
-  else if (remaining.length >= 2) score += 5;
-  if (nextRank >= 0 && nextRank <= 1) score += 8;
-  if (!remaining.length) score -= 12;
-  score = Math.max(12, Math.min(96, score));
-  const level = score >= 75 ? 'Yuqori bosim' : score >= 52 ? 'O‘rtacha bosim' : 'Barqaror holat';
-  const detail = idx === 0 ? 'Jadval peshqadami — o‘rinni saqlash muhim.' :
-    above ? (gap === 0 ? 'Yuqoridagi o‘yinchi bilan ochko teng.' : 'Yuqoridagi o‘ringa farq: ' + fmt(gap) + ' ochko.') :
-    'Jadvaldagi holat barqaror.';
-  return `<section class="feature-panel pressure-panel"><div class="feature-head"><div><span class="feature-kicker">CHAMPIONSHIP METER</span><h2>⚡ Jonli bosim</h2></div><span class="feature-pill">${idx+1}-o‘rin</span></div><div class="pressure-main"><strong>${score}</strong><span>/100</span><b>${level}</b></div><div class="pressure-track"><i style="width:${score}%"></i></div><p>${esc(detail)}</p><div class="feature-stats"><span><b>${fmt(row.pts)}</b><small>Joriy ochko</small></span><span><b>${remaining.length}</b><small>Qolgan o‘yin</small></span><span><b>${above ? fmt(gap) : '—'}</b><small>Farq</small></span></div>${next ? '<div class="feature-note">Keyingi raqib: <b>'+nm(nextId)+'</b>'+(nextRank>=0?' · '+(nextRank+1)+'-o‘rin':'')+'</div>' : '<div class="feature-note">Sizning liga uchrashuvlaringiz yakunlangan.</div>'}<small class="feature-foot">Ko‘rsatkich jadval holatidan hisoblanadi; ochko, natija va final qoidalariga ta’sir qilmaydi.</small></section>`;
-}
 let selectedRankPlayerId = null;
 function openRankPlayer(playerId) { selectedRankPlayerId = playerId; render(); }
 function renderPlayerCard(playerId) {
@@ -1872,7 +1846,7 @@ function vTable() {
     const previous = lastStandingsRanks && lastStandingsRanks[r.id];
     const movement = previous == null ? '' : i < previous ? ' rank-up' : i > previous ? ' rank-down' : '';
     const safeId = String(r.id).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-    h += `<tr class="${mine && mine.id === r.id ? 'me' : ''}${movement}${isCurrentChampion(r.id)?' champion-row':''}" data-player-rank="${r.id}" onclick="openRankPlayer('${safeId}')" style="cursor:pointer" title="O‘yinchi kartasi va jonli bosimni ko‘rish"><td class="pos"><span class="rank-number">${i+1}</span>${movement ? '<span class="rank-arrow" aria-hidden="true">'+(i<previous?'↑':'↓')+'</span>' : ''}</td><td class="n">${isCurrentChampion(r.id)?championAvatar(r.id,'champion-avatar champion-avatar-small'):avatarArt(P(r.id).avatar)} ${championName(r.id)}${sb}${championMark(r.id)}</td><td>${r.o}</td><td>${r.g}</td><td>${r.d}</td><td>${r.m}</td><td class="pts">${fmt(r.pts)}</td></tr>`;
+    h += `<tr class="${mine && mine.id === r.id ? 'me' : ''}${movement}${isCurrentChampion(r.id)?' champion-row':''}" data-player-rank="${r.id}" onclick="openRankPlayer('${safeId}')" style="cursor:pointer" title="O‘yinchi profilini ko‘rish"><td class="pos"><span class="rank-number">${i+1}</span>${movement ? '<span class="rank-arrow" aria-hidden="true">'+(i<previous?'↑':'↓')+'</span>' : ''}</td><td class="n">${isCurrentChampion(r.id)?championAvatar(r.id,'champion-avatar champion-avatar-small'):avatarArt(P(r.id).avatar)} ${championName(r.id)}${sb}${championMark(r.id)}</td><td>${r.o}</td><td>${r.g}</td><td>${r.d}</td><td>${r.m}</td><td class="pts">${fmt(r.pts)}</td></tr>`;
   });
   lastStandingsRanks = Object.fromEntries(rows.map((r,i)=>[r.id,i]));
   if (w.holder && P(w.holder)) {
@@ -1894,7 +1868,7 @@ function vTable() {
   }
   if (w.done) h += `<div class="card hero" style="margin-top:12px;border-color:var(--gold)"><div>${championAvatar(w.champion)}</div><div>${w.n}-hafta chempioni</div><div class="big">${championName(w.champion)}</div></div>`;
   const selectedPlayerId = selectedRankPlayerId && P(selectedRankPlayerId) ? selectedRankPlayerId : (mine && mine.id);
-  if (selectedPlayerId) h += '<div class="rank-player-detail" id="rank-player-detail"><div class="feature-head"><div><span class="feature-kicker">PLAYER PROFILE</span><h2>♟ O‘yinchi tafsilotlari</h2></div><button class="bt g s" type="button" onclick="selectedRankPlayerId=null;render()">Yopish</button></div>' + renderPlayerCard(selectedPlayerId) + renderPressureCard(selectedPlayerId) + '</div>';
+  if (selectedPlayerId) h += '<div class="rank-player-detail" id="rank-player-detail"><div class="feature-head"><div><span class="feature-kicker">PLAYER PROFILE</span><h2>♟ O‘yinchi tafsilotlari</h2></div><button class="bt g s" type="button" onclick="selectedRankPlayerId=null;render()">Yopish</button></div>' + renderPlayerCard(selectedPlayerId) + '</div>';
   h += renderRevengeReminder(mine && mine.id) + renderLiveArena();
   return h;
 }
