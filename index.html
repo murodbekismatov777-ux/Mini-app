@@ -848,6 +848,11 @@ nav button .nav-badge{top:-5px;right:-7px}
 /* Prevent full-page/card entrance effects from replaying on every Firestore refresh or save. */
 #app{animation:none!important;opacity:1!important;transform:none!important}
 #app>.card,#app>.feed-card,#app>h2,#app>.empty,#app .feature-panel{animation:none!important;opacity:1}
+
+/* Intentional, subtle transition only when navigating between sections. */
+#app.section-switch-in{animation:sectionSwitchIn .34s cubic-bezier(.22,.72,.22,1) both!important}
+@keyframes sectionSwitchIn{from{opacity:.82;transform:translate3d(0,9px,0) scale(.996);filter:blur(1.5px)}to{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}}
+@media(prefers-reduced-motion:reduce){#app.section-switch-in{animation:none!important}}
 </style>
 </head>
 <body>
@@ -2313,6 +2318,7 @@ function pageBack() {
   render();
 }
 
+let lastMotionTab = null;
 function render() {
   const operatorBtn = document.getElementById('header-operator');
   if (operatorBtn) operatorBtn.style.display = showLogin && !gate && !adminGate ? 'grid' : 'none';
@@ -2357,6 +2363,15 @@ function render() {
   const weekPct = weekTotal ? Math.round(weekDone / weekTotal * 100) : 0;
   const quickActions = !canAdmin ? '<div class="toolbar-actions"><button type="button" class="toolbar-chip" onclick="openQuickInfo(\'rules\')"><span class="chip-icon">📖</span>Qoidalar</button><button type="button" class="toolbar-chip" onclick="openQuickInfo(\'achievements\')"><span class="chip-icon">🏅</span>Yutuqlar</button><button type="button" class="toolbar-chip progress-chip" onclick="openWeekProgress()"><span class="chip-icon">♛</span>' + weekDone + '/' + weekTotal + '</button><button type="button" class="toolbar-chip" onclick="openQuickInfo(\'about\')"><span class="chip-icon">ℹ️</span>Biz haqimizda</button></div>' : '';
   $('#app').innerHTML = '<div class="page-toolbar' + (tab === 'table' ? ' home-toolbar' : '') + '"><button type="button" class="bt g back-btn" onclick="pageBack()" aria-label="' + backLabel + '"><span class="back-arrow" aria-hidden="true">‹</span><span>' + backLabel + '</span></button>' + quickActions + '</div>' + pageBody;
+  const appRoot = $('#app');
+  const sectionChanged = lastMotionTab !== null && lastMotionTab !== tab;
+  lastMotionTab = tab;
+  appRoot.classList.remove('section-switch-in');
+  if (sectionChanged && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    void appRoot.offsetWidth;
+    appRoot.classList.add('section-switch-in');
+    appRoot.addEventListener('animationend', () => appRoot.classList.remove('section-switch-in'), { once: true });
+  }
   if (tab === 'admin-system') setTimeout(checkSystemStatus, 80);
   if (tab === 'table' && S.week && S.week.done && confettiWeek !== S.week.n) { confettiWeek = S.week.n; confetti(); }
 }
