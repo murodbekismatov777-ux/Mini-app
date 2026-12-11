@@ -1300,13 +1300,21 @@ function finishWeek() {
   if (!isRealAdmin() || !adminMode) return alert("Bu amal faqat admin uchun.");
   mutate(() => {
     const w = S.week; if (!w || w.done) return false;
-    if (!w.final || !['a','b'].includes(w.final.r)) throw new Error("Haftani yopish uchun final g'olibi aniqlanishi shart.");
-    if (w.matches.some(m => !m.f && !m.r)) throw new Error("Barcha 8 o'yinchining rasmiy uchrashuvlari yakunlanishi kerak.");
-    const winnerId = w.final.r === 'a' ? w.final.a : w.final.b;
-    if (!S.players.some(p => p.id === winnerId)) throw new Error("Final g'olibi topilmadi.");
+    if (w.matches.some(m => !m.f && !m.r)) throw new Error("Barcha 28 ta liga uchrashuvi yakunlanishi kerak.");
+    let winnerId, savedFinal = null;
+    if (Number(w.n) === 1) {
+      const rows = standings();
+      if (!rows.length || !S.players.some(p => p.id === rows[0].id)) throw new Error("Birinchi o‘rin egasi aniqlanmadi.");
+      winnerId = rows[0].id;
+    } else {
+      if (!w.final || !['a','b'].includes(w.final.r)) throw new Error("Haftani yopish uchun final g'olibi aniqlanishi shart.");
+      winnerId = w.final.r === 'a' ? w.final.a : w.final.b;
+      if (!S.players.some(p => p.id === winnerId)) throw new Error("Final g'olibi topilmadi.");
+      savedFinal = JSON.parse(JSON.stringify(w.final));
+    }
     w.done = true; w.champion = winnerId;
     S.history = S.history || [];
-    S.history.push({ n: w.n, champion: winnerId, matches: JSON.parse(JSON.stringify(w.matches)), final: JSON.parse(JSON.stringify(w.final)) });
+    S.history.push({ n: w.n, champion: winnerId, matches: JSON.parse(JSON.stringify(w.matches)), final: savedFinal });
   }).then(ok => { if (ok) { confettiWeek = S.week && S.week.n; confetti(); } });
 }
 function resetAll() {
@@ -1325,7 +1333,7 @@ function maybeStartFinal() {
   if (finalBusy) return; finalBusy = true;
   mutate(() => {
     const w = S.week;
-    if (!w || w.done || w.final) return false;
+    if (!w || Number(w.n) === 1 || w.done || w.final) return false;
     const reg = w.matches.filter(m => !m.f);
     if (!reg.length || !reg.every(m => m.r)) return false;
     const rows = standings(); if (rows.length < 2) return false;
@@ -1699,7 +1707,9 @@ function vTable() {
   }
   h += `</table></div><div class="mute">O: o'yin, G: g'alaba, D: durang, M: mag'lubiyat.</div>`;
   const regularDone = w.matches.some(m => !m.f) && w.matches.filter(m => !m.f).every(m => m.r);
-  if ((w.holder || w.final || regularDone) && rows[0]) {
+  if (Number(w.n) === 1 && regularDone && !w.done && rows[0]) {
+    h += `<div class="card" style="border:1px solid var(--gold);margin-top:16px;text-align:center"><div style="font-size:22px">👑</div><b>Birinchi toj uchun kurash</b><div class="mute" style="margin-top:5px">28 ta liga o‘yini yakunlandi. 1-o‘rin egasi birinchi chempion bo‘ladi. Alohida final yo‘q.</div></div>`;
+  } else if (Number(w.n) > 1 && (w.holder || w.final || regularDone) && rows[0]) {
     if (!w.final && !w.done && regularDone) setTimeout(maybeStartFinal, 0);
     if (!w.final) h += `<div class="card" style="border:2px dashed var(--mute);margin-top:16px;text-align:center"><div class="mute">🏆 Barcha o'yinlar tugagach, final avtomatik boshlanadi.</div></div>`;
     else h += `<h2>🏆 Toj uchun Final</h2>` + matchHTML(w.final, true);
@@ -2009,7 +2019,15 @@ function vAdmin() {
     const disputes=w&&!w.done?w.matches.filter(m=>!m.f&&matchState(m)==='dispute'):[];
     body=panel('Nizolarni hal qilish',disputes.length?disputes.map(m=>`<div class="card"><div class="match"><span class="p">${nm(m.a)}</span><span class="vs">vs</span><span class="p r">${nm(m.b)}</span></div><div class="mute" style="margin:7px 0">${Object.keys(m.votes||{}).map(id=>nm(id)+': '+({win:'yutdim',loss:'yutqazdim',draw:'durang'}[m.votes[id]]||'?')).join(' · ')}</div><div class="btns"><button class="bt g s" onclick="resolveDispute('${m.id}','a')">${short(m.a)} yutdi</button><button class="bt g s" onclick="resolveDispute('${m.id}','d')">Durang</button><button class="bt g s" onclick="resolveDispute('${m.id}','b')">${short(m.b)} yutdi</button></div></div>`).join(''):'<div class="card"><div class="mute">Hozircha hal qilinmagan nizo yo‘q.</div></div>');
   } else if(section==='admin-final'){
-    body=panel('Final va chempion',w&&w.final?card(`<b>${nm(w.final.a)} — ${nm(w.final.b)}</b><div class="mute" style="margin:7px 0">${w.final.r==='a'?'G‘olib: '+nm(w.final.a):w.final.r==='b'?'G‘olib: '+nm(w.final.b):'Final natijasi kutilmoqda'}</div>${w.final.r&&!w.done?'<button class="bt" style="width:100%" onclick="finishWeek()">Haftani yakunlash va chempionni tasdiqlash</button>':''}`):'<div class="card"><div class="mute">Final hali ochilmagan. Barcha rasmiy o‘yinlar tugagach avtomatik ochiladi.</div></div>');
+    if (w && Number(w.n) === 1 && !w.done) {
+      const allDone = w.matches.filter(m => !m.f).length > 0 && w.matches.filter(m => !m.f).every(m => !!m.r);
+      const leader = standings()[0];
+      body=panel('Birinchi toj egasi',card(`<div class="mute">Birinchi haftada alohida final o‘tkazilmaydi. 28 ta liga o‘yini tugagach, jadvalning 1-o‘rin egasi ilk chempion bo‘ladi.</div>${allDone && leader ? '<div style="margin:12px 0;text-align:center"><div style="font-size:24px">👑</div><b>'+nm(leader.id)+'</b><div class="mute">Jadval yetakchisi · '+fmt(leader.pts)+' ball</div></div><button class="bt" style="width:100%" onclick="finishWeek()">1-o‘rin egasini chempion qilish</button>' : '<div class="mute" style="margin-top:10px">Qolgan liga o‘yinlari: '+w.matches.filter(m=>!m.f&&!m.r).length+'</div> '}`));
+    } else if (w && Number(w.n) === 1 && w.done) {
+      body=panel('Birinchi toj egasi',card(`👑 Birinchi chempion: <b>${nm(w.champion)}</b><div class="mute" style="margin-top:6px">Birinchi hafta final o‘tkazilmagan — toj liga jadvalidagi 1-o‘rin egasiga berilgan.</div>`));
+    } else {
+      body=panel('Final va chempion',w&&w.final?card(`<b>${nm(w.final.a)} — ${nm(w.final.b)}</b><div class="mute" style="margin:7px 0">${w.final.r==='a'?'G‘olib: '+nm(w.final.a):w.final.r==='b'?'G‘olib: '+nm(w.final.b):'Final natijasi kutilmoqda'}</div>${w.final.r&&!w.done?'<button class="bt" style="width:100%" onclick="finishWeek()">Haftani yakunlash va chempionni tasdiqlash</button>':''}`):'<div class="card"><div class="mute">Final hali ochilmagan. Barcha rasmiy o‘yinlar tugagach avtomatik ochiladi.</div></div>');
+    }
     if(w&&w.done) body+=card(`Hafta chempioni: <b>${nm(w.champion)}</b><div class="btns"><button class="bt g" onclick="shareSummary()">Haftalik xulosani ulashish</button></div>`);
   } else if(section==='admin-players'){
     body=panel(`O‘yinchilar (${S.players.length}/${MAX_PLAYERS})`,S.players.map(p=>`<div class="card row"><div class="sp">${nm(p.id)}<div class="mute">Kod: <b>${esc(p.code)}</b> ${p.tg?'· ulangan':''}</div></div>${p.tg?`<button class="bt g s" onclick="unlink('${p.id}')">Uzish</button>`:''}<button class="bt r s" onclick="delPlayer('${p.id}')">O‘chirish</button></div>`).join('')+card('<input id="pn" maxlength="24" placeholder="Yangi o‘yinchi ismi"><button class="bt" style="width:100%" onclick="addPlayer()">O‘yinchi qo‘shish</button>'));
@@ -2108,7 +2126,7 @@ function openQuickInfo(kind){
  let title='',body='';
  if(kind==='rules'){
   title='📖 Liga qoidalari';
-  body='<div class="rules-intro">Shaxmat Liga — 8 nafar o‘yinchi qatnashadigan haftalik davra ligasi. Har hafta barcha ishtirokchilar o‘zaro kuch sinashadi.</div><h3 class="rules-subtitle">♟ Liga bosqichi</h3><ul><li>Ligada jami 8 nafar o‘yinchi qatnashadi.</li><li>Har bir o‘yinchi qolgan 7 nafar raqib bilan bittadan o‘yin o‘tkazadi.</li><li>Bir haftada jami 28 ta liga uchrashuvi bo‘ladi. Har bir o‘yinchi haftasiga 7 ta partiya o‘ynaydi.</li><li>O‘yinlar dushanbadan shanbagacha o‘tkaziladi. Yakshanba — dam olish kuni, liga o‘yinlari bo‘lmaydi.</li></ul><h3 class="rules-subtitle">📅 Haftalik o‘yinlar taqsimoti</h3><ul><li>Dushanba — 5 ta uchrashuv</li><li>Seshanba — 5 ta uchrashuv</li><li>Chorshanba — 5 ta uchrashuv</li><li>Payshanba — 5 ta uchrashuv</li><li>Juma — 4 ta uchrashuv</li><li>Shanba — 4 ta uchrashuv</li><li>Yakshanba — dam olish</li></ul><p class="rules-note">Har bir o‘yinchi dushanbadan shanbagacha har kuni kamida bitta partiyada qatnashadi. Ayrim kunlari ayrim o‘yinchilar ikki martadan o‘ynashi mumkin.</p><h3 class="rules-subtitle">🏆 Ochko va reyting</h3><ul><li>G‘alaba — 1 ochko.</li><li>Durang — har ikki o‘yinchiga 0,5 ochkodan.</li><li>Mag‘lubiyat — 0 ochko.</li><li>Reyting avvalo to‘plangan ochkolar bo‘yicha tuziladi. Ochko teng bo‘lsa, o‘zaro o‘yin natijasi, keyin g‘alabalar soni hisobga olinadi.</li></ul><h3 class="rules-subtitle">👑 Final va chempionlik</h3><ul><li>Birinchi haftada 28 ta liga o‘yini yakunlangach, jadvalning 1- va 2-o‘rin egalari final o‘ynaydi.</li><li>Birinchi final g‘olibi Shaxmat Liganing ilk chempioni bo‘ladi.</li><li>Keyingi haftalarda haftalik jadvalda 1-o‘rinni egallagan o‘yinchi amaldagi chempionga qarshi final o‘ynaydi.</li><li>Final g‘olibi chempionlik unvonini qo‘lga kiritadi yoki saqlab qoladi.</li><li>Final liga bosqichi yakunlangach, shanba kuni o‘tkaziladi. Yakshanba dam olish kuni bo‘lib qoladi.</li></ul><h3 class="rules-subtitle">📝 Natijalar</h3><ul><li>Har bir partiya yakunlangach, uning natijasi Mini App orqali kiritiladi.</li><li>Natija bo‘yicha kelishmovchilik bo‘lsa, admin murojaatni ko‘rib chiqadi va yakuniy qaror chiqaradi.</li></ul>';
+  body='<div class="rules-intro">Shaxmat Liga — 8 nafar o‘yinchi qatnashadigan haftalik davra ligasi. Har hafta barcha ishtirokchilar o‘zaro kuch sinashadi.</div><h3 class="rules-subtitle">♟ Liga bosqichi</h3><ul><li>Ligada jami 8 nafar o‘yinchi qatnashadi.</li><li>Har bir o‘yinchi qolgan 7 nafar raqib bilan bittadan o‘yin o‘tkazadi.</li><li>Bir haftada jami 28 ta liga uchrashuvi bo‘ladi. Har bir o‘yinchi haftasiga 7 ta partiya o‘ynaydi.</li><li>O‘yinlar dushanbadan shanbagacha o‘tkaziladi. Yakshanba — dam olish kuni, liga o‘yinlari bo‘lmaydi.</li></ul><h3 class="rules-subtitle">📅 Haftalik o‘yinlar taqsimoti</h3><ul><li>Dushanba — 5 ta uchrashuv</li><li>Seshanba — 5 ta uchrashuv</li><li>Chorshanba — 5 ta uchrashuv</li><li>Payshanba — 5 ta uchrashuv</li><li>Juma — 4 ta uchrashuv</li><li>Shanba — 4 ta uchrashuv</li><li>Yakshanba — dam olish</li></ul><p class="rules-note">Har bir o‘yinchi dushanbadan shanbagacha har kuni kamida bitta partiyada qatnashadi. Ayrim kunlari ayrim o‘yinchilar ikki martadan o‘ynashi mumkin.</p><h3 class="rules-subtitle">🏆 Ochko va reyting</h3><ul><li>G‘alaba — 1 ochko.</li><li>Durang — har ikki o‘yinchiga 0,5 ochkodan.</li><li>Mag‘lubiyat — 0 ochko.</li><li>Reyting avvalo to‘plangan ochkolar bo‘yicha tuziladi. Ochko teng bo‘lsa, o‘zaro o‘yin natijasi, keyin g‘alabalar soni hisobga olinadi.</li></ul><h3 class="rules-subtitle">👑 Final va chempionlik</h3><ul><li>Birinchi haftada 28 ta liga o‘yini yakunlangach, jadvalning 1-o‘rin egasi to‘g‘ridan-to‘g‘ri ilk chempion bo‘ladi.</li><li>Birinchi haftada alohida final o‘tkazilmaydi.</li><li>Keyingi haftalarda haftalik jadvalda 1-o‘rinni egallagan o‘yinchi amaldagi chempionga qarshi final o‘ynaydi.</li><li>Final g‘olibi chempionlik unvonini qo‘lga kiritadi yoki saqlab qoladi.</li><li>Final liga bosqichi yakunlangach, shanba kuni o‘tkaziladi. Yakshanba dam olish kuni bo‘lib qoladi.</li></ul><h3 class="rules-subtitle">📝 Natijalar</h3><ul><li>Har bir partiya yakunlangach, uning natijasi Mini App orqali kiritiladi.</li><li>Natija bo‘yicha kelishmovchilik bo‘lsa, admin murojaatni ko‘rib chiqadi va yakuniy qaror chiqaradi.</li></ul>';
  }else if(kind==='achievements'){
   title='🏅 Yutuqlarim';
   if(!mine) body='<p>Yutuqlaringizni ko‘rish uchun avval shaxsiy kodingiz bilan profilingizga kiring.</p>';
