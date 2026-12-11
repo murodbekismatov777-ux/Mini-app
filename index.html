@@ -743,6 +743,29 @@ nav button.on{transform:translateY(-2px)}
 :root[data-theme="neon"] .avatar-choice.selected{border-color:#54eaff;background:#54eaff12;box-shadow:inset 0 0 0 1px #54eaff44,0 0 12px #54eaff22}
 :root[data-theme="neon"] .avatar-current{background:#0b2032;border-color:#54eaff77;box-shadow:0 0 12px #54eaff20}
 
+
+/* Toj egasi — ixcham premium ko‘rinish, barcha rang rejimlariga mos */
+.champion-home-card{display:flex;align-items:center;gap:12px;padding:12px 14px;margin:0 0 12px;border:1px solid color-mix(in srgb,var(--gold) 58%,var(--line));border-radius:14px;background:linear-gradient(115deg,color-mix(in srgb,var(--gold) 11%,var(--card)),var(--card) 68%);box-shadow:inset 0 1px 0 #ffffff0b,0 5px 18px #0002;position:relative;overflow:hidden}
+.champion-home-card:after{content:"";position:absolute;inset:0 auto 0 0;width:2px;background:var(--gold);opacity:.8}
+.champion-home-avatar{width:48px;height:48px;display:grid;place-items:center;border-radius:13px;background:color-mix(in srgb,var(--gold) 12%,transparent);color:var(--gold);border:1px solid color-mix(in srgb,var(--gold) 48%,transparent);flex:none}
+.champion-avatar{display:inline-grid;place-items:center;width:42px;height:42px;color:var(--gold);border:1px solid color-mix(in srgb,var(--gold) 70%,transparent);border-radius:12px;background:linear-gradient(145deg,color-mix(in srgb,var(--gold) 18%,var(--card)),var(--card));box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 8%,transparent),0 3px 12px color-mix(in srgb,var(--gold) 12%,transparent);animation:crownBreath 4.8s ease-in-out infinite}
+.champion-avatar svg{width:100%;height:100%;padding:5px}
+.champion-home-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
+.champion-home-copy small{font-size:9px;letter-spacing:.14em;color:var(--mute);font-weight:800}
+.champion-home-copy b{font-size:16px;line-height:1.2;color:var(--ink)}
+.champion-home-copy span{font-size:10px;letter-spacing:.1em;color:var(--gold);font-weight:800}
+.champion-home-card>i{margin-left:auto;color:var(--gold);font-style:normal;font-size:25px;opacity:.72}
+.champion-title{display:inline-block;margin-left:5px;padding:2px 6px;border-radius:5px;border:1px solid color-mix(in srgb,var(--gold) 55%,transparent);color:var(--gold);font-size:9px;font-weight:800;letter-spacing:.06em;vertical-align:middle;white-space:nowrap}
+.champion-inline{color:var(--gold);font-weight:900}
+.legend-card-champion .legend-avatar{border:1px solid var(--gold)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 10%,transparent),0 0 18px color-mix(in srgb,var(--gold) 15%,transparent)}
+.legend-card-champion .legend-avatar:after{content:"♛";position:absolute;right:-5px;top:-8px;color:var(--gold);font-size:17px;text-shadow:0 1px 5px #000}
+.champion-profile-avatar{display:flex;align-items:center;gap:10px}
+@keyframes crownBreath{0%,100%{box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 7%,transparent),0 3px 10px color-mix(in srgb,var(--gold) 10%,transparent)}50%{box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 13%,transparent),0 3px 16px color-mix(in srgb,var(--gold) 19%,transparent)}}
+:root[data-theme="neon"] .champion-home-card{border-color:color-mix(in srgb,var(--neon-accent) 58%,var(--line));background:linear-gradient(115deg,color-mix(in srgb,var(--neon-accent) 12%,var(--card)),var(--card) 70%)}
+:root[data-theme="neon"] .champion-home-avatar,:root[data-theme="neon"] .champion-avatar{color:var(--neon-accent);border-color:color-mix(in srgb,var(--neon-accent) 65%,transparent)}
+:root[data-theme="neon"] .champion-home-copy span,:root[data-theme="neon"] .champion-title,:root[data-theme="neon"] .champion-inline{color:var(--neon-accent)}
+@media(prefers-reduced-motion:reduce){.champion-avatar{animation:none}}
+
 </style>
 </head>
 <body>
@@ -1081,6 +1104,32 @@ function standings() {
 
 const fmt = v => v % 1 ? String(v).replace('.', ',') : String(v);
 const crownBadge = id => '👑'.repeat(Math.min(crowns(id), 3)) + (crowns(id) > 3 ? '×' + crowns(id) : '');
+
+// Chempion ko‘rinishi: oddiy avatar ma’lumoti o‘zgarmaydi, toj ketganda avtomatik asl holatiga qaytadi.
+const activeChampionId = () => {
+  const w = S.week;
+  if (w && w.done && w.champion) return w.champion;
+  if (w && w.holder && P(w.holder)) return w.holder;
+  const history = S.history || [];
+  return history.length ? history[history.length - 1].champion : null;
+};
+const isCurrentChampion = id => !!id && String(activeChampionId()) === String(id);
+function championAvatar(id, cls='champion-avatar') {
+  const p=P(id); if(!p) return '';
+  return '<span class="'+cls+'"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5 54 14v18c0 13-8 21-22 27C18 53 10 45 10 32V14Z" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="1.6"/><path d="m17 23 8 7 7-13 7 13 8-7-3 18H20Z" fill="currentColor"/><circle cx="17" cy="20" r="3" fill="currentColor"/><circle cx="32" cy="13" r="3" fill="currentColor"/><circle cx="47" cy="20" r="3" fill="currentColor"/><path d="M22 45h20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>';
+}
+function championName(id) {
+  return (P(id) ? esc(P(id).name) : '—') + (isCurrentChampion(id) ? ' <span class="champion-title">♛ TOJ EGASI</span>' : '');
+}
+function championMark(id) {
+  return isCurrentChampion(id) ? ' <span class="champion-inline">♛</span>' : '';
+}
+function renderChampionHome() {
+  const id=activeChampionId(), p=P(id);
+  if(!p) return '';
+  return '<section class="champion-home-card" aria-label="Amaldagi toj egasi"><div class="champion-home-avatar">'+championAvatar(id)+'</div><div class="champion-home-copy"><small>AMALDAGI CHEMPION</small><b>'+esc(p.name)+'</b><span>♛ TOJ EGASI</span></div><i aria-hidden="true">♛</i></section>';
+}
+
 
 function voteToResult(m, v, voterId) {
   const iAmA = m.a === voterId;
@@ -1650,9 +1699,9 @@ function renderPlayerCard(playerId) {
   const p = P(playerId); if (!p) return '';
   const stats = playerStats(playerId), total = stats.wins + stats.draws + stats.losses;
   const pos = featurePlayerRank(playerId).index;
-  const title = crowns(playerId) >= 3 ? 'AFSONA' : crowns(playerId) >= 1 ? 'CHEMPION' : stats.wins >= 5 ? 'TAJRIBALI O‘YINCHI' : 'LIGA ISHTIROKCHISI';
-  const accent = crowns(playerId) >= 1 ? 'legend-card-champion' : 'legend-card-player';
-  return `<article class="legend-card ${accent}"><div class="legend-card-top"><span class="feature-kicker">SHAXMAT LIGA · PLAYER CARD</span><span class="legend-card-rank">${pos>=0?'#'+(pos+1):'—'}</span></div><div class="legend-card-body"><div class="legend-avatar">${avatarArt(AVATAR_IDS.includes(p.avatar)?p.avatar:'knight','')}</div><div class="legend-identity"><b>${esc(p.name)}</b><span>${title}</span><small>${crowns(playerId)} ta chempionlik toji</small></div></div><div class="legend-card-stats"><span><b>${stats.wins}</b><small>G‘alaba</small></span><span><b>${total ? Math.round(stats.wins/total*100) : 0}%</b><small>Win rate</small></span><span><b>${stats.maxStreak}</b><small>Eng uzun seriya</small></span><span><b>${total}</b><small>Partiya</small></span></div><div class="legend-card-footer">${stats.badges.slice(0,3).map(b=>'<span>'+b.i+' '+esc(b.t)+'</span>').join('') || '<span>♟ Liga yo‘li endi boshlanmoqda</span>'}</div></article>`;
+  const title = isCurrentChampion(playerId) ? '♛ TOJ EGASI' : stats.wins >= 5 ? 'TAJRIBALI O‘YINCHI' : 'LIGA ISHTIROKCHISI';
+  const accent = isCurrentChampion(playerId) ? 'legend-card-champion' : 'legend-card-player';
+  return `<article class="legend-card ${accent}"><div class="legend-card-top"><span class="feature-kicker">SHAXMAT LIGA · PLAYER CARD</span><span class="legend-card-rank">${pos>=0?'#'+(pos+1):'—'}</span></div><div class="legend-card-body"><div class="legend-avatar">${isCurrentChampion(playerId)?championAvatar(playerId):avatarArt(AVATAR_IDS.includes(p.avatar)?p.avatar:'knight','')}</div><div class="legend-identity"><b>${esc(p.name)}</b><span>${title}</span><small>${isCurrentChampion(playerId)?'Amaldagi chempion':crowns(playerId)+' ta chempionlik'}</small></div></div><div class="legend-card-stats"><span><b>${stats.wins}</b><small>G‘alaba</small></span><span><b>${total ? Math.round(stats.wins/total*100) : 0}%</b><small>Win rate</small></span><span><b>${stats.maxStreak}</b><small>Eng uzun seriya</small></span><span><b>${total}</b><small>Partiya</small></span></div><div class="legend-card-footer">${stats.badges.slice(0,3).map(b=>'<span>'+b.i+' '+esc(b.t)+'</span>').join('') || '<span>♟ Liga yo‘li endi boshlanmoqda</span>'}</div></article>`;
 }
 function renderLegendaryCards() {
   const sorted = S.players.slice().sort((a,b) => crowns(b.id)-crowns(a.id) || playerStats(b.id).wins-playerStats(a.id).wins);
@@ -1692,14 +1741,14 @@ function vTable() {
   const w = S.week;
   if (!w) return '<div class="empty">Hozircha hafta boshlanmagan.<br>Admin yangi haftani boshlaydi.</div>';
   const rows = standings(), mine = me();
-  let h = `<div class="card"><table><tr><th></th><th class="n">O'yinchi</th><th>O</th><th>G</th><th>D</th><th>M</th><th>Ball</th></tr>`;
+  let h = renderChampionHome()+`<div class="card"><table><tr><th></th><th class="n">O'yinchi</th><th>O</th><th>G</th><th>D</th><th>M</th><th>Ball</th></tr>`;
   rows.forEach((r, i) => {
     const st = playerStats(r.id);
     const sb = st.streak >= 2 ? ` <span class="streak">🔥${st.streak}</span>` : '';
     const previous = lastStandingsRanks && lastStandingsRanks[r.id];
     const movement = previous == null ? '' : i < previous ? ' rank-up' : i > previous ? ' rank-down' : '';
     const safeId = String(r.id).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-    h += `<tr class="${mine && mine.id === r.id ? 'me' : ''}${movement}" data-player-rank="${r.id}" onclick="openRankPlayer('${safeId}')" style="cursor:pointer" title="O‘yinchi kartasi va jonli bosimni ko‘rish"><td class="pos"><span class="rank-number">${i+1}</span>${movement ? '<span class="rank-arrow" aria-hidden="true">'+(i<previous?'↑':'↓')+'</span>' : ''}</td><td class="n">${nm(r.id)}${sb} <span class="crown">${crownBadge(r.id)}</span></td><td>${r.o}</td><td>${r.g}</td><td>${r.d}</td><td>${r.m}</td><td class="pts">${fmt(r.pts)}</td></tr>`;
+    h += `<tr class="${mine && mine.id === r.id ? 'me' : ''}${movement}${isCurrentChampion(r.id)?' champion-row':''}" data-player-rank="${r.id}" onclick="openRankPlayer('${safeId}')" style="cursor:pointer" title="O‘yinchi kartasi va jonli bosimni ko‘rish"><td class="pos"><span class="rank-number">${i+1}</span>${movement ? '<span class="rank-arrow" aria-hidden="true">'+(i<previous?'↑':'↓')+'</span>' : ''}</td><td class="n">${isCurrentChampion(r.id)?championAvatar(r.id,'champion-avatar champion-avatar-small'):nm(r.id)} ${isCurrentChampion(r.id)?championName(r.id):nm(r.id)}${sb}${championMark(r.id)}</td><td>${r.o}</td><td>${r.g}</td><td>${r.d}</td><td>${r.m}</td><td class="pts">${fmt(r.pts)}</td></tr>`;
   });
   lastStandingsRanks = Object.fromEntries(rows.map((r,i)=>[r.id,i]));
   if (w.holder && P(w.holder)) {
@@ -1714,7 +1763,7 @@ function vTable() {
     if (!w.final) h += `<div class="card" style="border:2px dashed var(--mute);margin-top:16px;text-align:center"><div class="mute">🏆 Barcha o'yinlar tugagach, final avtomatik boshlanadi.</div></div>`;
     else h += `<h2>🏆 Toj uchun Final</h2>` + matchHTML(w.final, true);
   }
-  if (w.done) h += `<div class="card hero pop" style="margin-top:12px"><div class="crown">👑</div><div>${w.n}-hafta chempioni</div><div class="big">${nm(w.champion)}</div></div>`;
+  if (w.done) h += `<div class="card hero" style="margin-top:12px;border-color:var(--gold)"><div>${championAvatar(w.champion)}</div><div>${w.n}-hafta chempioni</div><div class="big">${championName(w.champion)}</div></div>`;
   const selectedPlayerId = selectedRankPlayerId && P(selectedRankPlayerId) ? selectedRankPlayerId : (mine && mine.id);
   if (selectedPlayerId) h += '<div class="rank-player-detail" id="rank-player-detail"><div class="feature-head"><div><span class="feature-kicker">PLAYER PROFILE</span><h2>♟ O‘yinchi tafsilotlari</h2></div><button class="bt g s" type="button" onclick="selectedRankPlayerId=null;render()">Yopish</button></div>' + renderPlayerCard(selectedPlayerId) + renderPressureCard(selectedPlayerId) + '</div>';
   h += renderRevengeReminder(mine && mine.id) + renderLiveArena();
@@ -1822,13 +1871,13 @@ function vCabinet() {
     return `<span class="forma-chip ${result}" title="${title}" aria-label="${title}"></span>`;
   });
   while (formaItems.length < 5) formaItems.unshift('<span class="forma-chip empty" aria-label="Hali o‘yin yo‘q" title="Hali o‘yin yo‘q"></span>');
-  let h = `<div class="profile-page"><div class="card hero profile-hero"><div class="profile-greeting"><span class="mute">Salom,</span><b>${nm(mine.id)}</b></div><div class="profile-hero-bottom"><span class="profile-crown">${crownBadge(mine.id)} <small>Jami tojlar: ${crowns(mine.id)}</small></span><span class="profile-forma-wrap"><span class="profile-forma" aria-label="So‘nggi 5 natija">${formaItems.join('')}</span><span class="forma-legend"><i class="legend-win">Win</i><i class="legend-loss">Lose</i><i class="legend-draw">Durang</i></span></span></div></div>`;
+  let h = `<div class="profile-page"><div class="card hero profile-hero"><div class="profile-greeting"><span class="mute">Salom,</span><b>${nm(mine.id)}</b></div><div class="profile-hero-bottom"><span class="profile-crown">${isCurrentChampion(mine.id)?championAvatar(mine.id):crownBadge(mine.id)} ${championName(mine.id)} <small>Jami tojlar: ${crowns(mine.id)}</small></span><span class="profile-forma-wrap"><span class="profile-forma" aria-label="So‘nggi 5 natija">${formaItems.join('')}</span><span class="forma-legend"><i class="legend-win">Win</i><i class="legend-loss">Lose</i><i class="legend-draw">Durang</i></span></span></div></div>`;
   h += renderRevengeReminder(mine.id);
   const freq = Object.entries(stats.opponents).map(([id, o]) => [id, o.w + o.l + o.d]).sort((a, b) => b[1] - a[1])[0];
   h += `<div class="card"><div class="mute" style="margin-bottom:10px;font-weight:600;color:var(--gold)">📊 Butun tarixdagi statistikam</div><div class="row" style="justify-content:space-between;text-align:center;margin-bottom:12px"><div><div style="font-size:20px;font-weight:800">${total}</div><div class="mute" style="font-size:11px">Jami</div></div><div><div style="font-size:20px;font-weight:800;color:var(--win)">${stats.wins}</div><div class="mute" style="font-size:11px">G'alaba</div></div><div><div style="font-size:20px;font-weight:800;color:var(--gold)">${stats.draws}</div><div class="mute" style="font-size:11px">Durang</div></div><div><div style="font-size:20px;font-weight:800;color:var(--lose)">${stats.losses}</div><div class="mute" style="font-size:11px">Mag'lubiyat</div></div></div><div class="row" style="border-top:1px solid var(--line);padding-top:10px"><span class="sp mute">G'alaba foizi:</span><b>${total ? Math.round(stats.wins / total * 100) : 0}%</b></div>${freq ? `<div class="row" style="margin-top:6px"><span class="sp mute">Eng ko'p raqib:</span><b>${nm(freq[0])} (${freq[1]})</b></div>` : ''}${stats.worstOpp ? `<div class="row" style="margin-top:6px"><span class="sp mute">Eng og'ir raqib:</span><b>${nm(stats.worstOpp)}</b></div>` : ''}${stats.bestOpp ? `<div class="row" style="margin-top:6px"><span class="sp mute">Eng ko'p yutgan raqib:</span><b>${nm(stats.bestOpp)}</b></div>` : ''}</div>`;
   const selectedAvatar=AVATAR_IDS.includes(mine.avatar)?mine.avatar:'knight';
   h += `<div class="card avatar-card"><div class="row avatar-heading"><div><b>O‘yinchi belgisi</b><div class="mute">12 ta maxsus chizilgan belgi</div></div><span class="sp"></span><span class="avatar-current">${avatarArt(selectedAvatar,'')}</span></div><input type="hidden" id="av" value="${selectedAvatar}"><div class="avatar-options">${AVATAR_IDS.map((e,i)=>`<button type="button" class="avatar-choice ${selectedAvatar===e?'selected':''}" aria-label="Belgi ${i+1}" onclick="chooseAvatar('${e}',this)">${avatarArt(e,'')}</button>`).join('')}</div><button class="bt avatar-save" onclick="saveAvatar()">Belgini saqlash</button></div>`;
-  if (w && w.holder === mine.id) h += `<div class="toj-banner"><h3>👑 Siz Toj Egasisiz!</h3><p>Finalda tojingizni himoya qilasiz.</p></div>`;
+  if (isCurrentChampion(mine.id)) h += `<div class="champion-home-card"><div class="champion-home-avatar">${championAvatar(mine.id)}</div><div class="champion-home-copy"><small>CHAMPION STATUS</small><b>Siz amaldagi toj egasisiz</b><span>♛ TOJ EGASI</span></div></div>`;
   if (stats.badges.length) h += `<div class="card"><div class="mute" style="margin-bottom:6px">Nishonlar</div>${stats.badges.map(b => `<span class="badge">${b.i} ${b.t}</span>`).join('')}</div>`;
   if (stats.streak >= 2) h += `<div class="card row"><span style="font-size:24px">🔥</span><div class="sp"><b>Seriya: ${stats.streak}</b></div></div>`;
   if (w && w.holder !== mine.id && r) h += `<div class="card row"><div class="sp"><div class="mute">O'rningiz</div><div class="big">${pos+1}</div></div><div style="text-align:right"><div class="mute">Ball</div><div class="big">${fmt(r.pts)}</div></div></div>`;
