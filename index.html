@@ -877,15 +877,19 @@ nav button .nav-badge{top:-5px;right:-7px}
  #app.section-switch-in>.page-toolbar,#app.section-switch-in>.card,#app.section-switch-in>.feed-card,#app.section-switch-in>.feature-panel,#app.section-switch-in>.empty{animation:none!important}
 }
 
-/* Barcha oddiy o‘yinchilar uchun bir xil, kattaroq avatar ramkasi */
-.player-avatar-frame{width:44px;height:44px;flex:0 0 44px;display:inline-grid;place-items:center;vertical-align:middle;margin-right:6px;padding:3px;border:1.5px solid #9b875e;border-radius:12px;background:linear-gradient(145deg,#ffffff12,#0b2422 75%);box-shadow:inset 0 1px 0 #ffffff18,0 2px 6px #0003;overflow:hidden;color:#e5d2a0}
-.player-avatar-frame svg{display:block;width:100%;height:100%;max-width:36px;max-height:37px;object-fit:contain;overflow:visible;margin:0;filter:none}
-:root[data-theme="light"] .player-avatar-frame{background:linear-gradient(145deg,#fff,#edf3ee);border-color:#b6a477;color:#61776a;box-shadow:inset 0 1px 0 #fff,0 2px 6px #25382b18}
-:root[data-theme="neon"] .player-avatar-frame{background:linear-gradient(145deg,#102c40,#091c2d);border-color:#3c8ba2;color:#b9f4ff;box-shadow:inset 0 1px 0 #ffffff16,0 0 9px #54eaff18}
-.player-link{gap:6px}
-.legend-avatar .player-avatar-frame{width:52px;height:52px;flex-basis:52px;margin:0;border-radius:14px}
-.legend-avatar .player-avatar-frame svg{max-width:42px;max-height:43px}
-@media(max-width:380px){.player-avatar-frame{width:41px;height:41px;flex-basis:41px;padding:2px}.player-avatar-frame svg{max-width:34px;max-height:35px}}
+/* Ixcham qalqon shaklidagi yagona avatar ramkasi */
+.player-avatar-frame{position:relative;isolation:isolate;width:36px;height:39px;flex:0 0 36px;display:inline-grid;place-items:center;vertical-align:middle;margin-right:5px;padding:2px;box-sizing:border-box;clip-path:polygon(50% 0%,91% 12%,89% 59%,79% 79%,50% 100%,21% 79%,11% 59%,9% 12%);background:linear-gradient(145deg,#c5a66b,#80683d);color:#e5d2a0;overflow:hidden}
+.player-avatar-frame:before{content:"";position:absolute;inset:1.5px;z-index:-1;clip-path:polygon(50% 0%,91% 12%,89% 59%,79% 79%,50% 100%,21% 79%,11% 59%,9% 12%);background:linear-gradient(145deg,#173a35,#0b2422 78%)}
+.player-avatar-frame svg{position:relative;z-index:1;display:block;width:27px;height:30px;max-width:27px;max-height:30px;object-fit:contain;overflow:visible;margin:0;filter:none}
+.player-avatar-frame svg>path:first-child{display:none}
+:root[data-theme="light"] .player-avatar-frame{background:linear-gradient(145deg,#c7b58d,#91805f);color:#61776a}
+:root[data-theme="light"] .player-avatar-frame:before{background:linear-gradient(145deg,#fff,#edf3ee)}
+:root[data-theme="neon"] .player-avatar-frame{background:linear-gradient(145deg,#62d8ee,#286b9a);color:#b9f4ff}
+:root[data-theme="neon"] .player-avatar-frame:before{background:linear-gradient(145deg,#102c40,#091c2d)}
+.player-link{gap:5px}
+.legend-avatar .player-avatar-frame{width:43px;height:47px;flex-basis:43px;margin:0}
+.legend-avatar .player-avatar-frame svg{width:33px;height:36px;max-width:33px;max-height:36px}
+@media(max-width:380px){.player-avatar-frame{width:34px;height:37px;flex-basis:34px}.player-avatar-frame svg{width:25px;height:28px;max-width:25px;max-height:28px}}
 
 </style>
 </head>
