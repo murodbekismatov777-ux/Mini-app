@@ -488,8 +488,6 @@ nav button.on{transform:translateY(-2px)}
 :root:not([data-theme="light"]) .theme-toggle:hover svg{animation:themeIconSpin .72s cubic-bezier(.2,.7,.25,1) both;transform-origin:50% 50%;transform-box:fill-box}
 
 @keyframes themeIconSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
-:root[data-theme="light"] .player-sticker>path:first-child,:root[data-theme="light"] .avatar-choice svg>path:first-child,:root[data-theme="light"] .avatar-current svg>path:first-child{fill:#e8efe7!important;fill-opacity:1!important;stroke:#8d6a2c!important}
-:root[data-theme="light"] .player-sticker text,:root[data-theme="light"] .avatar-choice svg text,:root[data-theme="light"] .avatar-current svg text{fill:#315844!important}
 :root[data-theme="light"] .avatar-card{background:#f8faf7!important;border-color:#d6e0d7!important}
 :root[data-theme="light"] .avatar-current,:root[data-theme="light"] .avatar-choice{background:#edf3ee!important;color:#315844!important;border-color:#cbd9ce!important}
 :root[data-theme="light"] .avatar-choice.selected{background:#f8f0dd!important;border-color:#b58a37!important;box-shadow:inset 0 0 0 1px #b58a3733!important}
@@ -737,8 +735,6 @@ nav button.on{transform:translateY(-2px)}
 :root[data-theme="neon"] .match .p.l{color:#ff829d;text-shadow:0 0 5px #ff829daa,0 0 13px #ff829d66}
 :root[data-theme="neon"] .match .p.d{color:#ffd66e;text-shadow:0 0 5px #ffd66eaa,0 0 13px #ffd66e66}
 
-:root[data-theme="neon"] .player-sticker>path:first-child,:root[data-theme="neon"] .avatar-choice svg>path:first-child,:root[data-theme="neon"] .avatar-current svg>path:first-child{fill:#54eaff12!important;stroke:#65eaff!important;filter:drop-shadow(0 0 2px #54eaff55)}
-:root[data-theme="neon"] .player-sticker text,:root[data-theme="neon"] .avatar-choice svg text,:root[data-theme="neon"] .avatar-current svg text{fill:#b8f8ff!important;filter:drop-shadow(0 0 3px #54eaff88)}
 :root[data-theme="neon"] .avatar-choice{background:#0b2032;border-color:#28516a;color:#dffaff;transition:border-color .2s,background .2s,box-shadow .2s,transform .2s}
 :root[data-theme="neon"] .avatar-choice:hover{border-color:#54eaff99;background:#103047;box-shadow:0 0 10px #54eaff20}
 :root[data-theme="neon"] .avatar-choice.selected{border-color:#54eaff;background:#54eaff12;box-shadow:inset 0 0 0 1px #54eaff44,0 0 12px #54eaff22}
@@ -1125,25 +1121,29 @@ const crowns = id => S.history.filter(h => h.champion === id).length;
 
 const AVATAR_IDS=['king','queen','rook','bishop','knight','pawn','falcon','lion','wolf','eagle','shield','star','tiger','fox','bear','owl','raven','phoenix','dragon','cobra','stag','bull','dolphin','panther','comet','moon','sun','gem','crown','flame','compass','leaf'];
 function avatarArt(id,cls='player-sticker'){
- const art={tiger:'<path d="M10 17 7 7l11 5q6-3 12 0l11-5-3 10v13q-4 11-14 11T10 30Z" fill="#e58b35" stroke="#9c5428" stroke-width="1.4"/><path d="m10 16 5 5m18-5-5 5M14 13l3 5m17-5-3 5" stroke="#633c2b" stroke-width="2"/><path d="M15 29q-1-8 9-8t9 8q-2 8-9 8t-9-8" fill="#f6dfbd"/><path d="M18 27h.5m11.5 0h.5" stroke="#292a2b" stroke-width="3" stroke-linecap="round"/><path d="m21 32 3 2 3-2" fill="none" stroke="#744536"/>',
-  fox:'<path d="M10 20 8 6l13 8q3-1 6 0l13-8-2 14q-1 18-14 19T10 20Z" fill="#e98237" stroke="#a9512e" stroke-width="1.4"/><path d="m11 13 7 6-5 1Zm26 0-7 6 5 1Z" fill="#f6d7b7"/><path d="M14 28q10-12 20 0-2 10-10 10t-10-10" fill="#f4ead9"/><path d="M18 25h.5m11.5 0h.5" stroke="#292a2b" stroke-width="3" stroke-linecap="round"/><path d="m21 31 3 2 3-2" fill="#5c3930"/>',
-  bear:'<circle cx="14" cy="15" r="7" fill="#9a6948"/><circle cx="34" cy="15" r="7" fill="#9a6948"/><path d="M10 23q0-15 14-15t14 15q0 17-14 17T10 23Z" fill="#a97955" stroke="#65452f" stroke-width="1.4"/><circle cx="14" cy="15" r="3" fill="#e8b99a"/><circle cx="34" cy="15" r="3" fill="#e8b99a"/><ellipse cx="24" cy="30" rx="10" ry="7" fill="#e8c9a7"/><circle cx="19" cy="23" r="1.6"/><circle cx="29" cy="23" r="1.6"/><ellipse cx="24" cy="28" rx="3" ry="2" fill="#49352e"/>',
-  owl:'<path d="m9 18 2-11 9 7q4-2 8 0l9-7 2 11v14q-4 8-15 9-11-1-15-9Z" fill="#9b785d" stroke="#654c3c" stroke-width="1.4"/><circle cx="18" cy="24" r="7" fill="#f0dfbd"/><circle cx="30" cy="24" r="7" fill="#f0dfbd"/><circle cx="18" cy="24" r="3" fill="#35454b"/><circle cx="30" cy="24" r="3" fill="#35454b"/><path d="m21 31 3 4 3-4Z" fill="#e6a64d"/>',
-  raven:'<path d="M8 31q1-17 17-20 10-1 15 8l-9 2 7 7q-10 13-30 3Z" fill="#344653" stroke="#1c2c37" stroke-width="1.5"/><path d="m31 21 13 4-13 4q3-4 0-8Z" fill="#d7a64f"/><circle cx="28" cy="19" r="2" fill="#f2d58a"/>',
-  phoenix:'<path d="M24 39Q5 32 8 12q7 7 11 7-4-9 1-15 4 10 7 13 2-8 11-11-2 12-6 17 6-2 10-8 2 20-18 24Z" fill="#e36a39" stroke="#9c3f2d" stroke-width="1.4"/><path d="M24 37q-9-12-4-23 3 8 6 10 4-7 9-8-2 12-11 21Z" fill="#f5c45e"/>',
-  dragon:'<path d="m11 18-5-9 13 4q6-3 12 0l11-5-4 13q3 14-14 19Q8 35 11 18Z" fill="#4b9b78" stroke="#28624f" stroke-width="1.5"/><path d="m14 14 4 8m16-8-4 8" stroke="#c4e39b" stroke-width="2.2"/><path d="M15 28q9-7 18 0l-4 8h-10Z" fill="#b9d98f"/><path d="M18 24h.5m11.5 0h.5" stroke="#173c35" stroke-width="3"/>',
-  cobra:'<path d="M24 42q-13 0-13-11 0-7 7-12-8-7-4-13 6 3 10 9 4-6 10-9 4 6-4 13 7 5 7 12 0 11-13 11Z" fill="#4d9a70" stroke="#28634d" stroke-width="1.5"/><path d="M14 17q10-8 20 0M12 22q12-7 24 0" fill="none" stroke="#b6d68a" stroke-width="2"/><path d="M18 28h.5m11.5 0h.5" stroke="#173c35" stroke-width="3"/>',
-  stag:'<path d="M14 20 9 8 5 6m4 2 5 3m20 9 5-12 4-2m-4 2-5 3" fill="none" stroke="#b98752" stroke-width="2.4" stroke-linecap="round"/><path d="M13 20q0-9 11-9t11 9v13q-4 8-11 8t-11-8Z" fill="#b77b4e" stroke="#754d34" stroke-width="1.4"/><path d="M18 27h.5m11.5 0h.5" stroke="#332820" stroke-width="3"/><ellipse cx="24" cy="33" rx="5" ry="4" fill="#e8c69a"/>',
-  bull:'<path d="M13 18Q5 8 4 15q1 8 11 9m20-6q8-10 9-3-1 8-11 9" fill="#c5c0ad" stroke="#77776b" stroke-width="1.5"/><path d="M12 22q0-12 12-12t12 12v12q-4 8-12 8t-12-8Z" fill="#8c9290" stroke="#555f60" stroke-width="1.4"/><path d="M18 25h.5m11.5 0h.5" stroke="#27383b" stroke-width="3"/><ellipse cx="24" cy="34" rx="8" ry="5" fill="#cbd0c9"/>',
-  dolphin:'<path d="M7 30q7-4 12-13 1 8 8 9 7 1 14-7-2 12-13 17-12 5-21-6Z" fill="#69b9d2" stroke="#327e9d" stroke-width="1.5"/><path d="m20 20 1-12 8 12m-7 7 5 9" fill="#8ed3e3" stroke="#327e9d" stroke-width="1.3"/><circle cx="31" cy="27" r="1.5" fill="#183e54"/>',
-  panther:'<path d="M10 18 8 7l12 7q4-2 8 0l12-7-2 13q0 19-14 20T10 20Z" fill="#39434d" stroke="#1b252e" stroke-width="1.5"/><path d="M16 27q8-7 16 0l-3 9h-10Z" fill="#687780"/><path d="M17 24h.5m13.5 0h.5" stroke="#e6c56e" stroke-width="3"/>',
-  lion:'<circle cx="24" cy="26" r="19" fill="#c47a36" stroke="#87502d" stroke-width="1.5"/><path d="M13 19q-2-10 8-12l3 5 4-5q9 3 8 12l-4 16q-8 11-16 0Z" fill="#e7b45f" stroke="#a76a35" stroke-width="1.3"/><path d="M16 27q8-7 16 0l-3 9h-10Z" fill="#f1d9ad"/><path d="M18 23h.5m11.5 0h.5" stroke="#3b3026" stroke-width="3"/>',
-  wolf:'<path d="m10 19-2-13 13 8q3-1 6 0l13-8-2 13q0 18-14 22-14-4-14-22Z" fill="#8c9ba7" stroke="#52616d" stroke-width="1.5"/><path d="M15 28q9-8 18 0l-4 9h-10Z" fill="#e3e8e8"/><path d="M17 24h.5m13.5 0h.5" stroke="#283541" stroke-width="3"/>',
-  eagle:'<path d="M8 34Q8 13 26 9q9-2 15 7l-10 4 7 8q-11 12-30 6Z" fill="#a9b5b7" stroke="#657579" stroke-width="1.5"/><path d="M31 19 44 25l-13 5q3-5 0-11Z" fill="#dca94f"/><circle cx="28" cy="17" r="2" fill="#f4d46f"/>',
-  falcon:'<path d="M8 34Q9 14 25 9q11-2 16 8l-10 5 7 7q-12 10-30 5Z" fill="#8c9ca4" stroke="#4d606b" stroke-width="1.5"/><path d="m31 20 13 5-13 5q3-5 0-10Z" fill="#d9a14b"/><path d="m14 31 13-6" stroke="#e1e9e8" stroke-width="2"/><circle cx="28" cy="18" r="2" fill="#f2d77e"/>'};
+ const art={king:`<path d="M24 7v10M19 12h10M13 20h22l-3 6H16Z M17 26h14l3 12H14Z M12 41h24M15 38h18" />`,
+  queen:`<path d="M24 8v7M20 12h8M12 18l5 7 7-10 7 10 5-7-3 17H15Z M14 39h20M17 35h14" /><circle cx="12" cy="16" r="2"/><circle cx="24" cy="10" r="2"/><circle cx="36" cy="16" r="2"/>`,
+  rook:`<path d="M13 12h6v6h10v-6h6v13H13Z M16 25h16l3 13H13Z M11 41h26M16 38h16" />`,
+  bishop:`<path d="M24 8c-7 5-10 10-8 16l8 6 8-6c2-6-1-11-8-16Z M24 11l-4 9 5 5-3 5M16 30h16l3 9H13Z M12 42h24" />`,
+  knight:`<path d="M14 39h23M17 35h16l-2-8 5-7-8-11-12 7-4 10 6 4Z M21 16l5 4 5-2M20 26l7 1M18 35l-3 4" /><circle cx="29" cy="16" r="1.5"/>`,
+  pawn:`<circle cx="24" cy="13" r="6"/><path d="M19 21q-2 7-7 13h24q-5-6-7-13M14 34h20l3 6H11Z M10 43h28" />`,
+  tiger:`<path d="M11 19 8 9l10 6q6-3 12 0l10-6-3 11v11q-4 8-13 8t-13-8Z M16 25l4 3m12-3-4 3M18 32q6-5 12 0M21 35l3 2 3-2M13 20l5 4m17-4-5 4" />`,
+  fox:`<path d="M11 22 8 8l13 8q3-1 6 0l13-8-3 14q-1 15-13 19-12-4-13-19Z M15 20l6 5m12-5-6 5M17 31q7-6 14 0l-7 7Z M21 31h.5m5.5 0h.5" />`,
+  bear:`<path d="M14 18q-7-7-9 1l7 7m22-8q7-7 9 1l-7 7M11 24q0-14 13-14t13 14v8q-4 8-13 8t-13-8Z M17 25h.5m13.5 0h.5M18 33q6-5 12 0M21 31l3 2 3-2" />`,
+  owl:`<path d="m10 20 2-11 9 7q3-2 6 0l9-7 2 11v12q-5 8-14 8t-14-8Z M12 23q6-9 12 0 6-9 12 0M18 24h.5m11.5 0h.5M21 31l3 4 3-4M16 40l-3 3m19-3 3 3" />`,
+  raven:`<path d="M10 35q-1-18 14-25 10-2 15 7l-9 3 8 8q-10 11-28 7Z M30 20l14 4-14 4M25 17h.5M14 34q8 1 15-6" />`,
+  phoenix:`<path d="M24 42q-15-8-15-27 7 5 12 12-3-15 3-22 4 13 5 21 4-8 12-11-1 19-17 27Z M24 40q-4-11 0-19 4 8 0 19M14 28l9 5m11-5-9 5" />`,
+  dragon:`<path d="m12 20-6-10 14 5q4-2 8 0l14-5-6 12q3 14-12 20Q9 35 12 20Z M15 17l4 7m14-7-4 7M17 29q7-5 14 0M21 34l3 2 3-2M10 26l-5 4m33-4 5 4" />`,
+  cobra:`<path d="M24 42q-13 0-13-11 0-7 7-12-8-7-4-13 6 3 10 9 4-6 10-9 4 6-4 13 7 5 7 12 0 11-13 11Z M14 17q10-8 20 0M12 22q12-7 24 0M18 29h.5m11.5 0h.5M21 35q3 2 6 0" />`,
+  stag:`<path d="M14 23 9 9 5 6m4 3 6 5m18 9 5-14 4-3m-4 3-6 5M13 22q0-10 11-10t11 10v11q-4 8-11 8t-11-8Z M18 27h.5m11.5 0h.5M20 34q4-3 8 0" />`,
+  bull:`<path d="M13 19Q5 8 4 15q1 8 11 10m20-6q8-11 9-4-1 8-11 10M12 23q0-12 12-12t12 12v11q-4 8-12 8t-12-8Z M18 27h.5m11.5 0h.5M16 35q8-6 16 0M20 35h8" />`,
+  dolphin:`<path d="M7 31q8-5 13-16 2 8 9 10 7 1 12-7-2 14-15 19-12 4-19-6Z M20 18l1-11 9 12m-8 7 6 10M31 27h.5M10 37q5 4 11 3" />`,
+  panther:`<path d="M11 20 8 8l12 7q4-2 8 0l12-7-3 13q0 17-13 21-13-4-13-22Z M15 22l6 4m12-4-6 4M17 31q7-6 14 0M21 34l3 2 3-2M18 27h.5m11.5 0h.5" />`,
+  eagle:`<path d="M8 35Q8 14 25 9q11-2 16 8l-10 5 8 8q-12 10-31 5Z M30 21l14 4-14 5M26 17h.5M12 34q10 0 17-7M17 39l-4 4m19-4 4 4" />`,
+  falcon:`<path d="M8 35Q9 14 25 9q11-2 16 8l-10 5 8 8q-12 10-31 5Z M30 21l14 4-14 5M25 17h.5M13 32l13-7M17 39l-4 4m19-4 4 4" />`};
  const glyphs={"king":"♔","queen":"♕","rook":"♖","bishop":"♗","knight":"♘","pawn":"♙","shield":"⬟","star":"✦","comet":"☄","moon":"☾","sun":"☼","gem":"◇","crown":"♛","flame":"♨","compass":"✥","leaf":"❧"};
- const emblem=art[id]||`<text x="24" y="34" text-anchor="middle" font-size="27" font-family="Georgia,serif" fill="#e8d6a6">${glyphs[id]||'♘'}</text>`;
- return `<svg class="${cls}" viewBox="0 0 48 52" aria-hidden="true"><path d="M24 4.5 40 11v12.5c0 10.2-6.4 17.3-16 22-9.6-4.7-16-11.8-16-22V11Z" fill="#21433f" fill-opacity=".42" stroke="#c9ae72" stroke-width="1.05"/>${emblem}</svg>`;
+ const emblem=art[id]||`<text x="24" y="34" text-anchor="middle" font-size="27" font-family="Georgia,serif" fill="currentColor">${glyphs[id]||'♘'}</text>`;
+ return `<svg class="${cls}" viewBox="0 0 48 52" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M24 4.5 40 11v12.5c0 10.2-6.4 17.3-16 22-9.6-4.7-16-11.8-16-22V11Z" opacity=".35"/>${emblem}</svg>`;
 }
 function navSticker(key){
  const p={
