@@ -2341,6 +2341,31 @@ function pageBack() {
   render();
 }
 
+function needsMandatoryPrediction(player) {
+  const w = S.week;
+  if (!player || !w || w.done || w.final || isRealAdmin() || w.holder === player.id) return false;
+  const weekPredictions = S.predictions && S.predictions[w.n] ? S.predictions[w.n] : {};
+  return !Object.prototype.hasOwnProperty.call(weekPredictions, player.id);
+}
+function renderMandatoryPrediction(player) {
+  const w = S.week;
+  const choices = standings().filter(x => x.id !== player.id);
+  $('#sub').textContent = w.n + '-hafta · Bashorat';
+  $('#nav').innerHTML = '';
+  const bell = document.getElementById('header-notifications');
+  if (bell) bell.style.display = 'none';
+  document.documentElement.setAttribute('data-section','prediction-required');
+  $('#app').innerHTML = `<div class="card" style="max-width:520px;margin:22px auto;padding:22px 18px;text-align:center;border:1px solid var(--gold);background:linear-gradient(145deg,#d9ad5015,#173a38)">
+    <div style="font-size:38px;margin-bottom:8px">🔮</div>
+    <div style="font-size:11px;letter-spacing:1.5px;font-weight:800;color:var(--gold);margin-bottom:8px">SHAXMAT LIGA · ${esc(w.n)}-HAFTA</div>
+    <h2 style="margin:0 0 9px">Hafta chempionini taxmin qiling</h2>
+    <div class="mute" style="line-height:1.55;margin-bottom:17px">Davom etishdan oldin bashorat qilishingiz kerak. Tanlovingiz haftaning oxirigacha qulflanadi va keyin o‘zgartirilmaydi.</div>
+    ${choices.length ? `<select id="pred" style="width:100%;margin-bottom:12px"><option value="">Chempion bo‘lishini taxmin qilgan o‘yinchini tanlang</option>${choices.map(x=>`<option value="${esc(x.id)}">${esc((S.players.find(p=>p.id===x.id)||{}).name||'O‘yinchi')}</option>`).join('')}</select>
+    <button class="bt" style="width:100%;min-height:44px;background:linear-gradient(120deg,#f2d28c,#c69b4b);color:#18211d;font-weight:800" onclick="submitPrediction()">Bashoratni tasdiqlash</button>` : '<div class="mute">Bashorat uchun boshqa ishtirokchilar topilmadi.</div>'}
+    <div class="mute" style="font-size:11px;margin-top:13px">🔒 Bir hafta — bir bashorat. Saqlangach, tahrirlab bo‘lmaydi.</div>
+  </div>`;
+}
+
 let lastMotionTab = null;
 function render() {
   const operatorBtn = document.getElementById('header-operator');
@@ -2358,6 +2383,11 @@ function render() {
   if (showLogin) {
     $('#sub').textContent = 'Xush kelibsiz'; $('#nav').innerHTML = '';
     $('#app').innerHTML = adminGate ? vAdminGate() : (gate ? vGate() : vLogin());
+    return;
+  }
+  const currentPlayer = !isRealAdmin() ? me() : null;
+  if (currentPlayer && needsMandatoryPrediction(currentPlayer)) {
+    renderMandatoryPrediction(currentPlayer);
     return;
   }
   $('#sub').textContent = S.week ? S.week.n + '-hafta' + (S.week.done ? ' · yakunlangan' : '') : 'Haftalik turnir';
