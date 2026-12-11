@@ -284,7 +284,9 @@ details summary{padding:9px 11px;border-radius:8px;background:#143431;font-size:
 .avatar-choice:active{transform:scale(.96)}.avatar-choice:disabled{opacity:.25;filter:grayscale(1);cursor:not-allowed;transform:none}
 .avatar-save{width:100%;margin-top:9px;min-height:36px;padding:8px 12px!important}
 nav button b{font-family:Georgia,serif}
-.nav-sticker{width:25px;height:25px;display:block;margin:0 auto 3px;overflow:visible;filter:drop-shadow(0 1px 1px #0006)}.nav-sticker .st{stroke:#d9c99e;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;fill:#274b47}.nav-sticker .gold{stroke:#f0c96d;stroke-width:1.65;stroke-linejoin:round;fill:#c89436}.nav-sticker .light{stroke:#e7e0ce;stroke-width:1.65;stroke-linejoin:round;fill:#9eaaa0}nav button.on .nav-sticker{filter:drop-shadow(0 0 4px #e9bd5a55)}.avatar-options{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.avatar-choice{height:58px;display:grid;place-items:center;padding:5px}.avatar-choice svg{width:38px;height:42px;display:block;filter:drop-shadow(0 2px 1px #0005)}.avatar-current{width:46px;height:46px}.avatar-current svg{width:34px;height:38px}.player-sticker{width:34px;height:38px;vertical-align:middle;margin-right:6px;filter:drop-shadow(0 2px 1px #0005)}.hero .player-sticker{width:43px;height:47px;margin-right:7px}
+.nav-sticker{width:25px;height:25px;display:block;margin:0 auto 3px;overflow:visible;filter:drop-shadow(0 1px 1px #0006)}.nav-sticker .st{stroke:#d9c99e;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;fill:#274b47}.nav-sticker .gold{stroke:#f0c96d;stroke-width:1.65;stroke-linejoin:round;fill:#c89436}.nav-sticker .light{stroke:#e7e0ce;stroke-width:1.65;stroke-linejoin:round;fill:#9eaaa0}nav button.on .nav-sticker{filter:drop-shadow(0 0 4px #e9bd5a55)}.avatar-options{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.avatar-choice{height:58px;display:grid;place-items:center;padding:5px}.avatar-choice svg{width:38px;height:42px;display:block;filter:drop-shadow(0 2px 1px #0005)}.avatar-current{width:46px;height:46px}.avatar-current svg{width:34px;height:38px}.player-sticker{width:34px;height:38px;vertical-align:middle;margin-right:6px;filter:drop-shadow(0 2px 1px #0005)}
+.player-avatar-frame{width:44px;height:44px;flex:0 0 44px;display:inline-grid;place-items:center;vertical-align:middle;margin-right:6px;padding:3px;border:1.5px solid #9b875e;border-radius:12px;background:linear-gradient(145deg,#ffffff12,#0b2422 75%);box-shadow:inset 0 1px 0 #ffffff18,0 2px 6px #0003;overflow:hidden;color:#e5d2a0}
+.player-avatar-frame svg{display:block;width:100%;height:100%;max-width:36px;max-height:37px;object-fit:contain;overflow:visible;margin:0;filter:none}.hero .player-sticker{width:43px;height:47px;margin-right:7px}
 .nav-sticker .st{stroke-width:1.05;stroke-linecap:round;stroke-linejoin:round;fill:none}.nav-sticker .gold{stroke:#e5c77f;stroke-width:1.05;stroke-linejoin:round;fill:#c69a4b}.nav-sticker .light{stroke:#c8d0c3;stroke-width:1.05;stroke-linejoin:round;fill:#78938a}.nav-sticker{filter:drop-shadow(0 1px 1px #0003)}.avatar-choice svg{filter:none}.player-sticker{filter:none}.avatar-current svg{filter:none}.avatar-choice{border-width:1px}.avatar-choice.selected{box-shadow:inset 0 0 0 1px #d9ad5022}
 /* Natija ovozlari — aniq, premium va bir-biridan farqli */
 .btns.vote-actions .bt.vote-win{background:linear-gradient(145deg,#234b3c,#183b32)!important;color:#bce8c7!important;border:1px solid #78b98a99!important;box-shadow:inset 0 1px 0 #ffffff12,0 2px 7px #0002!important}
@@ -874,6 +876,17 @@ nav button .nav-badge{top:-5px;right:-7px}
 @media(prefers-reduced-motion:reduce){
  #app.section-switch-in>.page-toolbar,#app.section-switch-in>.card,#app.section-switch-in>.feed-card,#app.section-switch-in>.feature-panel,#app.section-switch-in>.empty{animation:none!important}
 }
+
+/* Barcha oddiy o‘yinchilar uchun bir xil, kattaroq avatar ramkasi */
+.player-avatar-frame{width:44px;height:44px;flex:0 0 44px;display:inline-grid;place-items:center;vertical-align:middle;margin-right:6px;padding:3px;border:1.5px solid #9b875e;border-radius:12px;background:linear-gradient(145deg,#ffffff12,#0b2422 75%);box-shadow:inset 0 1px 0 #ffffff18,0 2px 6px #0003;overflow:hidden;color:#e5d2a0}
+.player-avatar-frame svg{display:block;width:100%;height:100%;max-width:36px;max-height:37px;object-fit:contain;overflow:visible;margin:0;filter:none}
+:root[data-theme="light"] .player-avatar-frame{background:linear-gradient(145deg,#fff,#edf3ee);border-color:#b6a477;color:#61776a;box-shadow:inset 0 1px 0 #fff,0 2px 6px #25382b18}
+:root[data-theme="neon"] .player-avatar-frame{background:linear-gradient(145deg,#102c40,#091c2d);border-color:#3c8ba2;color:#b9f4ff;box-shadow:inset 0 1px 0 #ffffff16,0 0 9px #54eaff18}
+.player-link{gap:6px}
+.legend-avatar .player-avatar-frame{width:52px;height:52px;flex-basis:52px;margin:0;border-radius:14px}
+.legend-avatar .player-avatar-frame svg{max-width:42px;max-height:43px}
+@media(max-width:380px){.player-avatar-frame{width:41px;height:41px;flex-basis:41px;padding:2px}.player-avatar-frame svg{max-width:34px;max-height:35px}}
+
 </style>
 </head>
 <body>
@@ -1167,6 +1180,7 @@ function avatarArt(id,cls='player-sticker'){
  const emblem=art[id]||art.knight;
  return `<svg class="${cls}" viewBox="0 0 48 52" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M24 4.5 40 11v12.5c0 10.2-6.4 17.3-16 22-9.6-4.7-16-11.8-16-22V11Z" opacity=".35"/>${emblem}</svg>`;
 }
+function playerAvatarFrame(id){return '<span class="player-avatar-frame" aria-hidden="true">'+avatarArt(id,'')+'</span>';}
 function navSticker(key){
  const p={
  table:'<path class="gold" d="m5 21 19-15 19 15"/><path class="light" d="M10 19v21h28V19M19 40V27h10v13"/><path class="st" d="M34 11v7"/>',
@@ -1188,7 +1202,7 @@ function navSticker(key){
 }
 function openPlayerProfile(playerId) { if (!P(playerId)) return; profileReturnTab=tab; selectedProfilePlayerId=playerId; render(); }
 let selectedProfilePlayerId=null, profileReturnTab='table';
-const nm = id => { const p=P(id); if(!p)return '—'; const safe=String(id).replace(/"/g,'&quot;'); return '<span class="player-link" role="link" tabindex="0" onclick="openPlayerProfile(&quot;'+safe+'&quot;)">'+avatarArt(p.avatar)+' '+esc(p.name)+'</span>'; };
+const nm = id => { const p=P(id); if(!p)return '—'; const safe=String(id).replace(/"/g,'&quot;'); return '<span class="player-link" role="link" tabindex="0" onclick="openPlayerProfile(&quot;'+safe+'&quot;)">'+(isCurrentChampion(id)?championAvatar(id):playerAvatarFrame(p.avatar))+' '+esc(p.name)+'</span>'; };
 const short = (id, n = 9) => { const p = P(id); return p ? esc([...p.name].slice(0, n).join('')) : '—'; };
 const shuffle = a => { a = a.slice(); for (let i = a.length-1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; };
 const isRealAdmin = () => MY_TG === String(ADMIN_TG_ID);
@@ -1841,7 +1855,7 @@ function renderPlayerCard(playerId) {
   const pos = featurePlayerRank(playerId).index;
   const title = isCurrentChampion(playerId) ? '♛ TOJ EGASI' : stats.wins >= 5 ? 'TAJRIBALI O‘YINCHI' : 'LIGA ISHTIROKCHISI';
   const accent = isCurrentChampion(playerId) ? 'legend-card-champion' : 'legend-card-player';
-  return `<article class="legend-card ${accent}"><div class="legend-card-top"><span class="feature-kicker">SHAXMAT LIGA · PLAYER CARD</span><span class="legend-card-rank">${pos>=0?'#'+(pos+1):'—'}</span></div><div class="legend-card-body"><div class="legend-avatar">${isCurrentChampion(playerId)?championAvatar(playerId):avatarArt(AVATAR_IDS.includes(p.avatar)?p.avatar:'knight','')}</div><div class="legend-identity"><b>${esc(p.name)}</b><span>${title}</span><small>${isCurrentChampion(playerId)?'Amaldagi chempion':crowns(playerId)+' ta chempionlik'}</small></div></div><div class="legend-card-stats"><span><b>${stats.wins}</b><small>G‘alaba</small></span><span><b>${total ? Math.round(stats.wins/total*100) : 0}%</b><small>Win rate</small></span><span><b>${stats.maxStreak}</b><small>Eng uzun seriya</small></span><span><b>${total}</b><small>Partiya</small></span></div><div class="legend-card-footer">${stats.badges.slice(0,3).map(b=>'<span>'+b.i+' '+esc(b.t)+'</span>').join('') || '<span>♟ Liga yo‘li endi boshlanmoqda</span>'}</div></article>`;
+  return `<article class="legend-card ${accent}"><div class="legend-card-top"><span class="feature-kicker">SHAXMAT LIGA · PLAYER CARD</span><span class="legend-card-rank">${pos>=0?'#'+(pos+1):'—'}</span></div><div class="legend-card-body"><div class="legend-avatar">${isCurrentChampion(playerId)?championAvatar(playerId):playerAvatarFrame(AVATAR_IDS.includes(p.avatar)?p.avatar:'knight')}</div><div class="legend-identity"><b>${esc(p.name)}</b><span>${title}</span><small>${isCurrentChampion(playerId)?'Amaldagi chempion':crowns(playerId)+' ta chempionlik'}</small></div></div><div class="legend-card-stats"><span><b>${stats.wins}</b><small>G‘alaba</small></span><span><b>${total ? Math.round(stats.wins/total*100) : 0}%</b><small>Win rate</small></span><span><b>${stats.maxStreak}</b><small>Eng uzun seriya</small></span><span><b>${total}</b><small>Partiya</small></span></div><div class="legend-card-footer">${stats.badges.slice(0,3).map(b=>'<span>'+b.i+' '+esc(b.t)+'</span>').join('') || '<span>♟ Liga yo‘li endi boshlanmoqda</span>'}</div></article>`;
 }
 async function savePlayerName() { const id=selectedProfilePlayerId, owner=me(); if(!owner||String(owner.id)!==String(id)) return alert('Faqat o‘z ismingizni o‘zgartira olasiz.'); const el=document.getElementById('profile-name-input'); const name=(el?.value||'').trim().replace(/\s+/g,' '); if(name.length<2||name.length>24) return alert('Ism 2 dan 24 tagacha belgidan iborat bo‘lsin.'); if(S.players.some(p=>String(p.id)!==String(id)&&String(p.name||'').trim().toLocaleLowerCase()===name.toLocaleLowerCase())) return alert('Bu ism boshqa o‘yinchida bor. Boshqa ism tanlang.'); await mutate(()=>{const p=P(id);if(!p||String(p.id)!==String(me()?.id))return false;p.name=name;}); }
 function closePlayerProfile(){selectedProfilePlayerId=null;tab=profileReturnTab||'table';render();}
@@ -1891,7 +1905,7 @@ function vTable() {
     const previous = lastStandingsRanks && lastStandingsRanks[r.id];
     const movement = previous == null ? '' : i < previous ? ' rank-up' : i > previous ? ' rank-down' : '';
     const safeId = String(r.id).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-    h += `<tr class="${mine && mine.id === r.id ? 'me' : ''}${movement}${isCurrentChampion(r.id)?' champion-row':''}" data-player-rank="${r.id}" onclick="openPlayerProfile('${safeId}')" style="cursor:pointer" title="O‘yinchi profilini ko‘rish"><td class="pos"><span class="rank-number">${i+1}</span>${movement ? '<span class="rank-arrow" aria-hidden="true">'+(i<previous?'↑':'↓')+'</span>' : ''}</td><td class="n">${isCurrentChampion(r.id)?championAvatar(r.id,'champion-avatar champion-avatar-small'):avatarArt(P(r.id).avatar)} ${championName(r.id)}${sb}${championMark(r.id)}</td><td>${r.o}</td><td>${r.g}</td><td>${r.d}</td><td>${r.m}</td><td class="pts">${fmt(r.pts)}</td></tr>`;
+    h += `<tr class="${mine && mine.id === r.id ? 'me' : ''}${movement}${isCurrentChampion(r.id)?' champion-row':''}" data-player-rank="${r.id}" onclick="openPlayerProfile('${safeId}')" style="cursor:pointer" title="O‘yinchi profilini ko‘rish"><td class="pos"><span class="rank-number">${i+1}</span>${movement ? '<span class="rank-arrow" aria-hidden="true">'+(i<previous?'↑':'↓')+'</span>' : ''}</td><td class="n">${isCurrentChampion(r.id)?championAvatar(r.id,'champion-avatar champion-avatar-small'):playerAvatarFrame(P(r.id).avatar)} ${championName(r.id)}${sb}${championMark(r.id)}</td><td>${r.o}</td><td>${r.g}</td><td>${r.d}</td><td>${r.m}</td><td class="pts">${fmt(r.pts)}</td></tr>`;
   });
   lastStandingsRanks = Object.fromEntries(rows.map((r,i)=>[r.id,i]));
   if (w.holder && P(w.holder)) {
