@@ -745,6 +745,12 @@ nav button.on{transform:translateY(-2px)}
 
 
 /* Toj egasi — ixcham premium ko‘rinish, barcha rang rejimlariga mos */
+ .crown-notification{border-color:color-mix(in srgb,var(--gold) 48%,var(--line))!important}
+.crown-transfer-toast{position:fixed;z-index:10001;left:50%;top:18px;transform:translateX(-50%);width:min(390px,calc(100% - 28px));display:flex;align-items:center;gap:12px;padding:12px 15px;border:1px solid var(--gold);border-radius:14px;background:var(--bg2);color:var(--ink);box-shadow:0 12px 34px #0008;animation:crownToastIn .42s cubic-bezier(.2,.8,.2,1) both}
+.crown-transfer-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:color-mix(in srgb,var(--gold) 13%,transparent);color:var(--gold);font-size:25px}
+.crown-transfer-toast b,.crown-transfer-toast small{display:block}.crown-transfer-toast b{font-size:11px;letter-spacing:.1em;color:var(--gold)}.crown-transfer-toast small{font-size:12px;margin-top:3px;color:var(--ink)}
+.crown-transfer-toast.is-leaving{opacity:0;transform:translate(-50%,-8px);transition:.3s ease}
+@keyframes crownToastIn{from{opacity:0;transform:translate(-50%,-12px)}to{opacity:1;transform:translate(-50%,0)}}
 .champion-home-card{display:flex;align-items:center;gap:12px;padding:12px 14px;margin:0 0 12px;border:1px solid color-mix(in srgb,var(--gold) 58%,var(--line));border-radius:14px;background:linear-gradient(115deg,color-mix(in srgb,var(--gold) 11%,var(--card)),var(--card) 68%);box-shadow:inset 0 1px 0 #ffffff0b,0 5px 18px #0002;position:relative;overflow:hidden}
 .champion-home-card:after{content:"";position:absolute;inset:0 auto 0 0;width:2px;background:var(--gold);opacity:.8}
 .champion-home-avatar{width:48px;height:48px;display:grid;place-items:center;border-radius:13px;background:color-mix(in srgb,var(--gold) 12%,transparent);color:var(--gold);border:1px solid color-mix(in srgb,var(--gold) 48%,transparent);flex:none}
@@ -813,6 +819,9 @@ function devId() {
 const MY_TG = String(tgUser && tgUser.id ? tgUser.id : devId());
 const playerTabKey = 'shaxmat_player_tab_' + MY_TG;
 const seenPostsKey = 'shaxmat_seen_posts_' + MY_TG;
+const crownReadKey = 'shaxmat_crown_notifications_read_' + MY_TG;
+function readCrownNotifications(){try{return JSON.parse(localStorage.getItem(crownReadKey)||'[]')}catch(e){return []}}
+function markCrownNotificationsRead(){try{localStorage.setItem(crownReadKey,JSON.stringify((S.history||[]).map(h=>String(h.n))))}catch(e){}}
 function seenPostsAt() {
   try {
     let value = localStorage.getItem(seenPostsKey);
@@ -822,10 +831,14 @@ function seenPostsAt() {
 }
 function unreadPostCount() {
   const seen = seenPostsAt();
-  return (S.posts || []).filter(p => Number(p.date || 0) > seen).length;
+  const postCount=(S.posts || []).filter(p => Number(p.date || 0) > seen).length;
+  const read=readCrownNotifications();
+  const crownCount=(S.history||[]).filter(h=>h.champion&&!read.includes(String(h.n))).length;
+  return postCount+crownCount;
 }
 function openFeed() {
   try { localStorage.setItem(seenPostsKey, String(Date.now())); } catch (e) {}
+  markCrownNotificationsRead();
   tab = 'feed'; render();
 }
 const DAYS = ["Dushanba","Seshanba","Chorshanba","Payshanba","Juma","Shanba","Yakshanba"];
@@ -1569,22 +1582,12 @@ function showAchievementToast(name, count) {
   setTimeout(() => { toast.classList.add('hide'); setTimeout(()=>toast.remove(),350); }, 3600);
 }
 function confetti() {
-  const colors = ['#f0bd4a','#7fd18b','#e57f6e','#ffffff','#6a11cb','#2a5298'];
-  const box = document.createElement('div'); box.className = 'confetti champion-celebration';
-  const crown = document.createElement('div'); crown.className = 'champion-crown'; crown.textContent = '👑'; crown.setAttribute('aria-hidden','true'); box.appendChild(crown);
-  const label = document.createElement('div'); label.className = 'champion-label'; label.textContent = 'YANGI CHEMPION'; box.appendChild(label);
-  for (let i = 0; i < 64; i++) {
-    const p = document.createElement('i');
-    p.style.left = Math.random()*100 + '%';
-    p.style.background = colors[Math.floor(Math.random()*colors.length)];
-    p.style.animationDuration = (2.2 + Math.random()*2) + 's';
-    p.style.animationDelay = (Math.random()*.65) + 's';
-    p.style.borderRadius = Math.random() > .5 ? '50%' : '2px';
-    p.style.transform = 'rotate(' + Math.floor(Math.random()*180) + 'deg)';
-    box.appendChild(p);
-  }
-  document.body.appendChild(box);
-  setTimeout(() => box.remove(), 5000);
+  const w=S.week;if(!w||!w.done||!w.champion)return;
+  const key='shaxmat_crown_animation_seen_'+w.n;
+  try{if(localStorage.getItem(key))return;localStorage.setItem(key,'1')}catch(e){return}
+  const box=document.createElement('div');box.className='crown-transfer-toast';box.setAttribute('role','status');
+  box.innerHTML='<span class="crown-transfer-icon">♛</span><span><b>YANGI TOJ EGASI</b><small>'+esc(P(w.champion)?.name||'Chempion')+' · Tabriklaymiz!</small></span>';
+  document.body.appendChild(box);setTimeout(()=>{box.classList.add('is-leaving');setTimeout(()=>box.remove(),350)},4200);
 }
 
 function weekSummaryText() {
@@ -1822,6 +1825,7 @@ function vFeed() {
     return `<div class="feed-card"><div class="feed-header"><div class="feed-icon">📢</div><div class="feed-content"><div class="feed-text"><b>Admin e'loni:</b> ${esc(p.text)}</div><div class="feed-time">${esc(when)}</div></div></div>
       <div class="feed-actions"><button class="action-btn ${p.likes && p.likes[MY_TG] ? 'on-like' : ''}" onclick="toggleLike('${esc(p.id)}','like')">🔥 ${likes}</button><button class="action-btn ${p.dislikes && p.dislikes[MY_TG] ? 'on-dislike' : ''}" onclick="toggleLike('${esc(p.id)}','dis')">😂 ${dis}</button></div></div>`;
   });
+  const crownEvents=(S.history||[]).filter(h=>h.champion&&P(h.champion)).map(h=>'<div class="feed-card crown-notification"><div class="feed-header"><div class="feed-icon">♛</div><div class="feed-content"><div class="feed-text"><b>Yangi toj egasi aniqlandi!</b> '+esc(P(h.champion).name)+' Shaxmat Liganing '+h.n+'-haftadagi chempioni bo‘ldi. Tabriklaymiz!</div><div class="feed-time">'+h.n+'-hafta · Chempionlik e’loni</div></div></div></div>');
   const ev = [];
   const addMatches = (ms, label) => ms.forEach(m => {
     if (m.f || !m.r) return;
@@ -1832,7 +1836,7 @@ function vFeed() {
   (S.history || []).forEach(h => { addMatches(h.matches || [], h.n + '-hafta'); if (h.final) addMatches([h.final], h.n + '-hafta, final'); });
   if (S.week && !S.week.done) { addMatches(S.week.matches, 'Joriy hafta'); if (S.week.final) addMatches([S.week.final], 'Joriy hafta, final'); }
   const evHtml = ev.reverse().map(e => `<div class="feed-card"><div class="feed-header"><div class="feed-icon">${e.icon}</div><div class="feed-content"><div class="feed-text">${e.text}</div><div class="feed-time">${esc(e.time)}</div></div></div></div>`);
-  const all = posts.concat(evHtml);
+  const all = crownEvents.reverse().concat(posts,evHtml);
   const unread = unreadPostCount();
   const heading = '<div class="row" style="margin:4px 0 12px"><h2 style="margin:0">🔔 Bildirishnomalar</h2><span class="sp"></span>' +
     (unread ? '<span class="tag f">' + unread + ' ta yangi</span>' : '<span class="tag">Hammasi o‘qilgan</span>') + '</div>';
