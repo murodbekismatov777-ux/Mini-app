@@ -891,6 +891,23 @@ nav button .nav-badge{top:-5px;right:-7px}
 .legend-avatar .player-avatar-frame svg{width:33px;height:36px;max-width:33px;max-height:36px}
 @media(max-width:380px){.player-avatar-frame{width:34px;height:37px;flex-basis:34px}.player-avatar-frame svg{width:25px;height:28px;max-width:25px;max-height:28px}}
 
+
+/* Yakuniy ixcham chempion ko‘rinishi va sokin saqlash xabari */
+.champion-home-card{gap:9px;padding:9px 11px;margin-bottom:9px;border-radius:12px}
+.champion-home-avatar{width:38px;height:38px;border-radius:11px}
+.champion-home-avatar .champion-avatar{width:32px;height:32px;border-radius:9px;animation:none;box-shadow:0 2px 8px color-mix(in srgb,var(--gold) 12%,transparent)}
+.champion-home-avatar .champion-avatar svg{padding:4px}
+.champion-home-copy{gap:1px}
+.champion-home-copy small{font-size:8px;letter-spacing:.12em}
+.champion-home-copy b{font-size:14px}
+.champion-home-copy span{font-size:9px;letter-spacing:.08em}
+.champion-home-card>i{font-size:20px;opacity:.58}
+.champion-avatar-small{width:31px;height:33px;border-radius:9px;vertical-align:middle;animation:none;box-shadow:0 1px 6px color-mix(in srgb,var(--gold) 12%,transparent)}
+.champion-avatar-small svg{padding:4px}
+.app-feedback-toast{gap:8px;padding:9px 13px 9px 9px;border-radius:12px}
+.app-feedback-icon{flex-basis:26px;width:26px;height:26px;border-radius:8px;font-size:15px}
+.app-feedback-label{font-size:11px;font-weight:650;letter-spacing:.025em;color:color-mix(in srgb,var(--ink) 92%,var(--gold));}
+
 </style>
 </head>
 <body>
@@ -1119,12 +1136,12 @@ async function mutate(fn) {
         tx.set(doc, patch, { merge: true });
         wrote = true;
       });
-      render(); if (wrote) { toast('✅ Saqlandi'); maybeStartFinal(); }
+      render(); if (wrote) { toast('Saqlandi'); maybeStartFinal(); }
       return wrote;
     }
     if (fn() === false) return false;
     try { localStorage.setItem('chessState', JSON.stringify(S)); } catch (e) {}
-    render(); toast('✅ Saqlandi'); maybeStartFinal();
+    render(); toast('Saqlandi'); maybeStartFinal();
     return true;
   } catch (e) {
     alert(e && e.message && !e.code ? e.message : "⚠️ Serverga ulanib bo'lmadi. Qayta urinib ko'ring.");
@@ -1467,7 +1484,7 @@ async function sendAdminPost() {
     const input = document.getElementById('adminPostText');
     if (input) input.value = '';
     render();
-    toast("✅ E’lon saqlandi");
+    toast("E’lon saqlandi");
     showStatus("✓ E’lon saqlandi. O‘yinchilar Yangiliklar sahifasida ko‘radi.", true);
   } catch (e) {
     const code = String(e && e.code || '');
@@ -1929,7 +1946,7 @@ function vTable() {
         '<div>'+ (incumbent?championAvatar(incumbent):'<span class="champion-avatar">♛</span>') +'<b>'+ (incumbent?esc(P(incumbent).name):'Amaldagi toj egasi') +'</b><small>AMALDAGI CHEMPION</small></div><i>VS</i><div>'+ (challenger?championAvatar(challenger):'<span class="champion-avatar">♛</span>') +'<b>'+ (challenger?esc(P(challenger).name):'Da’vogar') +'</b><small>CHALLENGER</small></div></div></section>' + matchHTML(w.final, true);
     }
   }
-  if (w.done) h += `<div class="card hero" style="margin-top:12px;border-color:var(--gold)"><div>${championAvatar(w.champion)}</div><div>${w.n}-hafta chempioni</div><div class="big">${championName(w.champion)}</div></div>`;
+  // Amaldagi chempion yuqoridagi yagona ixcham kartada ko‘rsatiladi.
   h += renderRevengeReminder(mine && mine.id) + renderLiveArena();
   return h;
 }
