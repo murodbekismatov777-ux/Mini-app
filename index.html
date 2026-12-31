@@ -909,9 +909,9 @@ nav button .nav-badge{top:-5px;right:-7px}
 .app-feedback-label{font-size:11px;font-weight:650;letter-spacing:.025em;color:color-mix(in srgb,var(--ink) 92%,var(--gold));}
 
 
-/* Mayin qor: Mini App ochilganda qisqa va yengil effekt */
+/* Mayin qor: Mini App ochiq turganida uzluksiz yog‘adi */
 .snow-entry{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:9998}
-.snow-entry i{position:absolute;top:-8px;width:3px;height:3px;border-radius:50%;background:#fff;opacity:0;filter:drop-shadow(0 0 2px #d9edf5);animation:snowDrift var(--snow-time) linear var(--snow-delay) forwards}
+.snow-entry i{position:absolute;top:-8px;width:3px;height:3px;border-radius:50%;background:#fff;opacity:0;filter:drop-shadow(0 0 2px #d9edf5);animation:snowDrift var(--snow-time) linear var(--snow-delay) infinite}
 @keyframes snowDrift{0%{transform:translate3d(0,-8px,0);opacity:0}12%{opacity:.48}82%{opacity:.35}100%{transform:translate3d(var(--snow-side),105vh,0);opacity:0}}
 @media(prefers-reduced-motion:reduce){.snow-entry{display:none}}
 
@@ -2486,7 +2486,7 @@ function render() {
   if (tab === 'table' && S.week && S.week.done && confettiWeek !== S.week.n) { confettiWeek = S.week.n; confetti(); }
 }
 
-/* Bir kirishda bir marta: mayda, siyrak qor yog‘ishi */
+/* Mini App ochiq turganida mayda, siyrak qor uzluksiz yog‘adi */
 (function gentleEntrySnow(){
   if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const layer=document.createElement('div');
@@ -2504,7 +2504,6 @@ function render() {
     layer.appendChild(flake);
   }
   document.body.appendChild(layer);
-  setTimeout(()=>layer.remove(),10500);
 })();
 
 render();
