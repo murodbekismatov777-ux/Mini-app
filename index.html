@@ -908,6 +908,13 @@ nav button .nav-badge{top:-5px;right:-7px}
 .app-feedback-icon{flex-basis:26px;width:26px;height:26px;border-radius:8px;font-size:15px}
 .app-feedback-label{font-size:11px;font-weight:650;letter-spacing:.025em;color:color-mix(in srgb,var(--ink) 92%,var(--gold));}
 
+
+/* Mayin qor: Mini App ochilganda qisqa va yengil effekt */
+.snow-entry{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:9998}
+.snow-entry i{position:absolute;top:-8px;width:3px;height:3px;border-radius:50%;background:#fff;opacity:0;filter:drop-shadow(0 0 2px #d9edf5);animation:snowDrift var(--snow-time) linear var(--snow-delay) forwards}
+@keyframes snowDrift{0%{transform:translate3d(0,-8px,0);opacity:0}12%{opacity:.48}82%{opacity:.35}100%{transform:translate3d(var(--snow-side),105vh,0);opacity:0}}
+@media(prefers-reduced-motion:reduce){.snow-entry{display:none}}
+
 </style>
 </head>
 <body>
@@ -2478,6 +2485,28 @@ function render() {
   if (tab === 'admin-system') setTimeout(checkSystemStatus, 80);
   if (tab === 'table' && S.week && S.week.done && confettiWeek !== S.week.n) { confettiWeek = S.week.n; confetti(); }
 }
+
+/* Bir kirishda bir marta: mayda, siyrak qor yog‘ishi */
+(function gentleEntrySnow(){
+  if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const layer=document.createElement('div');
+  layer.className='snow-entry';
+  layer.setAttribute('aria-hidden','true');
+  for(let i=0;i<16;i++){
+    const flake=document.createElement('i');
+    flake.style.left=((i*37+11)%100)+'%';
+    flake.style.setProperty('--snow-time',(6.8+(i%5)*.55)+'s');
+    flake.style.setProperty('--snow-delay',((i%8)*.22)+'s');
+    flake.style.setProperty('--snow-side',((i%2?1:-1)*(8+(i%4)*5))+'px');
+    const size=2+(i%3)*.55;
+    flake.style.width=size+'px';
+    flake.style.height=size+'px';
+    layer.appendChild(flake);
+  }
+  document.body.appendChild(layer);
+  setTimeout(()=>layer.remove(),10500);
+})();
+
 render();
 </script>
 </body>
